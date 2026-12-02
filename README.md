@@ -8,7 +8,7 @@ unfinished, and the first demo is out so people can play around a little.
 
 ## Download
 
-**[The latest release](https://github.com/tagban/EV-Zenith/releases/latest)**, for:
+**[Releases](https://github.com/tagban/EV-Zenith/releases)**: the newest is at the top, for:
 
 - **macOS** 11 (Big Sur) or later, on Apple silicon or Intel: a disk image, signed and
   notarised by Apple.
