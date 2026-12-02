@@ -1,0 +1,30 @@
+# New records. Each is a table named `[<kind>.<id>]`; the id is how other records refer to it.
+# Ids are lowercase, with underscores, and must not clash with another plug-in's (prefix them
+# with your plug-in's id if in doubt).
+
+[body.sorrel]
+system = "amaranth"
+name = "Sorrel"
+kind = "moon"
+orbit = { radius = 3300.0, angle = 140.0 }
+size = 60.0
+surface = { seed = 404, palette = "ice", ocean = 0.0, clouds = 0.05, cities = 0.12, ice = 0.9, atmosphere = [0.5, 0.7, 1.0], spin = 0.3, tilt = 12.0 }
+services = ["refuel", "exchange", "outfitter", "repair"]
+fuel_price = 7
+tech = 3
+government = "harbor_league"
+exchange = { water_ice = "glut", grain = "scarce", medicine = "low" }
+description = "A small moon of dirty ice, cut into blocks and sold to every thirsty port in the Reach. The cutters' camp has grown a repair yard, and the yard has started selling the ice itself as armour."
+
+[outfit.sorrel_ice_plate]
+name = "Sorrel Ice Plate"
+price = 9000
+space = 5
+mass = 12.0
+tech = 3
+max = 2
+hull = 80.0
+turn = -6.0
+part = "armor"
+sold_by = ["harbor_league"]
+description = "Blocks of Sorrel's ice, packed in alloy cages along the hull. Cheap, heavy, and it does stop a bolt."

@@ -1,0 +1,9 @@
+# An example plug-in: a small ice moon in Amaranth with a port of its own, an outfit to buy
+# there, and two changes to the base game's own records. Copy this folder into the plug-ins
+# folder (see docs/plugins/README.md), start the game, and fly to Sorrel.
+[mod]
+id = "sorrel"
+name = "Sorrel"
+version = "1.0.0"
+authors = ["Your name here"]
+description = "An ice moon in Amaranth with a repair yard, and armour made from its ice."

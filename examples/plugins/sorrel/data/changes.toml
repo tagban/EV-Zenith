@@ -1,0 +1,16 @@
+# Changes to records that already exist (the base game's, or a plug-in's loaded earlier).
+# A patch sets only the fields it names; tables inside it merge, and everything else is
+# replaced. `append` adds to a list instead of replacing it.
+
+# Sela's port gets a repair yard too.
+[patch.body.sela]
+append = { services = ["repair"] }
+
+# The Tern is a little cheaper.
+[patch.ship.tern]
+price = 38000
+
+# Taking a record away: `[remove]` lists ids by kind. Nothing may still refer to them, or the
+# game says what does. Left out of this example:
+# [remove]
+# body = ["hask"]
