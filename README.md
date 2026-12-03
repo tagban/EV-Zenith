@@ -20,27 +20,40 @@ keys.
 
 ## What's in the demo
 
-- **Six peoples to play**, each with its own home port, ships and friends. Name your captain and
-  your ship, and read how they worked their way up to it.
-- **The spaceport**: trade, outfit and repaint your ship, take jobs from the mission computer or
-  from people in the bar, and hear the news.
+- **Seven peoples to play**, each with its own home port, ships and friends. Name your captain
+  and your ship, and read how they came by it: every start is a second-hand ship with a past,
+  and its old captain has your first job.
+- **Your pilot is saved** at every port, and the main menu keeps them all.
+- **The spaceport**: trade, outfit and repaint your ship, buy a new one, repair an old one, take
+  jobs from the mission computer or from people in the bar, and hear the news.
 - **Landing views** with a real sky, terrain, clouds and water around the pad. Things happen at
   ports: a parade, a dust storm, a dark hour.
 - **Flight and combat** on a plane with depth: guns, missiles, shields, disabling and boarding,
-  and traders, patrols and raiders going about their business.
-- **Climbing**: some hulls can rise above the plane, and guns only fight ships at their own
-  level. Raiders lurk up there and drop on you.
-- **Undertow**, a gravity well that pulls you in and tears ships apart near its core.
-- **Nightglass**, an ultraviolet star: its world is dark but for its lamps, and ships show only
-  their glints.
+  and traders, patrols and raiders going about their business. Some hulls can climb above the
+  plane, where raiders lurk.
+- **Ten systems in the Vesper Spiral**: Undertow, a gravity well; Nightglass, an ultraviolet
+  star; Candor, a blinding one; ringed worlds and stations each people builds its own way; and
+  Athanor, a Dyson sphere you can fly inside, all the way round, with another, Gloam, long
+  abandoned.
+- **A second galaxy, the Skerry**, through the Needle, a wormhole: a minute's run down the
+  bridge, dodging junk and plasma.
+- **Asteroid belts and mining**, and **wild creatures**.
+- **Sound**: the title music, and stand-ins for the rest until the real ones come.
+- **The builder** (F2): make your own systems and worlds, and save them as a plug-in.
 
-![Naming your captain](docs/shots/60-story-ossuin.jpg)
+![Flying over the inside of Athanor, a Dyson sphere](docs/shots/84-dyson-over-the-face.jpg)
+
+![The run down the Needle's bridge](docs/shots/85-wormhole-bridge.jpg)
+
+![The ship's old captain hails you](docs/shots/70-old-captain-hail.jpg)
+
+![Candor, a blinding star](docs/shots/86-candor.jpg)
+
+![Mining in Brack's belts](docs/shots/88-mining.jpg)
 
 ![Cleave, beside its glowing rift](docs/shots/66-port-cleave.jpg)
 
 ![Undertow, a gravity well](docs/shots/30-undertow-well.jpg)
-
-![Raiders drop from above the plane](docs/shots/24-raiders-drop.jpg)
 
 ![Wick, under the ultraviolet star Nightglass](docs/shots/33-nightglass-wick.jpg)
 
@@ -58,8 +71,9 @@ game, change it, or replace it altogether, and they always beat the built-in con
   sold there, and two changes to the base game.
 
 Press F2 in the game to build systems and worlds and save them as a plug-in. The guide is for
-0.2 and later; the 0.1.0 demo reads plug-ins only when started with `--plugin <folder>`, and
-knows fewer kinds of record.
+0.3: galaxies and wormholes, Dyson spheres, rings, stations, asteroid fields, creatures, hails,
+ID codes, music and sounds are new in it, so a plug-in using them needs 0.3 or later. The 0.1.0
+demo reads plug-ins only when started with `--plugin <folder>`.
 
 ## Feedback
 

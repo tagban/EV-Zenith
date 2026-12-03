@@ -24,6 +24,7 @@ Unknown fields are errors, so a misspelt field never goes unnoticed.
 | faction | `[faction.<id>]` | [Faction](#faction) |
 | population | `[population.<id>]` | [Population](#population) |
 | fleet | `[fleet.<id>]` | [Fleet](#fleet) |
+| creature | `[creature.<id>]` | [Creature](#creature) |
 | scenario | `[scenario.<id>]` | [Scenario](#scenario) |
 | mission | `[mission.<id>]` | [Mission](#mission) |
 | person | `[person.<id>]` | [Person](#person) |
@@ -33,6 +34,13 @@ Unknown fields are errors, so a misspelt field never goes unnoticed.
 | species | `[species.<id>]` | [Species](#species) |
 | theme | `[theme.<id>]` | [Theme](#theme) |
 | arrival | `[arrival.<id>]` | [ArrivalEvent](#arrivalevent) |
+| code | `[code.<id>]` | [Code](#code) |
+| music | `[music.<id>]` | [Music](#music) |
+| sound | `[sound.<id>]` | [Sound](#sound) |
+| names | `[names.<id>]` | [Names](#names) |
+| hail | `[hail.<id>]` | [Hail](#hail) |
+| galaxy | `[galaxy.<id>]` | [Galaxy](#galaxy) |
+| wormhole | `[wormhole.<id>]` | [Wormhole](#wormhole) |
 
 ## Types
 
@@ -43,17 +51,39 @@ A record: `[system.<id>]`.
 | Field | Type | | What it is |
 |---|---|---|---|
 | `name` | text | **required** | The name players see. |
-| `map` | [2 numbers] | **required** | Position on the cluster map. |
+| `map` | [2 numbers] | optional | Position on the cluster map. Inside a shell (a system some shell's `interior` names), leave it out: the inside sits where its shell's system does. |
 | `links` | list of text | optional |  |
+| `galaxy` | text | optional | The galaxy it's in (a galaxy id). Absent: the home galaxy (the one marked `home`). Lanes stay inside a galaxy; only wormholes cross between them. |
 | `government` | text | optional | The faction that governs it (a faction id). |
 | `star` | [Star](#star) | **required** |  |
 | `jump_limit` | number | default 1200.0 | How far from the star a hyperspace jump can start. |
 | `sky` | [Sky](#sky) | optional |  |
 | `traffic` | [Traffic](#traffic) | optional | The ships that come and go here. |
+| `creatures` | list of [Sighting](#sighting) | optional | Wild creatures that may be here, each by its own chance as you arrive. They're rare, and go where their food is: rock-eaters where there are asteroids, gas-eaters where the sky has gas. |
 | `above` | [Above](#above) | optional | What hangs above the camera, out of sight, lighting and shading the scene. |
 | `no_climb` | text | optional | Set, and nobody can climb off the plane here: a gravity well, or something like it, holds every ship down. It's what the player is told when they try, or when they arrive up high and are pulled down. |
 | `well` | [Well](#well) | optional | A gravity well at the system's heart, pulling every ship toward it (see `Well`). |
+| `ambience` | text | optional | The system's own sound, looped while you're in it (a sound id): what its conditions sound like, such as a well's groan or a star's crackle. Quieter while you're landed. |
+| `fields` | list of [Field](#field) | optional | Asteroids and space junk adrift here: belts round the star, or clouds round a world or station (see `Field`). None: open space. |
 | `description` | text | optional | What players read about it. |
+
+### Field
+
+Asteroids and space junk adrift in a system. Flying through them does only a little harm, to shields alone: a rock that strikes your shields breaks into pieces that fly off, and junk is knocked aside. A ship with mining gear can catch a rock, mine it and zap what's left (see `Outfit::mining`).
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `name` | text | optional | What the star map calls it ("the Brack belt"); absent: "an asteroid belt" or "junk". |
+| `around` | text | optional | A cloud round this body (a body id in the same system), out to `radius` from it. Absent: a belt round the star, `radius` out. |
+| `radius` | number | **required** | A belt: its distance from the star. A cloud: how far it reaches from its body. |
+| `width` | number | default 700.0 | A belt: how wide it is. |
+| `span` | [2 numbers] | optional | A belt: the part of the circle it fills, from and to, in degrees round the star (0 is up on the map, clockwise). Absent: all the way round. |
+| `density` | number | **required** | How thick it is: pieces in each 1,000 by 1,000 square of it (the screen shows about 800 by 450 at the usual zoom). About 10 is sparse, 40 thick, 100 dense; 0 empty. |
+| `junk` | number | optional | How much of it is junk, old satellite parts and the like, 0 (all rock) to 1 (all junk). |
+| `sizes` | [2 numbers] | default [5.0, 24.0] | The smallest and biggest pieces: their radius. |
+| `color` | [3 numbers] | default [0.42, 0.39, 0.36] | The rocks' colour (linear RGB): grey stone, rusty iron, white ice. |
+| `ore` | text | default "ore" | What mining a rock here gives (a commodity id). |
+| `drift` | number | default 5.0 | How fast the pieces drift, units a second. |
 
 ### Well
 
@@ -71,6 +101,93 @@ A gravity well at a system's heart. It keeps pulling every ship toward the centr
 | `light` | number | optional | Ships this heavy or lighter can still climb off the plane; heavier ones are held to it. |
 | `hold` | text | default "The well's pull holds this ship to the plane." | What a heavier ship's pilot is told when they try to climb. |
 | `alert` | text | default "<<< GRAVITY WELL DETECTED >>>" | The alert shown on the screen while in the well. |
+
+### Galaxy
+
+A record: `[galaxy.<id>]`.
+
+A galaxy: a star map of its own. Every system is in one (its `galaxy`, or the home galaxy); hyperspace lanes run only between systems of the same galaxy, and wormholes link galaxies. The map shows the galaxy you're in, and the others you know of.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `name` | text | **required** | The name players see. |
+| `kind` | text | optional | What kind of galaxy it is, in words, for the map: "barred spiral", "irregular dwarf". |
+| `home` | true or false | optional | The home galaxy: where every system that names no galaxy belongs. One galaxy at most. |
+| `known` | true or false | optional | Known from the start, so the map offers it before anyone has been there or seen a wormhole that leads to it. |
+| `shape` | [GalaxyShape](#galaxyshape) | optional | How the map draws it, faintly, behind its systems. |
+| `color` | [3 numbers] | default [0.55, 0.62, 0.85] | Its colour on the map, linear RGB. |
+| `description` | text | optional | What players read about it. |
+
+### GalaxyShape
+
+The shapes the map can draw a galaxy in.
+
+One of:
+
+- `spiral` (the default): Arms wound out from a bright core.
+- `barred_spiral`: Arms wound from the ends of a bar of stars across the core.
+- `elliptical`: A smooth, featureless oval of old stars.
+- `irregular`: No shape to speak of: knots of young stars and gas, scattered.
+
+### Wormhole
+
+A record: `[wormhole.<id>]`.
+
+One mouth of a wormhole: an Einstein-Rosen bridge to another place, most often in another galaxy. It pulls ships in as a gravity well does, and its spin drags them round it. Fly into the throat and you cross the bridge to the mouth it leads to: about a minute's run down the tunnel, dodging junk and pockets of hot plasma. The bridge drains the tank as you go: with more than one jump's fuel you come out with one; with less, the tank runs dry partway through (see `low_fuel`).
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `name` | text | **required** | The name players see. |
+| `system` | text | **required** | The system it's in (a system id). |
+| `position` | [2 numbers] | **required** | Its place on the flight plane, [x, y] (y down the map). |
+| `to` | text | **required** | The mouth it opens into (a wormhole id). The way back is that mouth's own `to`. |
+| `throat` | number | default 140.0 | The throat's radius as it looks from the flight plane: fly inside it to cross. |
+| `depth` | number | default 4200.0 | How far behind the plane the throat lies (data depth). It's drawn there, bending the light of the stars behind it; the rules stay on the plane. Keep it deeper than the worlds that share the view with it. |
+| `ergosphere` | number | default 560.0 | Inside this distance of its centre the throat's spin drags every ship round with it (frame dragging): nothing can hold still here. |
+| `reach` | number | default 2400.0 | How far its pull reaches (its sphere of influence). The pull fades out toward this edge. |
+| `pull` | number | default 110.0 | How hard it pulls at the ergosphere's edge, as speed gained a second (a Tern's full thrust adds 240). It pulls harder farther in, up to `max_pull`. |
+| `max_pull` | number | default 190.0 |  |
+| `grip` | number | default 0.75 | But never more than this share of a ship's own full thrust (a ship without power falls). |
+| `drag` | number | default 70.0 | How hard the spin drags ships round at the throat, as speed gained a second, fading to nothing at the ergosphere's edge. Positive turns them clockwise on the map, negative the other way. |
+| `glow` | [3 numbers] | default [0.45, 0.72, 1.0] | The colour of its light: the glow round the throat and down the bridge, linear RGB. |
+| `transit` | [Crossing](#crossing) | optional | The run through the bridge. |
+| `low_fuel` | [LowFuel](#lowfuel) | optional | What becomes of a ship that goes in with less than one jump's fuel. |
+| `collapse` | [Collapse](#collapse) | optional | What happens to a ship whose hull gives way in the bridge. |
+| `alert` | text | default "<<< WORMHOLE: EINSTEIN-ROSEN BRIDGE >>>" | The alert shown on the screen inside its pull. |
+| `warning` | text | default "Warning: make sure the ship has more than 1 jump's worth of fuel, or the wormhole will empty the tank partway through." | What the ship's computer warns the first time the player jumps into its system. Empty: no warning. |
+| `description` | text | optional | What players read about it. |
+
+### Crossing
+
+The run through a wormhole's bridge: down a tunnel of light, with space junk and pockets of ionised plasma coming at you, and the throat's walls, where tidal shear scrapes at the hull. Hits cost shields first, then hull. Shields recharge as usual, so a ship whose shields hold comes out fine.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `time` | number | default 60.0 | Seconds the run takes. |
+| `junk` | number | default 1.0 | How much junk drifts in the bridge: 1 as usual, 0 none, 2 twice as much. |
+| `plasma` | number | default 1.0 | How many pockets of plasma: 1 as usual, 0 none. |
+| `shear` | number | default 1.0 | How hard the walls' tidal shear bites: 1 as usual, 0 harmless. |
+| `damage` | number | default 1.0 | How hard junk and plasma hit: 1 as usual. |
+
+### LowFuel
+
+What a wormhole does with a ship that goes in with less than one jump's fuel in the tank.
+
+One of:
+
+- `empty` (the default): The bridge drains it as it drains every ship, and its tank runs dry partway through: it comes out empty.
+- `top_up`: Tops it up to one jump's worth, as it brings every other ship down to one.
+- `keep`: It keeps what it had: less than one jump.
+
+### Collapse
+
+What happens when a ship's hull gives way in the bridge (falls to the point where it would be disabled).
+
+One of:
+
+- `falls_through` (the default): It falls on through and out of the far mouth, disabled.
+- `thrown_back`: The bridge throws it back out of the mouth it went in by, disabled.
+- `destroyed`: It's torn apart.
 
 ### Above
 
@@ -136,6 +253,7 @@ Weather overhead: a storm, a nebula's edge. Nothing is drawn; the light changes 
 | `wind` | [2 numbers] | default [40.0, 15.0] |  |
 | `lightning` | number | optional | Lightning: flashes a minute, and their colour. |
 | `lightning_color` | [3 numbers] | default [0.75, 0.85, 1.0] |  |
+| `sound` | text | optional | What it sounds like under it (a sound id, looped), as loud as the ship is far in. |
 
 ### Traffic
 
@@ -159,6 +277,7 @@ A system's traffic: how busy it is, and the populations and fleets it draws ship
 | `shape` | [Shape](#shape) | optional | Stretched or lumpy (see `Shape`; `broken` doesn't apply to stars). |
 | `look` | [StarLook](#starlook) | optional | What kind of light it gives, and how it looks (see `StarLook`). |
 | `behind_viewer` | true or false | optional | The star hangs behind the viewer, off the screen: it's never seen, and its light falls on everything from the viewer's side. Its `position` still marks the system's centre for jumps, orbits and the radar. |
+| `pull` | number | optional | How hard the star pulls ships toward it at its strongest, as speed gained a second (a Tern's full thrust adds 240). The pull is strongest three of the star's radii out on the plane, falls with the square of the distance beyond, lets go inside two and a half radii (a drifting hulk comes to rest there, where the star's radiation wears at it if its shields are down, though never past what its repairs can mend), and fades out past the jump limit. Under power, a ship never feels more than 5% of its own thrust. Absent: from the star's class (`kind`), from 3.5 for a red dwarf (M) to 9 for a hot blue O star. 0: no pull. A system with a `[well]` has only the well's pull. |
 
 ### StarLook
 
@@ -169,6 +288,7 @@ One of:
 - `sun` (the default): An ordinary sun.
 - `ultraviolet`: Its light is nearly all ultraviolet, which nobody can see. It lights almost nothing: the disc is a dim violet, worlds stay dark but for their own lights, and only the glints off hulls and water show, violet-white.
 - `well`: No star: a collapsed core, black, with a hot disc of matter wound round it that lights the system (its `color` and `light`), bending the starlight that passes close by. It goes with a `[well]`.
+- `blaze`: A star so bright it blinds: a white-hot disc in a great corona with long spikes, its glare washing over the whole view, brightest toward it. Worlds and ships are lit hard, with deep, black shadows. Give it a high `light`.
 
 ### Shape
 
@@ -202,6 +322,9 @@ One of:
 - `moon`
 - `gas_giant`
 - `station`
+- `shell`: A shell built round the system's star, enclosing it (a Dyson sphere): vast, dark, and hollow, with a world inside it. Its `shell` record sets it out. Its `orbit` and `size` are its gate's: where the gate lies under the plane and how big it looks; landing on it goes through the gate and inside.
+- `settlement`: A place on a shell's inner face: a town with a port, in the system inside the shell. Its `orbit` puts it under the plane and its `size` is how big it looks from there.
+- `gate`: The way in and out of a shell, on its inner face: you come out of it on entering, and landing on it takes you back outside. One in each system inside a shell.
 
 ### Body
 
@@ -212,8 +335,10 @@ A record: `[body.<id>]`.
 | `system` | text | **required** | The system it's in (a system id). |
 | `name` | text | **required** | The name players see. |
 | `kind` | [BodyKind](#bodykind) | **required** |  |
-| `orbit` | [Orbit](#orbit) | **required** |  |
+| `orbit` | [Orbit](#orbit) | optional | Where it lies on the flight plane, round the star. Every body needs one, except a place on a shell's inner face, which gives its `face` instead. |
+| `face` | [Face](#face) | optional | Where a settlement or a gate lies on its shell's inner face, and how it's built up (see `Face`). Inside a shell the plane is wrapped onto the inner face: east and west go right round it and back, north and south as far as the shell's `reach`. |
 | `size` | number | **required** | How big it looks from the flight plane: its radius there, in the plane's units. Every world is built the same way; this sets how deep behind the plane it sits (a small world is a far one), unless `orbit.z` places it by hand. |
+| `order` | whole number | optional | Its number in the system, for the number keys (1 to 9; 1 is the system's main world). Bodies that give one come first, lowest first. The rest follow: worlds with a port, then stations with a port, then the others, the inner ones first in each. |
 | `shape` | [Shape](#shape) | optional |  |
 | `surface` | [Surface](#surface) | optional |  |
 | `services` | list of [Service](#service) | optional |  |
@@ -223,7 +348,107 @@ A record: `[body.<id>]`.
 | `government` | text | optional | The faction that governs it (a faction id). |
 | `description` | text | optional | What players read about it. |
 | `landing` | [Landing](#landing) | optional | Who may set down here. Absent: anyone, on any world with a surface, port or no port (with no `services` there's only bare ground); a gas giant with no port has no surface and no one living on it, so nobody. Some ports take only their own government's ships. |
+| `ambience` | text | optional | The world's own sound, looped while you're landed here and, fainter, as you fly close (a sound id): birds on a green world, wind on a desert one, a station's machinery. |
 | `landscape` | [Landscape](#landscape) | optional | The view from the port, drawn behind the spaceport. Without one, the game draws a view from the surface data. |
+| `rings` | [Rings](#rings) | optional | Rings round the world: a flat band of ice and rock about its equator, at any tilt. |
+| `shell` | [Shell](#shell) | optional | How a shell is built and what's inside it (a body of kind `shell`). |
+| `station` | [StationLook](#stationlook) | optional | How a station is built (a body of kind `station`). Absent on a station: a ring station, from its surface's seed. |
+| `code` | text | optional | Only ships carrying this ID code (a code id) may land here, besides the ships of the code's own government. Absent, the default: no code is asked, and the port takes anyone its `landing` allows. Most stations should leave it out. |
+| `refused` | text | optional | What the player is told when they may not land here, in place of the usual words: a station still being built, a quarantine. |
+| `mirror` | [Mirror](#mirror) | optional | A great mirror held off the world's night side, throwing its star's light back onto the dark face (`[body.<id>.mirror]`). |
+
+### Rings
+
+Rings round a world. They lie in its equator, so its spin follows them; the world's star lights them as it lights the world, and the world's shadow falls across them.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `inner` | number | default 1.35 | Where the rings begin and end, in the world's radii (1 is its surface). |
+| `outer` | number | default 2.3 |  |
+| `tilt` | number | default 14.0 | How far the rings are opened toward you, degrees: 0 is edge-on (a thin line), 90 face-on (a full circle round the world). |
+| `angle` | number | optional | Which way they run across the view, degrees: 0 from left to right ("horizontal"), 90 from top to bottom ("vertical"); anything between leans them. |
+| `color` | [3 numbers] | default [0.62, 0.55, 0.46] | Their colour, linear RGB: of the inner bands, and of the outer ones (absent: the same). |
+| `outer_color` | [3 numbers] | optional |  |
+| `opacity` | number | default 0.8 | How solid the densest bands are, 0 (not there) to 1 (nothing shows through). |
+| `bands` | number | default 14.0 | How finely they're banded: about how many bands across (2 to 40). |
+| `gaps` | list of number | optional | Clear gaps, each where it lies from the inner edge (0) to the outer (1). Two at most. |
+
+### Shell
+
+A shell built round a star, enclosing it: a Dyson sphere. Outside, it lies behind the plane under the system's centre, so vast its curve fills much of the view: dark plates, seams and lattice, lights along the seams, waste heat glowing from its radiators, and here and there the star's light leaking out through open ports. Its gate is on the face turned toward you (the body's `orbit` and `size`). Inside is a system of its own (`interior`): you fly over the inner face, `altitude` above it, with the star straight overhead; east and west go right round the face, north and south as far as `reach`. On it lie its towns (bodies of kind `settlement`) and the gate back out (a body of kind `gate`), each placed by its `face`. There's no jumping inside: leave by the gate first. Colours are linear RGB.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `interior` | text | **required** | The system inside the shell (a system id). It has no lanes of its own, and no `map`. |
+| `radius` | number | default 4800.0 | How big the shell is outside: its radius, in the plane's units. |
+| `clearance` | number | default 560.0 | How far behind the plane its nearest face lies. |
+| `inner_radius` | number | default 9000.0 | Inside: the inner face's radius, in the inside's own units: how far it is right round (2π times this) and how far a degree of `Face` latitude or longitude is. |
+| `reach` | number | default 5200.0 | Inside: how far north or south of the middle of the face ships may fly; past it they're turned back. East and west there's no edge: the face goes right round. |
+| `altitude` | number | default 360.0 | Inside: how high over the inner face ships fly. The face lies this far below the plane, curving up gently all round. |
+| `seed` | whole number | optional | Picks its pattern of plates, lights and open ports. |
+| `hull` | [3 numbers] | default [0.10, 0.095, 0.09] | The colour of its outer plates. |
+| `heat` | [3 numbers] | default [0.9, 0.18, 0.05] | The glow of its waste heat, from the radiators between the plates: the star's light, trapped and given off again as infrared, shown red (above 1 glows brightly). |
+| `lights` | [3 numbers] | default [1.0, 0.72, 0.4] | The colour of the beacons along its seams and round its gate. |
+| `leaks` | number | default 0.4 | How much of the star's light leaks out through open ports and gaps, 0 (sealed) to 1. |
+| `land` | [3 numbers] | default [0.34, 0.29, 0.22] | Inside: the colour of bare ground and old plates. |
+| `growth` | [3 numbers] | default [0.12, 0.26, 0.09] | Inside: the colour of what grows there. |
+| `water` | [3 numbers] | default [0.03, 0.10, 0.15] | Inside: the colour of the seas held in their basins. |
+| `power` | number | default 1.0 | How much still runs, 0 (dead) to 1: the beacons along the seams and round the gate, the towns' lights, and the gravity plates that hold air, soil and seas to the inner face. Low, the lights gutter and most of the inside goes bare. |
+| `ruin` | number | optional | How far it has fallen apart, 0 (whole) to 1: plates gone, so the star blazes out through the holes; the lattice broken; inside, most of the face scorched bare where the air went, the seas boiled off, dust for cloud, and holes open to the stars. Give an abandoned shell a field of junk too: its plates adrift. |
+
+### StationStyle
+
+The ways a station can be built.
+
+One of:
+
+- `ring` (the default): A wheel on spokes round a hub, turning, with docking arms at the hub.
+- `spindle`: A long core with modules, radiators and solar wings along it.
+- `frame`: Still being built: girders, half a ring, scaffolds, work lights and cranes.
+
+### StationLook
+
+How a station looks: built by the game from parts, like a ship.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `style` | [StationStyle](#stationstyle) | optional |  |
+| `people` | text | optional | Who built it: a people (a species id: `human`, `ossuin`, `kethra`, `vey`, `orrun`, `aumari`), each building stations in its own way, as it builds its ships: a human wheel, an Ossuin shell, a Kethra reef, a Vey urchin of needles, an Orrun stepped fortress, an Aumari cluster of seed pods. The `style` sets the plan (round a wheel, along a spindle, or half built); the people, the shapes and finishes. Absent: the people whose `government` holds the station, else human. The landing view on its deck is the same for all, in its builders' colours. |
+| `seed` | whole number | optional | Picks the generator's choices (how many spokes, modules, arms). Absent: the surface's. |
+| `paint` | [3 numbers] | optional | Main paint and trim, linear RGB. Absent: its builders' own colours. |
+| `trim` | [3 numbers] | optional |  |
+| `lights` | [3 numbers] | optional | The colour of its windows and running lights. Absent: its builders' own. |
+| `spin` | number | default 3.0 | Turning about its axis, degrees a second. |
+| `lean` | number | default 35.0 | How far its axis leans from pointing straight at you, degrees, and which way (degrees on the screen, 0 up). |
+| `lean_toward` | number | optional |  |
+
+### Mirror
+
+A mirror in space beside a world, past it from the star, that catches the star's light and throws it back onto the night side: a soft, cool light there, brightest in a pool where its beam lands, with the mirror hanging beside the world, glinting. Nacre's is a statite: a sail-thin reflector of many petals held where it hangs by the push of the light it catches, not in orbit.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `light` | number | default 0.08 | How bright its light is against full daylight, 0 to 2: 0.08 is a bright night; 0 puts it out. |
+| `color` | [3 numbers] | default [0.82, 0.9, 1.0] | The tint its coating gives the light, linear RGB. |
+| `pool` | number | default 30.0 | How big the pool of light on the ground is: degrees from its middle to its edge, 5 to 90. |
+| `distance` | number | default 2.5 | How far out it hangs, in the world's radii from its centre, 1.2 to 6. |
+| `size` | number | default 0.5 | How big it is across, in the world's radii, 0.05 to 3. |
+| `turn` | number | optional | Where round the night side it hangs: degrees from straight away from the star, clockwise on the map. |
+
+### Code
+
+A record: `[code.<id>]`.
+
+An ID code a government issues. Some of its stations let in only ships that carry one (a body's `code`). A pilot gets one by buying it at the hall of one of the government's ports (with the standing it asks), by being issued it free once their standing is high enough, or from a mission (`codes` in its effects).
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `name` | text | **required** | The name players see. |
+| `government` | text | **required** | Whose code it is (a faction id). Its own ships land without one. |
+| `price` | whole number | optional | What it costs at the government's halls (ports with the `hall` service). 0: not sold. |
+| `standing` | number | optional | The standing with the government a pilot needs to buy it. |
+| `issued_at` | number | optional | At this standing the government issues it free, the next time the pilot lands at one of its ports. Absent: never. |
+| `description` | text | optional | What players read about it. |
 
 ### Landing
 
@@ -284,6 +509,8 @@ One of:
 - `ice`: Snowfields, blue ice and jagged peaks.
 - `city`: A harbour city: towers, glasshouses and lamps.
 - `rock`: Airless rock: craters, regolith, a black sky.
+- `station`: A docking deck on a station's hull, open to space: the stars all round, the world it orbits hanging in the sky. Stations get it unless their landscape says otherwise.
+- `shell`: A town on a shell's inner face: the land running out flat round the port, then rising in every direction into the sky, so that the far side of the shell hangs overhead as a lit landscape, and the star burns among it. Settlements get it unless their landscape says otherwise.
 
 ### CloudKind
 
@@ -324,6 +551,16 @@ One of:
 | `angle` | number | **required** | Degrees around the star, 0 = "up" on the map, clockwise. |
 | `z` | number | optional | Depth of the body's centre, by hand: positive is behind the flight plane. Absent: worked out from the body's `size` (see `View::world_radius`). Either way the body looks `size`. |
 
+### Face
+
+Where a place lies on a shell's inner face. Inside, the flight plane is wrapped onto the face: flying east or west goes right round it and back to where you started; north and south go only as far as the shell's `reach`.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `longitude` | number | optional | Degrees east round the face (any value: 360 is right round). 0 is due "up" from the star on the plane, where the inside's map would put it. |
+| `latitude` | number | optional | Degrees north (positive, up the screen) or south of the middle of the face. No farther than the shell's `reach` allows. |
+| `buildings` | number | default 0.4 | How built up a settlement is, 0 (low roofs) to 1 (towers, and great buildings over them all). The gate ignores it. |
+
 ### Surface
 
 | Field | Type | | What it is |
@@ -350,6 +587,7 @@ One of:
 - `outfitter`
 - `spray_shop`
 - `repair`
+- `hall`: The government's office: its ID codes, for pilots in good standing.
 
 ### Level
 
@@ -393,6 +631,8 @@ A record: `[ship.<id>]`.
 | `explosion` | text | optional | How it blows up (an explosion id). Absent: one sized to the hull. |
 | `look` | [ShipLook](#shiplook) | **required** |  |
 | `model` | text | optional | A model file that replaces the generated look (a plug-in's own art). |
+| `sold_by` | list of text | optional | Sold only at the shipyards of these governments (faction ids). Empty: at any shipyard. |
+| `unsold` | true or false | optional | Never sold at a shipyard (a hull only the game's own ships fly). |
 | `description` | text | optional | What players read about it. |
 
 ### ShipLook
@@ -401,12 +641,24 @@ How the ship generator builds this hull.
 
 | Field | Type | | What it is |
 |---|---|---|---|
-| `style` | text | **required** | Which people built it, which sets the whole way the generator draws it: "human", "ossuin", "kethra", "vey", "orrun", "aumari". |
+| `style` | text | **required** | Which people built it, which sets the whole way the generator draws it: "human", "ossuin", "kethra", "vey", "orrun", "aumari", "aura". |
 | `seed` | whole number | optional |  |
 | `length` | number | **required** | Length, nose to tail. |
 | `paint` | [3 numbers] | **required** | Main paint, linear RGB. |
 | `trim` | [3 numbers] | **required** | Stripe and trim colour. |
 | `parts` | list of text | optional | Parts the author wants instead of the generator's picks: "engines:N", "pods:N", "decks:N" (rows of lit windows, for liners), "wings:swept\|delta\|short\|forward\|none", "fin", and the fittings outfits also add (each people draws them its own way): "gun", "beam", "turret", "launcher", "scoop", "armor", "repair", "shield", "cargo", "tank". |
+| `lamps` | [Lamps](#lamps) | optional | Lamps that shine in every direction and light what's round the ship: its own hull, other ships near it, the dust it passes, and a world it flies over or dives into. Aura hulls carry them whether this is given or not; any other hull carries them only if it is. |
+
+### Lamps
+
+A hull's lamps (`look.lamps`): lights that cast real light on what's round them.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `count` | whole number | optional | How many cast light, 1 to 8. Absent: the generator's choice (an Aura hull carries more the bigger it is: two on a fighter, eight on a flagship; another people's hull, two). |
+| `color` | [3 numbers] | optional | Their colour, linear RGB. Absent: the colour of the people's own lights. |
+| `light` | number | default 1.0 | How bright they burn: 1 as built, 0 dark. |
+| `reach` | number | optional | How far their light carries, in world units. Absent: by the hull's size (about four lengths, at least 70 and at most 600). |
 
 ### Commodity
 
@@ -460,6 +712,7 @@ A record: `[weapon.<id>]`.
 | `color` | [3 numbers] | **required** | Colour of the bolt or beam, linear RGB (brighter than 1 glows). |
 | `size` | number | default 1.0 | Thickness of the bolt or beam. |
 | `explosion` | text | optional | What it looks like where it hits (an explosion id). |
+| `sound` | text | optional | What it sounds like when it fires (a sound id). |
 | `description` | text | optional | What players read about it. |
 
 ### Outfit
@@ -490,6 +743,7 @@ Equipment for a ship. Numbers add to the hull's for each one fitted.
 | `berths` | whole number | optional | Passenger berths it adds. |
 | `hull_regen` | number | optional | Hull mended a second (repair drones). It works while the ship is disabled too, and gets it going again sooner. |
 | `fuel_regen` | number | optional | Fuel gathered a second in flight (a fuel scoop). |
+| `mining` | number | optional | Mining gear: tons of ore a second it cuts from a rock. A ship with any can catch a rock just ahead of its nose (G), hold it there while it's mined, and zap what's left. The ore goes in the hold. |
 | `max` | whole number | optional | The most one ship can carry. Absent: as many as fit. |
 | `sold_by` | list of text | optional | Sold only at the ports of these governments (faction ids). Empty: at any outfitter with the tech. |
 | `min_standing` | number | optional | Sold only to pilots with at least this standing with the port's government. |
@@ -509,6 +763,7 @@ How a blast looks: a ship blowing up, or a bolt striking.
 | `sparks` | whole number | optional | Sparks thrown out. |
 | `ring` | true or false | optional | A ring of light running out across the flight plane. |
 | `debris` | whole number | optional | Glowing fragments of hull flung clear. |
+| `sound` | text | optional | What it sounds like (a sound id). |
 
 ### Role
 
@@ -547,6 +802,91 @@ A lead ship and its escorts, arriving and leaving together.
 | `lead` | text | **required** | The lead ship's hull. |
 | `escorts` | table: name → [2 whole numbers] | optional | Hull id → [fewest, most] escorts of that hull. |
 
+### Creature
+
+A record: `[creature.<id>]`.
+
+A kind of creature that lives wild in open space: a broad, flat body with wing-fins that ripple as it swims, a long tail that wiggles like a snake's, and glowing orbs along its back. It feeds on rock or gas and leaves ships alone unless one attacks it. Where it's met, and how rarely, is up to each system's `creatures`. It's targeted, shot and hurt like a ship.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `name` | text | **required** | The name players see. |
+| `class` | text | optional | What it is, in a word or two, for the target display ("lithophage", "filter feeder"). |
+| `food` | [Food](#food) | **required** | What it eats. |
+| `appetite` | number | default 1.5 | How fast it eats: rock: how much of a rock's radius it rasps away a second; gas: nothing to use up, so it only sets how hard the gas streams in. |
+| `temper` | [Temper](#temper) | optional | How it takes being attacked. |
+| `thrust` | number | **required** | Acceleration, units per second per second. |
+| `turn` | number | **required** | Degrees a second. |
+| `max_speed` | number | **required** | Its top speed, when it has to (fleeing, fighting). |
+| `cruise` | number | default 45.0 | How fast it swims while it feeds and roams. |
+| `hull` | number | **required** | How much hurt it takes before it's stunned (at the scenario's `disable_at`) and killed. |
+| `shields` | number | optional | A skin of charge that takes hits first, like a ship's shields. Most have none. |
+| `weapons` | table: name → whole number | optional | What it fights back with (weapon id → how many), such as an electric organ's discharge. |
+| `layer` | text | default "ship" | The depth layer it swims in, one of the scenario view's `layers`. |
+| `explosion` | text | optional | How it dies (an explosion id). Absent: a soft burst of its own light. |
+| `stunned` | number | default 14.0 | Seconds it lies stunned once its hull is down to the scenario's `disable_at`, before it comes round and swims off. |
+| `look` | [CreatureLook](#creaturelook) | **required** | How it looks and swims. |
+| `sighted` | text | optional | What the log says when one is about as you arrive in the system (none: nothing). |
+| `description` | text | optional | What players read about it. |
+
+### Food
+
+What a creature eats.
+
+One of:
+
+- `rock`: Asteroids: it settles over a drifting rock and rasps it away until it crumbles.
+- `gas`: Nebula gas: it skims through the system's gas, drawing it in as it swims.
+
+### Temper
+
+How a creature takes being attacked. It never starts a fight.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `attacked` | [Reaction](#reaction) | optional | What it does about whoever hurt it. |
+| `calm` | number | default 20.0 | Seconds after the last hit before it calms down, forgets, and goes back to feeding. |
+| `flee_at` | number | default 0.3 | One that defends itself gives up and flees once its hull is down to this share. |
+| `cornered` | number | default 320.0 | One that flees turns and fights back once its attacker is this close: cornered. |
+
+### Reaction
+
+What a creature does about an attacker.
+
+One of:
+
+- `defend` (the default): Turns on whoever hurt it and fights until it calms down (or until it's badly hurt, when it flees).
+- `flee`: Swims away, and fights back only when cornered.
+
+### CreatureLook
+
+How a creature is drawn: built by code from these, then made to swim in the shader.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `seed` | whole number | optional | Varies its markings: two of a kind with different seeds are mottled differently. |
+| `length` | number | **required** | Nose to tail tip. |
+| `body` | number | default 0.45 | How much of the length is the body (the flat disc with its fins); the rest is tail. |
+| `span` | number | default 0.7 | Fin tip to fin tip, as a share of the length. |
+| `skin` | [3 numbers] | **required** | The colour of its back, linear RGB. |
+| `markings` | [3 numbers] | **required** | The colour of its markings (spots, the fins' edges, the tail's bands). |
+| `orbs` | whole number | default 9 | How many glowing orbs run along its back and tail. |
+| `orb_color` | [3 numbers] | **required** | The orbs' own soft glow (bioluminescence), linear RGB. |
+| `glow` | number | default 0.6 | How strongly the orbs glow of themselves, in any light. |
+| `uv_color` | [3 numbers] | **required** | The colour the orbs blaze under ultraviolet light (fluorescence), linear RGB; above 1 is fine, for a blaze. |
+| `uv` | number | default 1.0 | How strongly the orbs fluoresce, 0 (not at all) to 1. Under an ordinary star a little; under an ultraviolet one they blaze while the body stays dark. |
+| `swim` | number | default 1.0 | How hard its fins beat and its tail swings: 1 as usual. |
+
+### Sighting
+
+A creature that may be met in a system: a chance each time you arrive (or take off).
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `creature` | text | **required** | The creature (a creature id). |
+| `chance` | number | **required** | The chance, 0 to 1, that some are here as you arrive. Keep it small: they're rare. |
+| `count` | [2 whole numbers] | default [1, 1] | How many, fewest and most, when they are. |
+
 ### Scenario
 
 A record: `[scenario.<id>]`.
@@ -570,6 +910,11 @@ The scenario's own rules of play, so a total conversion can change them.
 | `disable_at` | number | default 0.25 | A ship is disabled (drifting, helpless, ready to board) when its hull falls to this fraction of full. |
 | `hostile_below` | number | default -20.0 | A faction's ships attack you on sight when your standing with it falls below this. |
 | `emergency_repair` | number | default 25.0 | Seconds a disabled player waits before emergency repairs get the ship moving again. |
+| `ship_price` | whole number | optional | What every ship costs at a shipyard, whatever its own `price`: a flat price for trying ships out. Absent: each hull's own price. |
+| `bump` | number | default 8.0 | The most a rock or a piece of junk takes off your shields when you fly into it (shield points; it never touches the hull). Bigger, faster blows take more, up to this. |
+| `repair` | number | default 0.06 | At a repair yard, mending a hull from nothing to full costs this share of the hull's price. |
+| `restore` | number | default 0.25 | At a repair yard, restoring a ship worn right out (`wear` 1) to as good as new costs this share of the hull's price; less worn, less. |
+| `wear_hull` | number | default 0.15 | A worn ship's hull holds this share less than a sound one's, at `wear` 1 (old plating, patched holes); less worn, less. |
 
 ### View
 
@@ -585,6 +930,7 @@ The camera and the depth layers. Depths follow the data convention: negative is 
 | `layers` | table: name → number | default [("fighter".to_string(), 16.0), ("ship".to_string(), 0.0), ("capital".to_string(), -34.0)].into_iter().collect() | The ship layers: name → depth. Each hull flies in one (its `layer`); capital ships ride nearer the viewer than freighters, fighters a little farther off. |
 | `approach_fill` | number | default 0.62 | Coming in to land, the view closes in on the world until it fills this much of the screen's height (its diameter), so small worlds grow and giant ones draw back. 0: off. |
 | `world_radius` | number | default 400.0 | The true radius every world shares. A world that should look smaller than this sits farther back, so it drifts by more slowly as you fly (parallax) and its landing dive is longer. Worlds that look very big are made bigger instead, to stay behind the plane. |
+| `station_radius` | number | default 120.0 | The true radius every station shares, as `world_radius` is for worlds: smaller, so a station sits nearer the plane than a world that looks as big, and drifts by faster. |
 | `light_lean` | number | default 0.15 | Light falls on each world from its star's side, leaning this much toward the viewer (0: lit from the side, half dark; 1: mostly full; negative: crescents). |
 
 ### Start
@@ -604,7 +950,22 @@ The camera and the depth layers. Depths follow the data convention: negative is 
 | `flags` | list of text | optional | Story flags set at the start. |
 | `opening` | text | optional | What the captain is told as the game begins: the first line of their story. |
 | `pilot` | text | optional | A name for the captain, offered when the player starts (they can change it). |
-| `backstory` | text | optional | The captain's story so far, shown as the player names them: who they are and how they came by the ship. Paragraphs are separated by a blank line. `{pilot}` and `{ship}` are filled in with the names the player gives. |
+| `backstory` | text | optional | The captain's story so far, shown as the player names them: who they are and how they came by the ship. Paragraphs are separated by a blank line. `{pilot}` and `{ship}` are filled in with the names the player gives; for a ship with a `past`, `{old_name}`, `{years}` and `{old_captain}` with its past. |
+| `wear` | number | optional | How worn the ship is, from 0 (as good as new) to 1 (worn right out): scorch marks, dents, mismatched panels and, past two thirds, a running light on the blink. A worn hull holds a little less (the scenario's `rules.wear_hull`). A repair yard restores it, for a price. |
+| `past` | [ShipPast](#shippast) | optional | The ship is second-hand, and this is where it has been. An old captain may hail it. |
+| `routes` | table: name → text | optional | Where missions go from this start, by mission id: a world for each (`{ first_delivery = "oriel" }`). A mission named here goes there instead of where its own `to` and `jumps` would send it. The tutorial's delivery uses this, so each start's first jump is its own. |
+| `missions` | list of text | optional | This start's own first missions, already under way as the game begins: a people's own story, running alongside the tutorial. (Missions that should come after it can be offered as any other, with a `when` such as `"species.kethra and done.first_delivery >= 1"`.) |
+
+### ShipPast
+
+Where a second-hand ship has been: what its first owner called it, how long ago they gave it up, and who they were. Whatever is left out is made up, the same way every time for the same start.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `name` | text | optional | The name its first owner gave it. Absent: made up from `names`. |
+| `names` | text | optional | Which list of ship names to make the old name up from (a `names` id); "ships" if absent. |
+| `years` | whole number | optional | How many years ago the first owner had it (15 if absent). |
+| `captain` | text | optional | The first owner's name. Absent: made up from the bar's crowds. |
 
 ### MissionKind
 
@@ -620,6 +981,7 @@ One of:
 
 - `board` (the default): Posted on the mission computer.
 - `bar`: Offered by someone in a bar (its `giver`).
+- `hail`: Offered only by a captain who hails the player (a hail's `offer`).
 
 ### Mission
 
@@ -649,6 +1011,7 @@ A record: `[mission.<id>]`.
 | `deadline` | [Deadline](#deadline) | optional | Days allowed. Absent: no hurry. |
 | `pay` | [Pay](#pay) | optional |  |
 | `target` | [BountyTarget](#bountytarget) | optional | The ship to hunt (bounty). |
+| `on_accept` | [Effects](#effects) | optional | What happens when the player takes it on (a hail of advice, a flag). |
 | `on_done` | [Effects](#effects) | optional |  |
 | `on_fail` | [Effects](#effects) | optional | Also what happens when the player gives it up. |
 
@@ -689,6 +1052,9 @@ What happens when a mission is done (or failed).
 | `set` | list of text | optional | Flags to set and to clear. |
 | `clear` | list of text | optional |  |
 | `news` | text | optional | A line for the holo news. |
+| `codes` | list of text | optional | ID codes the player is given, and ones taken back (code ids). |
+| `revoke` | list of text | optional |  |
+| `hail` | text | optional | A hail to send the player (a `hail` id): it comes in once they're next flying. |
 
 ### Person
 
@@ -733,7 +1099,7 @@ Something that happens as the player lands at a port: a parade, a storm, an insp
 | `when` | `crate::Cond` | optional | Only while this holds (a condition). |
 | `chance` | number | default 1.0 | The chance it happens on a landing where it could, 0 to 1. At most one happens a landing. |
 | `once` | true or false | optional | It happens once a game at most. |
-| `hold` | [Service](#service) | optional | The player can't take off until they've opened this part of the port: "bar", "exchange", "missions", "outfitter" or "spray_shop". Only at ports that have it. |
+| `hold` | [Service](#service) | optional | The player can't take off until they've opened this part of the port: "bar", "exchange", "missions", "outfitter", "spray_shop" or "repair". Only at ports that have it. |
 | `hold_text` | text | optional | Shown by the take-off button while the player is held. |
 | `release_text` | text | optional | Said when the hold lifts. |
 | `effects` | [Effects](#effects) | optional | What it changes when it happens. |
@@ -790,3 +1156,85 @@ The interface's colours. The built-in look is dark green glass; a theme turns ev
 | `name` | text | **required** | The name players see. |
 | `color` | [3 numbers] | **required** | The theme's colour (linear RGB), as bright as the interface's highlights. |
 | `order` | whole number | optional | Where it comes in the list the player picks from (lowest first; then by id). |
+
+### Music
+
+A record: `[music.<id>]`.
+
+A piece of music: a sound file and the part of it to play. The record `title` plays over the loading screen and the title card, once. A plug-in can change the record (another file, other times) or put its own file at the same path, which beats the built-in one.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `file` | text | **required** | The sound file, by its path from a data set's root (`sounds/music/covert.mp3`): MP3, Ogg Vorbis or WAV. |
+| `start` | number | optional | Where to start, in seconds into the file. |
+| `end` | number | optional | Where to stop, in seconds into the file (none: the file's end). |
+| `fade_in` | number | optional | Seconds to rise from silence at the start (0: straight in, which suits a cut on a beat). |
+| `fade_out` | number | optional | Seconds to fade to silence before the end. |
+| `volume` | number | default 1.0 | How loud, as a fraction of the file's own level, to even out pieces from different sources. |
+| `repeat` | [2 numbers] | optional | A part to go round, `[from, to]` in seconds into the file, while the title card and the main menu are up: the music comes in at `start`, plays to `to`, goes back to `from`, and round again until the player starts flying, when it plays on to its `end`. Leave it out to play once. To hide the jump, make the part a whole number of bars and put both ends just before a beat, where the sound is alike. |
+
+### Sound
+
+A record: `[sound.<id>]`.
+
+A sound: an effect played once (a weapon firing, an explosion) or an ambience looped (a system's, a world's, a storm's), whichever names it. Heard from where it happens: fainter and to one side when it's off to one side. The game plays two by their ids: `land`, as the ship comes down to a world, and `take_off`, as it leaves.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `file` | text | **required** | The sound file, by its path from a data set's root (`sounds/effects/bolt.wav`): WAV, Ogg Vorbis or MP3. An ambience should loop without a seam: its end runs into its start. |
+| `volume` | number | default 1.0 | How loud, as a fraction of the file's own level. |
+| `vary` | number | optional | How much an effect's pitch varies from one play to the next (0.05: up to 5% higher or lower), so a gun firing over and over doesn't sound like a recording. |
+
+### Names
+
+A record: `[names.<id>]`.
+
+Words to make up ship names from: one from `first` and one from `second` ("Brass" and "Covenant"), or now and then one of `whole` as it stands.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `first` | list of text | optional | First words: "Brass", "Quiet", "Lantern". |
+| `second` | list of text | optional | Second words: "Covenant", "Ledger", "Psalm". |
+| `whole` | list of text | optional | Names that stand alone, used now and then instead of a pair: "Second Thoughts". |
+
+### HailOn
+
+When a hail comes in by itself.
+
+One of:
+
+- `sent` (the default): Only when something sends it: a mission's or an arrival event's `effects.hail`.
+- `arrive`: As the player drops into a system from hyperspace.
+- `takeoff`: As the player takes off from a port.
+- `start`: As the game begins (a ship's hail waits until the player is flying).
+- `land`: As the player lands at a port. Only for hails without a ship (`alongside = false`), which show over the port.
+
+### Hail
+
+A record: `[hail.<id>]`.
+
+A message from another ship's captain, shown in flight with who sent it and from what ship. The ship comes alongside as it hails and keeps station while the captain talks, then goes on its way. A hail comes in by itself at its moment (`on`), when its conditions hold and its chance comes up, a few seconds later (`delay`); or when a mission or an arrival event sends it (`effects.hail`).
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `text` | text | **required** | What the captain says. Blanks: `{pilot}`, `{ship}` (the player's ship), `{here}` (the system), `{captain}` and `{their_ship}` (who hails, and their ship's name); for a hail with `past`, `{old_name}`, `{years}` (in words) and `{old_captain}`. |
+| `on` | [HailOn](#hailon) | optional | When it comes in by itself: "arrive", "takeoff", or (the default) "sent", only when something sends it. |
+| `systems` | list of text | optional | Only in these systems; empty: anywhere. |
+| `when` | `crate::Cond` | optional | Only while this holds (a condition). |
+| `chance` | number | default 1.0 | The chance it comes at a moment where it could, 0 to 1. At most one comes a moment. |
+| `once` | true or false | optional | It comes once a game at most. |
+| `past` | true or false | optional | Only to a ship that is second-hand (has a `past`); its blanks can then name that past. |
+| `delay` | number | default 6.0 | Seconds after its moment before it comes in. |
+| `captain` | text | optional | Who hails (blanks allowed: `"{old_captain}"`). Absent: someone made up from `crowd`. |
+| `crowd` | text | optional | The bar crowd a made-up captain is one of (a `crowd` id); absent: any. |
+| `ship_name` | text | optional | Their ship's name. Absent: made up from `names`. |
+| `names` | text | optional | Which list of ship names to make theirs up from (a `names` id); "ships" if absent. |
+| `hull` | text | optional | The hull they fly (a ship id). Absent: one of the system's traders. |
+| `government` | text | optional | The faction they fly for. Absent: the trader's, or none. |
+| `effects` | [Effects](#effects) | optional | What hearing it changes. |
+| `alongside` | true or false | default true | Whether their ship comes alongside. `false`: only their voice, on the comm, which can come while the player is landed too (and then shows over the port). |
+| `advice` | true or false | optional | A tip on how to play. Players can turn tips off in Settings; then it never comes. |
+| `about` | text | optional | A mission (an id) whose job must be under way for this to come. Its text can then use the job's blanks: `{dest}`, `{dest_system}`, `{cargo}`, `{tons}`, `{pay}`, `{deadline}`. |
+| `offer` | text | optional | A job the captain offers (a mission id), shown under what they say with a way to take it or turn it down. It stands until the player answers. Cargo or passengers come across as their ship docks with the player's (in flight), or by hand on the pad (in port). The mission's own `offer` text is the offer; it needs `offered = "hail"` unless it's offered elsewhere too. |
+| `full` | text | optional | What the captain says when the player's hold or berths are too full to take the offer: `{tons}` (what it needs), `{free}` (what's free). The offer still stands. |
+| `declined` | text | optional | What the captain says when the player turns the offer down. |
