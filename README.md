@@ -6,6 +6,9 @@ A space trading and combat game: fly between star systems, haul cargo, take jobs
 from raiders, land on worlds lit by their own stars, and buy a better ship when you can. It's
 unfinished, and the demos are out so people can play around a little.
 
+**[Join the Discord server](https://discord.gg/2QEsyj9SAu)** to talk about the game, share
+plug-ins and hear what's coming.
+
 ## Download
 
 **[Releases](https://github.com/tagban/EV-Zenith/releases)**: the newest is at the top, for:
@@ -73,13 +76,15 @@ game, change it, or replace it altogether, and they always beat the built-in con
 Press F2 in the game to build systems and worlds and save them as a plug-in. The guide is for
 0.3: galaxies and wormholes, Dyson spheres, rings, stations, asteroid fields, creatures, hails,
 ID codes, music and sounds are new in it, so a plug-in using them needs 0.3 or later. The 0.1.0
-demo reads plug-ins only when started with `--plugin <folder>`.
+demo reads plug-ins only when started with `--plugin <folder>`. Share your plug-ins, and ask for
+help with them, on the [Discord server](https://discord.gg/2QEsyj9SAu).
 
 ## Feedback
 
 Found a bug, something confusing, or something you liked?
 [Open an issue](https://github.com/tagban/EV-Zenith/issues), with your computer's model, its
-graphics, and its system version (macOS, Windows, or your Linux distribution).
+graphics, and its system version (macOS, Windows, or your Linux distribution), or come and say
+so on the [Discord server](https://discord.gg/2QEsyj9SAu).
 
 ## About this repository
 
