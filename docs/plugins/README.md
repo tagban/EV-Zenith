@@ -1,4 +1,4 @@
-# Making plug-ins for Escape Velocity: Zenith
+# Making plug-ins for EV: Zenith
 
 Everything in the game is data: the systems and their worlds, the ships, outfits and weapons,
 the factions and their traffic, the missions, the people in the bars, the six species, the

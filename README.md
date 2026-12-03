@@ -1,6 +1,6 @@
-# Escape Velocity: Zenith
+# EV: Zenith
 
-![Escape Velocity: Zenith](docs/shots/36-title-card.jpg)
+![EV: Zenith](docs/shots/36-title-card.jpg)
 
 A space trading and combat game: fly between star systems, haul cargo, take jobs, fight or run
 from raiders, land on worlds lit by their own stars, and buy a better ship when you can. It's
