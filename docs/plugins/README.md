@@ -85,7 +85,8 @@ size = 60.0
 
 - **The kind** is one of: `system`, `body`, `ship`, `outfit`, `weapon`, `explosion`,
   `commodity`, `faction`, `population`, `fleet`, `scenario`, `mission`, `person`, `rumour`,
-  `news`, `crowd`, `species`, `theme`. [reference.md](reference.md) has the fields of each.
+  `news`, `crowd`, `species`, `theme`, `arrival`. [reference.md](reference.md) has the fields of
+  each.
 - **The id** is how other records refer to this one (`system = "amaranth"` names the system
   `[system.amaranth]`). Use lowercase and underscores. To keep clear of other plug-ins, start
   your ids with your plug-in's id when in doubt (`sorrel_ice_plate`).
@@ -218,6 +219,28 @@ when = "standing.harbor_league >= 10 and not flag.lamp_run_done"
   `species.<id>` (1 if the player is one).
 - Numbers, comparisons (`<`, `<=`, `>`, `>=`, `==`, `!=`), `and`, `or`, `not`, brackets,
   `true`, `false`. A name on its own is true when it isn't 0.
+
+**Arrival events** (`[arrival.<id>]`) happen as the player lands: a parade, a storm, an
+inspection. They show in the arrival report, and one with a `hold` keeps the player on the ground
+until they've opened that part of the port:
+
+```toml
+[arrival.founders_tide]
+name = "Founders' Tide"
+at = ["sela"]                      # which ports; leave it out for any
+chance = 0.3                       # on a landing where it could happen
+once = true
+text = "Sela is holding its Founders' Tide parade, and your dockmaster has gone to watch it..."
+hold = "bar"                       # or "exchange", "missions", "outfitter", "spray_shop"
+hold_text = "The dockmaster is at the parade. Try the bar."
+release_text = "Your dockmaster finds you in the bar, in a paper crown."
+```
+
+At most one happens a landing. Text can use `{here}`, `{pilot}` and `{ship}`.
+
+**Starts** in a scenario (`starts.<species>`) can offer a captain's name (`pilot`) and tell their
+story so far (`backstory`, paragraphs separated by a blank line, with `{pilot}` and `{ship}`),
+shown as the player names their captain and ship.
 
 **Mission text** can use blanks the game fills in: `{cargo}`, `{tons}`, `{passengers}`,
 `{people}` ("one passenger", "3 passengers"), `{dest}` (the world), `{dest_system}`,

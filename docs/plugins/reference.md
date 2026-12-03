@@ -32,6 +32,7 @@ Unknown fields are errors, so a misspelt field never goes unnoticed.
 | crowd | `[crowd.<id>]` | [Crowd](#crowd) |
 | species | `[species.<id>]` | [Species](#species) |
 | theme | `[theme.<id>]` | [Theme](#theme) |
+| arrival | `[arrival.<id>]` | [ArrivalEvent](#arrivalevent) |
 
 ## Types
 
@@ -602,6 +603,8 @@ The camera and the depth layers. Depths follow the data convention: negative is 
 | `day` | whole number | optional |  |
 | `flags` | list of text | optional | Story flags set at the start. |
 | `opening` | text | optional | What the captain is told as the game begins: the first line of their story. |
+| `pilot` | text | optional | A name for the captain, offered when the player starts (they can change it). |
+| `backstory` | text | optional | The captain's story so far, shown as the player names them: who they are and how they came by the ship. Paragraphs are separated by a blank line. `{pilot}` and `{ship}` are filled in with the names the player gives. |
 
 ### MissionKind
 
@@ -714,6 +717,26 @@ One line of talk going round the bars.
 | `text` | text | **required** |  |
 | `at` | list of text | optional | The bars it's heard in (body ids; empty: any). |
 | `when` | `crate::Cond` | optional |  |
+
+### ArrivalEvent
+
+A record: `[arrival.<id>]`.
+
+Something that happens as the player lands at a port: a parade, a storm, an inspection. It shows in the arrival report, and can keep the player on the ground until they've been to one part of the port.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `name` | text | **required** | Its heading in the arrival report. |
+| `text` | text | **required** | What the player reads. Blanks: `{here}` (the port), `{pilot}`, `{ship}`. |
+| `at` | list of text | optional | The ports it happens at (body ids); empty: any port. |
+| `governments` | list of text | optional | Only at ports these factions govern; empty: any. |
+| `when` | `crate::Cond` | optional | Only while this holds (a condition). |
+| `chance` | number | default 1.0 | The chance it happens on a landing where it could, 0 to 1. At most one happens a landing. |
+| `once` | true or false | optional | It happens once a game at most. |
+| `hold` | [Service](#service) | optional | The player can't take off until they've opened this part of the port: "bar", "exchange", "missions", "outfitter" or "spray_shop". Only at ports that have it. |
+| `hold_text` | text | optional | Shown by the take-off button while the player is held. |
+| `release_text` | text | optional | Said when the hold lifts. |
+| `effects` | [Effects](#effects) | optional | What it changes when it happens. |
 
 ### News
 
