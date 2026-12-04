@@ -34,15 +34,25 @@ keys.
 - **Flight and combat** on a plane with depth: guns, missiles, shields, disabling and boarding,
   and traders, patrols and raiders going about their business. Some hulls can climb above the
   plane, where raiders lurk.
-- **Ten systems in the Vesper Spiral**: Undertow, a gravity well; Nightglass, an ultraviolet
-  star; Candor, a blinding one; ringed worlds and stations each people builds its own way; and
-  Athanor, a Dyson sphere you can fly inside, all the way round, with another, Gloam, long
-  abandoned.
+- **A war to take sides in**: the Harbor League and the Directorate fight over the lanes, and
+  patrols hunt raiders through every system they hold.
+- **A star map that fills in as you go**, coloured by what to expect: friendly, wanted,
+  dangerous or closed.
+- **Fifteen systems in the Vesper Spiral**: Undertow, a gravity well; Nightglass, an
+  ultraviolet star; Candor, a blinding one; Tocsin, a flare star whose pulse knocks your ship
+  dark; dying stars lit only by the galaxy's glow; ringed worlds and stations each people builds
+  its own way; and Athanor, a Dyson sphere you can fly inside, all the way round, with another,
+  Gloam, long abandoned.
 - **A second galaxy, the Skerry**, through the Needle, a wormhole: a minute's run down the
-  bridge, dodging junk and plasma.
+  bridge, dodging junk and plasma, to nine more systems and the Pall, a dark nebula where pirates
+  fly ships patched together from other peoples'.
 - **Asteroid belts and mining**, and **wild creatures**.
 - **Sound**: the title music, and stand-ins for the rest until the real ones come.
 - **The builder** (F2): make your own systems and worlds, and save them as a plug-in.
+
+![Tocsin, a flare star, about to send out its pulse](docs/shots/90-tocsin-pulse.jpg)
+
+![The Toll War at Pell](docs/shots/95-toll-war.jpg)
 
 ![Flying over the inside of Athanor, a Dyson sphere](docs/shots/84-dyson-over-the-face.jpg)
 
@@ -74,9 +84,11 @@ game, change it, or replace it altogether, and they always beat the built-in con
   sold there, and two changes to the base game.
 
 Press F2 in the game to build systems and worlds and save them as a plug-in. The guide is for
-0.3: galaxies and wormholes, Dyson spheres, rings, stations, asteroid fields, creatures, hails,
-ID codes, music and sounds are new in it, so a plug-in using them needs 0.3 or later. The 0.1.0
-demo reads plug-ins only when started with `--plugin <folder>`. Share your plug-ins, and ask for
+0.4: flare stars, dying stars and the galaxy's band, closed systems and hazards, hails that sell
+or mend, which peoples live at a port, patched ships and captains' peoples are new in it, so a
+plug-in using them needs 0.4 or later (galaxies and wormholes, Dyson spheres, rings, stations,
+asteroid fields, creatures, hails, ID codes, music and sounds need 0.3). The 0.1.0 demo reads
+plug-ins only when started with `--plugin <folder>`. Share your plug-ins, and ask for
 help with them, on the [Discord server](https://discord.gg/2QEsyj9SAu).
 
 ## Feedback

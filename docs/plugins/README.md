@@ -211,6 +211,44 @@ where the pull lets go. If its shields are down, the star's radiation wears at i
 its emergency repairs get it going, with a warning on the screen. Radiation never takes a hull
 below 4% of full, so the repairs always win.
 
+**The star map is unlocked as you go.** It names a system, colours it by its government and
+draws its lanes once the player has been there, or while a job of theirs ends there. A system one
+lane from one they've been to is a grey dot with no name; anything farther off isn't drawn. A
+route can only be planned along lanes the map shows. A scenario's start can put systems on the
+map from the beginning (`charted = ["pell", "plumb"]`); list them all for a map that's known
+from the start. A click on a charted system shows what's in it.
+
+**The map's colours.** Each system's dot says what to expect there, in this order: a grey ring
+with a hole in it, not yet visited (or charted by the start); red, its government wants you
+(your standing with it is low enough that its ships fire on sight); orange, a hazard or a
+secured system; white, no port; blue, a port whose government likes you (standing 10 or more);
+otherwise a pale grey-blue.
+A system is a hazard if its star is a gravity well or a flare star, or if it names one:
+
+```toml
+[system.sorrel_reach]
+hazard = "a field of old mines"    # the map marks it orange; its facts say this
+```
+
+**Secured systems** are closed to strangers. The government's warships warn off any ship that
+hasn't the system's ID code or a job that ends there, give it twelve seconds to turn back, and
+then fire:
+
+```toml
+[system.sorrel_reach]
+secured = { code = "sorrel_pass", warning = "Sorrel Reach is closed. Turn back, or be fired on." }
+```
+
+Leave `code` out and only a job lets a ship in. Give the system some of its government's patrols
+(`traffic`): they're the ones who do the warning and the shooting.
+
+**Wars.** Two governments where either names the other in its `enemies` are at war: their ships
+attack each other on sight, and their warships (`role = "patrol"`) look for each other across a
+whole system, so where both sides' fleets come (a system's `traffic.fleets`) they fight.
+Knocking out one side's ship pleases the other side. A player who stays out of it is left
+alone. Warships hunt pirates (`role = "pirate"`) across a whole system in the same way, so a
+system's patrols are what keep its raiders down.
+
 **Colours** are three numbers, red, green, blue, in linear light: usually 0 to 1; above 1
 glows.
 
@@ -377,10 +415,52 @@ standing = 10.0        # needed to buy it
 issued_at = 40.0       # given free on landing at its ports from this standing
 ```
 
-**Shipyards** sell ships at ports with the `shipyard` service: every hull, unless its `sold_by`
-names other governments or it's `unsold`. The player trades their ship in; their fittings move
-across where they fit and the yard buys the rest. A ship costs its `price`, unless the scenario's
-`rules` set a flat `ship_price` (the base game's demo sets 10,000, to try them all).
+**Shipyards** sell ships at ports with the `shipyard` service. A yard sells the ships of the
+peoples who live in its system, a government's warships nowhere, and independent yards' hulls
+everywhere. In order, a hull is:
+
+- never sold if it's `unsold`, or `built_for` a government (that government's own warship);
+- with `sold_by`, sold only at those governments' yards;
+- with `independent = true`, sold at every yard;
+- otherwise sold where its people (its `look.style`) live: at any port in the system.
+
+Who lives at a port is its `peoples` list; without one, the people whose government runs it,
+else (a station) the people who built it, else humans:
+
+```toml
+[ship.longshot]
+name = "Longshot"
+built_for = "harbor_league"    # the League's own: no yard sells it
+# ...
+
+[ship.dart]
+name = "Dart"
+independent = true             # a small fighter from the independent yards: sold anywhere
+# ...
+
+[body.marram]
+peoples = ["human", "kethra"]  # its yard sells both peoples' ships
+```
+
+The player trades their ship in: their cargo, passengers and name come across, the outfits they
+added stay with the old ship and the yard buys them. A ship costs its `price`, unless the
+scenario's `rules` set a flat `ship_price` (the base game's demo sets 10,000, to try them all).
+
+**Patched ships.** A hull with `look.patchwork` (a list of species ids) is thrown together from
+other peoples' ships, as the Shroud's are: the generator bolts a piece of a ship of each people
+listed onto it (half a hull on a flank, an engine block, a prow, a wing) and patches the whole
+hull in mismatched colours, primer, red oxide, bare metal and other ships' paint:
+
+```toml
+[ship.scrapper.look]
+style = "kethra"
+length = 20.0
+paint = [0.30, 0.26, 0.22]
+trim = [0.75, 0.52, 0.05]
+patchwork = ["human", "vey"]
+```
+
+Its captain, when it hails, is any of the peoples its pieces came from.
 
 **Ship lamps.** A hull can carry lamps that shine in every direction and cast real light: on its
 own hull, on ships flying near it, on the dust it passes, and on a world below it (a pool of
@@ -407,6 +487,49 @@ Nightglass's sun, which nobody can see.
 corona with long spikes, glare over the whole view, and worlds and ships lit hard with black
 shadows. Give it a high `light` (Candor's is 5); the flight panels darken in its system so they
 stay readable.
+
+**A nearly black sun.** A star with `look = "dark"` (Cinder's, a brown dwarf) is a disc nearly as
+black as the sky: sooty cloud with dull red embers in the cracks and a thin dark-red rim. Give it
+a dull red `color` and a low `light` (Cinder's is 0.45); it shows best against a nebula's glow.
+
+**A dying star.** A star with `look = "dying"` is an ember: a dull red disc with darker plates
+across it, too weak to light its own worlds. Give it a low `light` (Ebb's is 0.08) and give the
+sky a `band`, the galaxy seen edge-on, with some `light` of its own: then the band is what lights
+the system, faintly and coldly from one side, catching the rocks of its belts:
+
+```toml
+[system.sorrel_reach]
+star = { kind = "cooling ember", color = [0.9, 0.32, 0.16], radius = 80.0, light = 0.08, position = [0.0, 0.0, 240.0], look = "dying" }
+sky = { seed = 91217, density = 0.9, band = { color = [0.78, 0.84, 1.0], glow = 0.85, heading = 35.0, light = 0.42 } }
+```
+
+`glow` is how bright the band shows in the sky (0 to 1), `heading` which way it runs (degrees on
+the map, 0 up the screen), and `light` how much it lights, on the scale of a star's `light`. Any
+sky can have a band; without `light` it only shows.
+
+**A flare star.** A system with a `flare` has a star that now and then swells, flickers and
+throws out a pulse that sweeps across the system. Every ship it passes goes dark: shields down,
+engines dead, computers rebooting. The player's console goes dark too, all but the radio. A ship
+on a pad is safe, and so is a hardened one: one with an outfit with `hardened = true`, or from a
+population with `hardened = true` (the people who live by such a star):
+
+```toml
+[system.sorrel_reach]
+flare = { every = 80.0, first = 9.0, warn = 5.0, outage = 30.0, speed = 3000.0, color = [1.0, 0.62, 0.42] }
+
+[outfit.sorrel_shielding]
+name = "Sorrel Shielding"
+price = 12000
+space = 3
+max = 1
+hardened = true
+```
+
+`every` is the seconds between pulses, `first` the seconds from arriving to the first, `warn` the
+seconds the star swells first, `outage` how long a ship stays dark, `speed` how fast the pulse
+sweeps out (units a second); `alert` changes the warning that flashes up. All are optional. The
+map marks a flare star's system as a hazard. A hail with `on = "emp"` (see **Hails**) comes as the
+pulse knocks the player out.
 
 **A mirror off a world.** Any world can have a great mirror hanging past it from the star,
 throwing the star's light back onto its night side, as Nacre has (Evenlight). The night side
@@ -551,9 +674,37 @@ full = "It's {tons} t, and you've only {free} t of hold free. Call me back: the 
 declined = "Fair enough. Fly safe."
 ```
 
+A hail with `on = "emp"` comes as a flare star's pulse knocks the player's ship out, over the
+radio, the one thing still working. Its captain can sell an outfit and fit it there and then
+(`sells`, for `sell_price`), or get the dark ship going at once for `mend_price` (offered only
+while it's dark): their ship docks, their crew work for a few seconds, and the captain says
+`done`. Either or both:
+
+```toml
+[hail.sorrel_tender]
+on = "emp"
+systems = ["sorrel_reach"]
+chance = 1.0
+delay = 4.0
+government = "sorrel_holds"
+text = "You're dead in the water, {ship}. I can fit you shielding, or just wake your computers."
+sells = "sorrel_shielding"
+sell_price = 36000
+mend_price = 1800
+declined = "Suit yourself. Don't be here when it goes again."
+done = "There. Get clear before it goes again."
+```
+
 Text can use `{pilot}`, `{ship}`, `{here}`, `{captain}`, `{their_ship}`, and with `past`,
 `{old_name}`, `{years}` (in words) and `{old_captain}`. Leave `captain` out for someone from the
 bar's crowds, and `ship_name` and `hull` out for a made-up name on one of the system's traders.
+
+**Faces.** The hail shows the captain's face, drawn the way their people look, and the same
+captain always has the same face. Who they are is the hail's `people` (a species id); without
+it, its `crowd`'s people, else the old captain's (for `{old_captain}`), else who they were the
+last time they called, else whoever built the hull they fly. A made-up name comes from a crowd
+of that people, if there is one. The bar shows faces too: give a `[person.<id>]` or a
+`[crowd.<id>]` a `people`, or they're human. A species with no face of its own is drawn human.
 
 A hail with an `offer` asks the player to take on that mission (its `offer` text is the job,
 and it needs `offered = "hail"` unless it's offered elsewhere too). If they take it, the
@@ -633,6 +784,21 @@ links = ["wren_two"]      # lanes only to systems in the same galaxy
 
 A lane to a system in another galaxy is an error, and `--check-data` says so.
 
+**Nebulae.** A galaxy's `nebulae` are clouds round some of its systems, drawn on its map round
+them, named above them and in each system's facts. A `dark` one is a cloud of dust, drawn
+near-black with a dim rim. `reach` is how far the cloud spreads round each system on the map.
+The sky inside each system is still the system's own (`sky`): give them its colours.
+
+```toml
+[[galaxy.wren.nebulae]]
+name = "The Smoke"
+systems = ["wren_one", "wren_two"]
+reach = 60.0
+color = [0.62, 0.26, 0.40]
+dark = true
+description = "A dark cloud that hides the stars behind it."
+```
+
 **Wormholes** are `[wormhole.<id>]` records. Each record is one mouth: it sits in a system and
 leads `to` another mouth. A two-way wormhole is a pair of records, each leading to the other.
 
@@ -686,7 +852,8 @@ far mouth: players come out with one jump's fuel.
 ## Sharing a plug-in
 
 Zip the plug-in's folder. Players unzip it into their plug-ins folder. Say in `description`
-which version of the game it was made for. Use only names, pictures and text you made or have
+which version of the game it was made for. Share it, and ask for help making one, on the
+[EV: Zenith Discord server](https://discord.gg/2QEsyj9SAu). Use only names, pictures and text you made or have
 the right to share, and nothing from other games.
 
 The format may still change before version 1.0. Each release's notes say what changed, and

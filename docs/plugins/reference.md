@@ -65,7 +65,33 @@ A record: `[system.<id>]`.
 | `well` | [Well](#well) | optional | A gravity well at the system's heart, pulling every ship toward it (see `Well`). |
 | `ambience` | text | optional | The system's own sound, looped while you're in it (a sound id): what its conditions sound like, such as a well's groan or a star's crackle. Quieter while you're landed. |
 | `fields` | list of [Field](#field) | optional | Asteroids and space junk adrift here: belts round the star, or clouds round a world or station (see `Field`). None: open space. |
+| `hazard` | text | optional | A danger worth warning captains of, in a few words ("Shroud raiders"; "a field of mines"): the star map marks the system orange and its facts say this. A gravity well or a flare star counts as a hazard without it. |
+| `secured` | [Secured](#secured) | optional | A secured system: its government's warships fire on any ship here that hasn't its ID code or a job that ends here (see `Secured`). The star map marks it orange. |
+| `flare` | [Flare](#flare) | optional | A flare star: now and then it throws out a pulse that knocks out every ship in the system that isn't hardened against it (see `Flare`). |
 | `description` | text | optional | What players read about it. |
+
+### Secured
+
+A system closed to strangers. Its government's warships fire on any ship here that hasn't its ID code (`code`) or a job that ends here.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `code` | text | optional | The ID code that lets a ship in (a `code` id). Absent: only a job that ends here does. |
+| `warning` | text | default "This is a secured system. You have no business here: leave, or be fired on." | What the warships say as an outsider arrives. |
+
+### Flare
+
+A flare star. Now and then the star swells and throws out a pulse, a wave of light that sweeps out across the system. Every ship it passes goes dark, unless it's hardened (an outfit with `hardened`): shields down, engines dead, its computers rebooting. A ship on a pad, or in hyperspace, is safe.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `every` | number | default 90.0 | Seconds between pulses. |
+| `first` | number | default 9.0 | Seconds after a ship arrives until the first pulse it meets. |
+| `warn` | number | default 5.0 | Seconds of warning: the star swells and flickers before it lets go. |
+| `outage` | number | default 35.0 | Seconds a ship it knocks out stays dark while its computers reboot. |
+| `speed` | number | default 3200.0 | How fast the pulse sweeps out from the star, units a second. |
+| `color` | [3 numbers] | default [0.7, 0.85, 1.0] | Its colour, linear RGB. |
+| `alert` | text | default "<<< EMP FLARE >>>" | What flashes up as the star swells. |
 
 ### Field
 
@@ -116,6 +142,20 @@ A galaxy: a star map of its own. Every system is in one (its `galaxy`, or the ho
 | `known` | true or false | optional | Known from the start, so the map offers it before anyone has been there or seen a wormhole that leads to it. |
 | `shape` | [GalaxyShape](#galaxyshape) | optional | How the map draws it, faintly, behind its systems. |
 | `color` | [3 numbers] | default [0.55, 0.62, 0.85] | Its colour on the map, linear RGB. |
+| `description` | text | optional | What players read about it. |
+| `nebulae` | list of [Nebula](#nebula) | optional | Clouds of gas or dust the map draws round some of its systems (`[[galaxy.<id>.nebulae]]`). |
+
+### Nebula
+
+A nebula on a galaxy's map: a cloud round some of its systems, drawn whether or not they're charted (it's seen from afar), with its name. A system's facts say it lies in it.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `name` | text | **required** | The name players see. |
+| `systems` | list of text | **required** | The systems inside it (system ids, in this galaxy). The cloud is drawn round each, and between those that lie near each other. |
+| `reach` | number | default 60.0 | How far it reaches round each system, in the map's units. |
+| `color` | [3 numbers] | default [0.55, 0.62, 0.85] | Its colour on the map, linear RGB. |
+| `dark` | true or false | optional | A dark nebula, of dust that hides the stars behind it: drawn as a shadow with a faint edge of its colour, where a bright one glows. |
 | `description` | text | optional | What players read about it. |
 
 ### GalaxyShape
@@ -289,6 +329,8 @@ One of:
 - `ultraviolet`: Its light is nearly all ultraviolet, which nobody can see. It lights almost nothing: the disc is a dim violet, worlds stay dark but for their own lights, and only the glints off hulls and water show, violet-white.
 - `well`: No star: a collapsed core, black, with a hot disc of matter wound round it that lights the system (its `color` and `light`), bending the starlight that passes close by. It goes with a `[well]`.
 - `blaze`: A star so bright it blinds: a white-hot disc in a great corona with long spikes, its glare washing over the whole view, brightest toward it. Worlds and ships are lit hard, with deep, black shadows. Give it a high `light`.
+- `dark`: A sun that has nearly gone out: a cold dwarf glowing only with the last of its heat. Its disc is nearly black, banded with dull red, under a thin red rim; it hardly glows round its edge. Its light is weak and deep red: give it a low `light` and a deep red `color`, and set it against a brighter sky so its disc shows black.
+- `dying`: A dying star: a white dwarf cooled nearly to nothing, a small, dull, mottled disc with hardly any glow round it. Its light barely reaches its own worlds: give it a `light` of a tenth or less, and the sky a `band` with `light`, the galaxy's own glow.
 
 ### Shape
 
@@ -313,6 +355,18 @@ A world or star that isn't a plain ball: stretched (pulled toward something, or 
 | `density` | number | default 0.5 | 0 = clear sky, 1 = thick nebula. |
 | `dust` | number | default 0.3 | The foreground layer (negative z, between the ships and the viewer): how much dust and nebula gas drifts past in front of the ships, 0 to 1. |
 | `gas` | number | default 0.3 |  |
+| `band` | [Band](#band) | optional | The galaxy's own bright band across the sky (see `Band`). Absent: none drawn. |
+
+### Band
+
+The galaxy seen edge-on from inside it: a band of light across the sky, thick with stars and cut by dark lanes of dust. With `light`, it lights the system too, faintly and coldly, from the side where it's brightest: where the star is dying, it's all there is to see by.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `color` | [3 numbers] | default [0.75, 0.82, 1.0] | Its colour, linear RGB. |
+| `glow` | number | default 0.6 | How bright the band shows in the sky, 0 to 1. |
+| `heading` | number | optional | Which way it runs across the sky, degrees on the map (0 up the screen, clockwise). |
+| `light` | number | optional | How much it lights the system, on the scale of a star's `light`. 0: none. |
 
 ### BodyKind
 
@@ -346,6 +400,7 @@ A record: `[body.<id>]`.
 | `tech` | whole number | optional | Tech level. A port sells outfits and ships up to its own tech level. |
 | `exchange` | table: name → [Level](#level) | optional | Commodity id → how much of it this body has. |
 | `government` | text | optional | The faction that governs it (a faction id). |
+| `peoples` | list of text | optional | The peoples who live at this port (species ids). A shipyard sells the ships of every people living at a port in its system. Absent: the people whose government runs it, else the people who built the station, else humans. |
 | `description` | text | optional | What players read about it. |
 | `landing` | [Landing](#landing) | optional | Who may set down here. Absent: anyone, on any world with a surface, port or no port (with no `services` there's only bare ground); a gas giant with no port has no surface and no one living on it, so nobody. Some ports take only their own government's ships. |
 | `ambience` | text | optional | The world's own sound, looped while you're landed here and, fainter, as you fly close (a sound id): birds on a green world, wind on a desert one, a station's machinery. |
@@ -631,8 +686,10 @@ A record: `[ship.<id>]`.
 | `explosion` | text | optional | How it blows up (an explosion id). Absent: one sized to the hull. |
 | `look` | [ShipLook](#shiplook) | **required** |  |
 | `model` | text | optional | A model file that replaces the generated look (a plug-in's own art). |
-| `sold_by` | list of text | optional | Sold only at the shipyards of these governments (faction ids). Empty: at any shipyard. |
+| `sold_by` | list of text | optional | Sold only at the shipyards of these governments (faction ids), whoever lives there. Empty: the usual rule (see `independent`). |
 | `unsold` | true or false | optional | Never sold at a shipyard (a hull only the game's own ships fly). |
+| `built_for` | text | optional | A government's own warship (a faction id): its patrols and fleets fly it, and no shipyard sells it. Give it to every fighter, frigate and cruiser a government builds for itself. |
+| `independent` | true or false | optional | Built by independent yards and sold at every shipyard, whoever lives there: a small, quick fighter, a cheap hauler. Without it (and without `sold_by`), a hull is sold only in systems where its people (its `look.style`) live, as the `peoples` of the ports in the shipyard's system say. |
 | `description` | text | optional | What players read about it. |
 
 ### ShipLook
@@ -648,6 +705,7 @@ How the ship generator builds this hull.
 | `trim` | [3 numbers] | **required** | Stripe and trim colour. |
 | `parts` | list of text | optional | Parts the author wants instead of the generator's picks: "engines:N", "pods:N", "decks:N" (rows of lit windows, for liners), "wings:swept\|delta\|short\|forward\|none", "fin", and the fittings outfits also add (each people draws them its own way): "gun", "beam", "turret", "launcher", "scoop", "armor", "repair", "shield", "cargo", "tank". |
 | `lamps` | [Lamps](#lamps) | optional | Lamps that shine in every direction and light what's round the ship: its own hull, other ships near it, the dust it passes, and a world it flies over or dives into. Aura hulls carry them whether this is given or not; any other hull carries them only if it is. |
+| `patchwork` | list of text | optional | Pieces cut from other peoples' ships (species ids) and bolted on: a pirate's hull, thrown together from the ships it took. Each brings a piece of its builders' work (half a hull on a flank, an engine block, a prow), and the whole ship is patched in mismatched colours: primer, red oxide, bare metal and other ships' paint. |
 
 ### Lamps
 
@@ -679,7 +737,7 @@ A record: `[faction.<id>]`.
 | `name` | text | **required** | The name players see. |
 | `color` | [3 numbers] | **required** | A colour (red, green, blue). |
 | `allies` | list of text | optional | Factions whose ships it helps in a fight. |
-| `enemies` | list of text | optional | Factions whose ships it attacks on sight. |
+| `enemies` | list of text | optional | Factions whose ships it attacks on sight. Two governments where either names the other are at war: their warships (`patrol` ships) seek each other out across a whole system, and knocking out one side's ship pleases the other. |
 | `standing` | number | optional | The player's standing with it at the start, -100 to 100. |
 | `description` | text | optional | What players read about it. |
 
@@ -744,6 +802,7 @@ Equipment for a ship. Numbers add to the hull's for each one fitted.
 | `hull_regen` | number | optional | Hull mended a second (repair drones). It works while the ship is disabled too, and gets it going again sooner. |
 | `fuel_regen` | number | optional | Fuel gathered a second in flight (a fuel scoop). |
 | `mining` | number | optional | Mining gear: tons of ore a second it cuts from a rock. A ship with any can catch a rock just ahead of its nose (G), hold it there while it's mined, and zap what's left. The ore goes in the hold. |
+| `hardened` | true or false | optional | Hardens the ship's computers against a flare star's pulse (see `Flare`): a ship with it flies on while everything round it goes dark. |
 | `max` | whole number | optional | The most one ship can carry. Absent: as many as fit. |
 | `sold_by` | list of text | optional | Sold only at the ports of these governments (faction ids). Empty: at any outfitter with the tech. |
 | `min_standing` | number | optional | Sold only to pilots with at least this standing with the port's government. |
@@ -787,6 +846,7 @@ A mix of hulls flown by one faction in one role: each ship drawn from it is one 
 | `faction` | text | optional | Absent: independent. |
 | `role` | [Role](#role) | **required** |  |
 | `ships` | table: name → number | **required** | Hull id → weight. |
+| `hardened` | true or false | optional | Its ships are hardened against a flare star's pulse: the people who live by one know it. |
 
 ### Fleet
 
@@ -955,6 +1015,7 @@ The camera and the depth layers. Depths follow the data convention: negative is 
 | `past` | [ShipPast](#shippast) | optional | The ship is second-hand, and this is where it has been. An old captain may hail it. |
 | `routes` | table: name → text | optional | Where missions go from this start, by mission id: a world for each (`{ first_delivery = "oriel" }`). A mission named here goes there instead of where its own `to` and `jumps` would send it. The tutorial's delivery uses this, so each start's first jump is its own. |
 | `missions` | list of text | optional | This start's own first missions, already under way as the game begins: a people's own story, running alongside the tutorial. (Missions that should come after it can be offered as any other, with a `when` such as `"species.kethra and done.first_delivery >= 1"`.) |
+| `charted` | list of text | optional | Systems already on the captain's star map at the start, as if they'd been there, besides the one they start in. The map names a system and shows its lanes once the captain has been there or has it listed here (or while a job of theirs ends there); a system one lane from one of those is a grey dot, and anything farther off isn't on the map. A route can only be planned along lanes the map shows. Leave it empty to make the player find their way; list every system for a map that's all known from the start. |
 
 ### ShipPast
 
@@ -965,7 +1026,8 @@ Where a second-hand ship has been: what its first owner called it, how long ago 
 | `name` | text | optional | The name its first owner gave it. Absent: made up from `names`. |
 | `names` | text | optional | Which list of ship names to make the old name up from (a `names` id); "ships" if absent. |
 | `years` | whole number | optional | How many years ago the first owner had it (15 if absent). |
-| `captain` | text | optional | The first owner's name. Absent: made up from the bar's crowds. |
+| `captain` | text | optional | The first owner's name. Absent: made up from the bar's crowds (a crowd of `people`, if there is one). |
+| `people` | text | optional | Who the first owner was (a species id), for their face when they hail. Absent: the people of the crowd their made-up name came from, or for a name given here, the ship's builders. |
 
 ### MissionKind
 
@@ -1066,7 +1128,8 @@ Someone who turns up in bars: a mission giver, later crew.
 |---|---|---|---|
 | `name` | text | **required** | The name players see. |
 | `about` | text | optional | Shown under the name ("Kethra pilot"). |
-| `look` | [3 numbers] | default [0.5, 0.6, 0.55] | The portrait's colour, until there are portraits. |
+| `look` | [3 numbers] | default [0.5, 0.6, 0.55] | The colour of the comm screen behind their face. |
+| `people` | text | optional | Who they are (a species id), for the face drawn beside them. Absent: human. |
 | `at` | list of text | optional | The bars they're found in (body ids; empty: any). |
 | `when` | `crate::Cond` | optional |  |
 | `chance` | number | default 1.0 |  |
@@ -1125,6 +1188,7 @@ The ordinary people in bars: names and talk to make them up from.
 |---|---|---|---|
 | `about` | list of text | **required** | Shown under each one's name ("human dock hand"). |
 | `look` | [3 numbers] | default [0.5, 0.6, 0.55] |  |
+| `people` | text | optional | Who they are (a species id), for their faces. Absent: human. |
 | `first` | list of text | **required** |  |
 | `last` | list of text | optional |  |
 | `lines` | list of text | **required** |  |
@@ -1208,6 +1272,7 @@ One of:
 - `takeoff`: As the player takes off from a port.
 - `start`: As the game begins (a ship's hail waits until the player is flying).
 - `land`: As the player lands at a port. Only for hails without a ship (`alongside = false`), which show over the port.
+- `emp`: As a flare star's pulse knocks the player's ship out: rescuers coming to help, or to sell. It comes while the ship is dark, when only the radio works.
 
 ### Hail
 
@@ -1226,7 +1291,8 @@ A message from another ship's captain, shown in flight with who sent it and from
 | `past` | true or false | optional | Only to a ship that is second-hand (has a `past`); its blanks can then name that past. |
 | `delay` | number | default 6.0 | Seconds after its moment before it comes in. |
 | `captain` | text | optional | Who hails (blanks allowed: `"{old_captain}"`). Absent: someone made up from `crowd`. |
-| `crowd` | text | optional | The bar crowd a made-up captain is one of (a `crowd` id); absent: any. |
+| `crowd` | text | optional | The bar crowd a made-up captain is one of (a `crowd` id); absent: a crowd of `people`, else of whoever built the hull they fly, else any. |
+| `people` | text | optional | Who the captain is (a species id), for their face on the comm. Absent: the people of their `crowd`; for `{old_captain}`, the ship's first owner; for someone who has hailed before, who they were then; else whoever built the hull they fly (any of the peoples a patched hull was pieced from). |
 | `ship_name` | text | optional | Their ship's name. Absent: made up from `names`. |
 | `names` | text | optional | Which list of ship names to make theirs up from (a `names` id); "ships" if absent. |
 | `hull` | text | optional | The hull they fly (a ship id). Absent: one of the system's traders. |
@@ -1238,3 +1304,7 @@ A message from another ship's captain, shown in flight with who sent it and from
 | `offer` | text | optional | A job the captain offers (a mission id), shown under what they say with a way to take it or turn it down. It stands until the player answers. Cargo or passengers come across as their ship docks with the player's (in flight), or by hand on the pad (in port). The mission's own `offer` text is the offer; it needs `offered = "hail"` unless it's offered elsewhere too. |
 | `full` | text | optional | What the captain says when the player's hold or berths are too full to take the offer: `{tons}` (what it needs), `{free}` (what's free). The offer still stands. |
 | `declined` | text | optional | What the captain says when the player turns the offer down. |
+| `sells` | text | optional | An outfit the captain will fit there and then (an outfit id), for `sell_price`: their ship docks, their crew fit it, and it's the player's. |
+| `sell_price` | whole number | optional | What they ask for `sells`, fitted, in credits. |
+| `mend_price` | whole number | optional | What the captain asks to get a ship a flare's pulse has knocked out going again now, instead of waiting for its own computers to reboot. Absent: they don't offer. |
+| `done` | text | optional | What the captain says once the work is done. |
