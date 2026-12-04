@@ -1,3 +1,5 @@
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/schema.json
+
 # New records. Each is a table named `[<kind>.<id>]`; the id is how other records refer to it.
 # Ids are lowercase, with underscores, and must not clash with another plug-in's (prefix them
 # with your plug-in's id if in doubt).
@@ -9,7 +11,7 @@ kind = "moon"
 orbit = { radius = 3300.0, angle = 140.0 }
 size = 60.0
 surface = { seed = 404, palette = "ice", ocean = 0.0, clouds = 0.05, cities = 0.12, ice = 0.9, atmosphere = [0.5, 0.7, 1.0], spin = 0.3, tilt = 12.0 }
-services = ["refuel", "exchange", "outfitter", "repair"]
+services = ["refuel", "exchange", "outfitter", "repair", "bar"]
 fuel_price = 7
 tech = 3
 government = "harbor_league"
@@ -28,3 +30,73 @@ turn = -6.0
 part = "armor"
 sold_by = ["harbor_league"]
 description = "Blocks of Sorrel's ice, packed in alloy cages along the hull. Cheap, heavy, and it does stop a bolt."
+
+# An outfit can give its ship a trail as it jumps out (`jump_trail`; a hull can have one too):
+# "plain" or "stripes", in one to three colours. This one leaves stripes of ice.
+[outfit.sorrel_frost_streamer]
+name = "Frost Streamer"
+price = 4000
+space = 1
+mass = 0.5
+tech = 3
+max = 1
+sold_by = ["harbor_league"]
+jump_trail = { pattern = "stripes", colours = [[0.8, 0.92, 1.0], [0.35, 0.6, 0.95], [0.12, 0.25, 0.6]], width = 0.7, glow = 1.2, linger = 6.0 }
+description = "Vents of Sorrel meltwater along the drive. As you jump out they freeze behind you in a ribbon of ice that hangs in the dark for a few seconds after you've gone."
+
+# A switch out in space: nudge it with your ship to throw it. It sets its flag (other records can
+# test `flag.sorrel_beacon_lit`) and does what its effects say, once.
+[switch.sorrel_beacon]
+body = "sorrel"
+at = 300.0
+out = 1.8
+size = 30.0
+flag = "sorrel_beacon_lit"
+off = "DARK"
+on = "LIT"
+said = "The cutters' beacon flickers on. Somewhere below, somebody cheers."
+effects = { ports = { sorrel = 3.0 }, news = "Sorrel's beacon is lit again: a passing pilot threw the switch." }
+
+# Someone in Sorrel's bar who flies for hire (`hire`): pay the fee and she flies her Awl with
+# you, for a wage every day, until you let her go or can't pay.
+[person.sorrel_wren]
+name = "Wren Halloway"
+about = "pilot for hire"
+look = [0.55, 0.70, 0.85]
+at = ["sorrel"]
+chance = 0.7
+line = "Ice runs, mostly. Nothing ever hits ice runners."
+hire = { ship = "awl", ship_name = "Glass Edge", fee = 3000, wage = 150, pitch = "I keep off your stern and out of your way.", joins = "Lifting when you do." }
+
+# A ship that lives here: always the same hauler with the same captain, circling Sorrel. Its feud
+# means that now and then it and a raider here go at each other, neither able to finish the other,
+# until one of them jumps away.
+[resident.sorrel_patience]
+hull = "dray"
+name = "Patience"
+captain = "Ilse Marrow"
+faction = "harbor_league"
+body = "sorrel"
+orbit = 2.6
+period = 80.0
+reverse = true
+at = 40.0
+weave = 0.3
+
+[resident.sorrel_patience.feud]
+hulls = ["rasp"]
+chance = 0.3
+last = [20.0, 45.0]
+floor = 0.5
+starts = "The ice hauler {us} has turned on a raider, the {them}!"
+ends = "{gone} has had enough, and jumps out."
+
+# A hail from it: the hauler comes over first, then calls. Its effects jam your radar with frost
+# for half a minute (snow, coloured).
+[hail.sorrel_frost]
+on = "arrive"
+systems = ["amaranth"]
+chance = 0.25
+from = "sorrel_patience"
+text = "Morning, {ship}! Mind the spray, we're venting meltwater."
+effects = { jam = { secs = 30.0, colour = [0.75, 0.9, 1.0], said = "Frost crusts over your radar!", cleared = "The frost on your radar melts away." } }

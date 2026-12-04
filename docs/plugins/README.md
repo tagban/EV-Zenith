@@ -15,8 +15,11 @@ record (no species, missions, bar or interface colours).
 
 - **[reference.md](reference.md)**: every kind of record and every field, made from the game's
   own data model.
-- **[The example plug-in](../../examples/plugins/sorrel)**: a small ice moon with a port, an
-  outfit sold there, and two changes to the base game.
+- **[schema.json](schema.json)** and **[mod.schema.json](mod.schema.json)**: the same model for
+  your text editor, which then checks your files and offers their fields as you type
+  ([below](#checked-as-you-type)).
+- **[The example plug-in](../../examples/plugins/sorrel)**: a small ice moon with a port,
+  outfits sold there, a pilot for hire in its bar, and two changes to the base game.
 
 ## Quick start
 
@@ -86,9 +89,9 @@ size = 60.0
 ```
 
 - **The kind** is one of: `system`, `body`, `ship`, `outfit`, `weapon`, `explosion`,
-  `commodity`, `faction`, `population`, `fleet`, `scenario`, `mission`, `person`, `rumour`,
-  `news`, `crowd`, `species`, `theme`, `arrival`, `music`, `sound`, `names`, `hail`. [reference.md](reference.md)
-  has the fields of each.
+  `commodity`, `faction`, `population`, `fleet`, `creature`, `scenario`, `mission`, `person`,
+  `rumour`, `news`, `crowd`, `species`, `theme`, `arrival`, `code`, `music`, `sound`, `names`,
+  `hail`, `galaxy`, `wormhole`, `switch`, `resident`. [reference.md](reference.md) has the fields of each.
 - **The id** is how other records refer to this one (`system = "amaranth"` names the system
   `[system.amaranth]`). Use lowercase and underscores. To keep clear of other plug-ins, start
   your ids with your plug-in's id when in doubt (`sorrel_ice_plate`).
@@ -160,6 +163,37 @@ plugins/sorrel/data/sorrel.toml: body.sorrel: unknown field `sise`, expected one
 With no problems it prints `ok:` and counts what it loaded. It also prints warnings, such as a
 lane that only one of its two systems lists.
 
+### Checked as you type
+
+[schema.json](schema.json) describes a data file: every kind of record and every field, made
+from the same data model as the game, with what each field does. [mod.schema.json](mod.schema.json)
+describes `mod.toml`. An editor that reads JSON Schema for TOML uses them to underline an
+unknown field, a wrong type or a missing field as you type, to offer a record's fields with
+what they're for, and to show a field's description and default when you point at it. It checks
+one file at a time: whether a world's system exists, or a condition names a real faction, only
+the game can tell, so run `--check-data` as well.
+
+Put this line at the very top of each data file, with a blank line after it:
+
+```toml
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/schema.json
+```
+
+and this one at the top of `mod.toml`:
+
+```toml
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/mod.schema.json
+```
+
+To the game it's a comment. The example plug-in's files start this way. Editors that read it:
+
+- **Visual Studio Code**: the *Even Better TOML* extension (built on Taplo).
+- **Zed, Neovim, Helix, Sublime Text** and others that run the Taplo or Tombi language server
+  for TOML.
+
+Working offline, or on a version of the game older than the published schema? Point the line at
+a copy of `schema.json` beside your plug-in instead (`#:schema ./schema.json`).
+
 ## The base game's data
 
 The best examples are the game's own files. Every download has them, as the bottom layer:
@@ -198,6 +232,10 @@ star and its angle (degrees, clockwise from up). A world's `size` is how big it 
 flight plane, so a bigger number reads as a nearer, bigger world. `map` positions are on the
 star map, where neighbouring systems are about 150 apart. Data positions with three
 numbers are `[x, y, z]`: z is depth, positive behind the flight plane.
+
+**Rare goods.** A commodity with `rare = true` is found only where a port's `exchange` lists it:
+never in a trader's hold or as a job's cargo. With `steady = true` its price holds still: no
+daily drift, and buying or selling doesn't move it.
 
 **Every star pulls a little.** Ships coasting near a star drift in toward it. The pull is
 strongest three of the star's radii out and falls with the square of the distance beyond it.
@@ -320,6 +358,94 @@ Flying into a piece takes a little off the shields (the scenario's `rules.bump`,
 never harms the hull; big rocks split. An outfit with `mining` (tons a second) lets the player
 catch a rock with G and mine it into the hold. Players who have visited a system see its fields
 on the map.
+
+Rocks never strike a world: near one they swing round its edge and away. A body with a `shield`
+is the exception. It stands in a thin glassy bubble, the rocks of a field round it circle it and
+sink slowly until they burst against the bubble, and strays drifting near are drawn in:
+
+```toml
+[body.my_rock.shield]
+color = [0.5, 1.05, 1.45]   # brighter than 1 glows
+reach = 1.55                # how far out, against the body's radius; a stretched one needs more
+pull = 3.5                  # how fast its own field's rocks sink toward it
+```
+
+**A port the player can dominate** has a `dominion`. With the port targeted, the player demands
+tribute (Y); it refuses and its defenders lift off, wave after wave; when every wave is beaten,
+the next demand is met and the port pays its `tribute` every day after, collected as the player
+lands (up to thirty days' worth). A dominated port always lets the player land, and its port tab
+offers to set it free again. Leave `dominion` out and the port can't be made to pay.
+
+A port won't take the player seriously until they've taken out (disabled or destroyed) enough of
+its government's own ships: `kills`, or the scenario's `rules.dominate_kills` (10 in the base
+game); a port with no government counts anyone's. Until then it says its `scoff` and the player
+is told how many more it wants.
+
+Its defenders are the port's own unless you say otherwise: its government's warships, else armed
+ships of the people who live there, lightest first. Name `hulls` to choose them (lightest first;
+each wave takes `per_wave` of them in turn, later waves starting further down the list), or
+`fleets` for one fleet a wave. `per_wave` is the first wave's size (absent: one of each hull
+listed, or two of the port's own) and `grow` how many more each wave after it brings, up to 24.
+The builder (F2) has all of this under *dominion*, with a preview of every wave.
+
+```toml
+[body.my_town.dominion]
+hulls = ["bollard", "awl"]  # flying for the port's government; or fleets = [...], one a wave; or neither
+waves = 3
+per_wave = 2                # the first wave's ships
+grow = 1                    # each wave after brings one more: 2, 3, 4
+kills = 15                  # of its government's ships, before it fears you
+scoff = "The harbourmaster laughs. \"Come back when you've hurt someone.\""
+tribute = 700               # credits a day
+cost = 6.0                  # standing lost with its government on the demand, and again when it yields
+codes = []                  # ID codes it hands over when it yields
+refuse = "The town's towers go dark, and two ships rise from the square."
+yields = "The mayor yields, in front of everyone. 700 cr a day."
+collect = "The town pays {tribute} cr."
+```
+
+**A world covered in habitats.** A world with no air can have `habitats`: great spheres of every
+size set over its bare ground, joined by walkways in a net, some with a lamp glowing on top, and
+where a landing touches down the greatest of them, crowned with a dome. They're drawn with the
+world, lit as it is (dim on its night side), and turn with it. Give the world no atmosphere and
+no clouds. A port's `port_name` names the port apart from the
+world: the player lands at it, and the spaceport shows it with the world's name under it.
+
+```toml
+[body.my_rock]
+# ...as any world, with atmosphere = [0.0, 0.0, 0.0] and clouds = 0.0 in its `surface`
+port_name = "Bubbletown"     # the port's own name (absent: the world's)
+
+[body.my_rock.habitats]
+count = 1200                 # how many spheres, 1 to 3000
+size = 0.035                 # the biggest one's radius against the world's, 0.005 to 0.1
+spread = 180.0               # degrees from where you land: 180 covers the whole world
+lamps = 0.3                  # the share with a lamp on top
+links = true                 # walkways between them
+capitol = true               # the great domed one where you land
+```
+
+**Switches.** A `[switch.<id>]` is a plate on a mast standing off a world or station, with a big
+lever and its two words lit beside it. The player throws it by nudging it with their ship (the
+ship bumps off): it sets its `flag` for good, its `said` line shows, its `hail` is heard, and
+its `effects` happen, anything a mission's can do: credits, standing, a port's feeling, flags,
+ID codes, the news. It shows thrown from then on. With `when`, it's only there while that holds
+(after a mission, say, or until some other flag is set). Like everything near a world, it's
+seen where the world is seen, so it shifts a little as the view moves.
+
+```toml
+[switch.sorrel_beacon]
+body = "sorrel"              # the world or station it stands by
+at = 300.0                   # where round it: degrees clockwise from the top
+out = 1.8                    # how far out, in the body's radii as it looks (its shield's), 1 to 6
+size = 30.0                  # how tall the plate is, 5 to 400
+flag = "sorrel_beacon_lit"
+off = "DARK"                 # its words, before and after (OFF and ON by default)
+on = "LIT"
+said = "The cutters' beacon flickers on. Somewhere below, somebody cheers."
+effects = { ports = { sorrel = 3.0 }, news = "Sorrel's beacon is lit again: a passing pilot threw the switch." }
+when = "done.sorrel_beacon_job"   # optional
+```
 
 **Megastructures: shells round stars.** A body of `kind = "shell"` is a shell built round its
 system's star, a Dyson sphere: so vast it lies behind the plane under the star, its curve filling
@@ -483,6 +609,102 @@ and world takes the light of the six lamps nearest it, and up to 63 shine at onc
 to the view first, so a crowd of lamps costs little. They show best where it's dark: under
 Nightglass's sun, which nobody can see.
 
+**Jump trails.** A hull or an outfit can have a `jump_trail`: as the ship burns to jump out of a
+system it lays a broad ribbon flat behind it, which hangs there a few seconds after it's gone,
+fading. An outfit's trail wins over its hull's, so selling one is selling a look. The pattern is
+`plain` (a glowing streak) or `stripes` (the first colour down the middle, the last at the
+edges), in one to three colours. `burn` makes the ship burn harder as it jumps: at 60, it's out
+of sight in a blink.
+
+```toml
+[outfit.sorrel_frost_streamer]
+# ...as any outfit
+jump_trail = { pattern = "stripes", colours = [[0.8, 0.92, 1.0], [0.35, 0.6, 0.95], [0.12, 0.25, 0.6]], width = 0.7, glow = 1.2, linger = 6.0 }
+```
+
+`width` (0.2 to 4, against the ship's own width), `glow` (0.1 to 4), `linger` (seconds it hangs
+after the ship's gone, 0 to 60; 8 by default) and `burn` (1 to 100; 1 by default) are optional.
+
+**Drives.** An outfit with a `drive` lets a jump go where the lanes don't. With `reach`, a course
+can be set for any system up to that many lanes away along the lanes on the captain's map, and
+one jump goes all the way, past the systems between without stopping in them. With `anywhere`, a
+course can be set for any system the captain has been to, lanes or none, in any galaxy they know
+(never into a shell). A lane next door is still jumped the usual way; the drive takes over only
+where no lane reaches, and the map rings the systems it can reach. Each jump with it burns `fuel`
+jumps' worth, however far it goes, lays its own `trail` (as a `jump_trail`, over any other) and
+says its `engage` words (blanks: `{drive}`, `{to}`, `{ship}`, `{pilot}`). The base game sells a
+Hyperdrive that reaches three lanes for one jump's fuel.
+
+```toml
+[outfit.sorrel_long_reach]
+name = "Long Reach Drive"
+price = 250000
+space = 6
+tech = 3
+max = 1
+drive = { reach = 2, fuel = 1.5, engage = "The {drive} spools up: two lanes in one, to {to}." }
+```
+
+`reach` (1 to 20; 1 by default), `anywhere` (false by default), `fuel` (0.1 to 10; 1 by default),
+`trail` and `engage` are all optional.
+
+**Sold in one place.** An outfit's `sold_at` names the ports that sell it (body ids), whatever their
+tech level, and nowhere else sells it: `sold_at = ["sorrel"]`.
+
+**Guns, turrets and secondary weapons.** Space fires every gun and beam on the ship. A gun fires
+straight along the nose, always. A weapon with `turret = true` turns to lead the target, and holds
+its fire when nothing's targeted or the target is out of its reach. Missiles and fighter bays are
+secondary weapons: F fires the one selected, and Z picks the next (Shift+Z the one before). Any
+weapon can be made a secondary, or a missile launcher made a primary, with `secondary`:
+
+```toml
+[weapon.sorrel_flare_gun]
+# ...as any weapon
+secondary = true      # on F, not Space
+```
+
+**Fighter bays.** A weapon with `kind = "bay"` launches ships instead of shots: each time it fires,
+one of the fighters aboard (its `ammo`, an outfit) flies out as a ship of the hull it `launches`.
+`holds` is how many fighters each bay takes, and the outfitter sells no more than the bays hold.
+The player's fighters fly with them as escorts and follow their orders; another ship's fight its
+target, come home when the fight's done or they're badly hurt, and dock: one more fighter in the
+bay, mended. A fighter whose carrier is destroyed flies off on its own. Fighters out as the
+player lands or jumps come aboard; one left disabled is lost. A bay is built into the hull, so it
+takes no gun or turret mount, only space.
+
+```toml
+[weapon.sorrel_skiff_bay]
+name = "Skiff Bay"
+kind = "bay"
+launches = "sorrel_skiff"     # a hull
+ammo = "sorrel_skiff_craft"   # an outfit: the fighters aboard
+holds = 2
+reload = 2.0                  # seconds between launches
+range = 2400.0                # how far off a carrier starts launching at its target
+
+[outfit.sorrel_skiff_bay]
+name = "Skiff Bay"
+weapon = "sorrel_skiff_bay"
+space = 16
+price = 40000
+
+[outfit.sorrel_skiff_craft]
+name = "Skiff"
+space = 0
+price = 8000
+```
+
+A hull can carry bays and fighters from the yard like any weapon: `weapons = { sorrel_skiff_bay
+= 1 }` and `outfits = { sorrel_skiff_craft = 2 }`. A launched fighter takes its carrier's
+government.
+
+**Taking ships.** A disabled ship can be taken by boarding it (Shift+B instead of B): the
+player's crew against its crew. A hull's `crew` is how many fight for it (absent: one for every
+12 tons of `mass`); a government's warship (`built_for`) fights twice as hard; `no_capture =
+true` means it can't be taken at all. A ship taken flies with the player as an escort, crewed by
+their own people and paid nothing; the repair yard mends it with the player's ship. Taking a
+ship angers its government, and a crew that has fought the player off once won't give up.
+
 **A blinding star.** A star with `look = "blaze"` (Candor's) blinds: a white-hot disc, a great
 corona with long spikes, glare over the whole view, and worlds and ships lit hard with black
 shadows. Give it a high `light` (Candor's is 5); the flight panels darken in its system so they
@@ -530,6 +752,37 @@ seconds the star swells first, `outage` how long a ship stays dark, `speed` how 
 sweeps out (units a second); `alert` changes the warning that flashes up. All are optional. The
 map marks a flare star's system as a hazard. A hail with `on = "emp"` (see **Hails**) comes as the
 pulse knocks the player out.
+
+**Firestorms.** A system with `storms` has a ring of burning vortices circling its star, each
+turning on itself in a cloud of fire as it goes round. Ships drop out of hyperspace in the calm
+eye inside the ring, and the jump limit lies beyond it, so the only way out is through: a storm
+shoves a ship round with its swirl, turns it, and burns its shields, then its hull, though never
+below `floor` of the hull, so it can't disable or destroy anyone. The storms show on the radar,
+and gaps open and close between them as they go round at their own paces. Put the jump limit
+beyond the ring (`--check-data` warns if it isn't):
+
+```toml
+[system.sorrel_reach]
+jump_limit = 4500.0
+
+[system.sorrel_reach.storms]
+eye = 1400.0              # the calm eye, where ships drop in
+ring = [1850.0, 3700.0]   # the storms' centres lie between these distances from the star
+count = 30
+sizes = [320.0, 700.0]    # the smallest and largest storm's radius
+drift = 45.0              # how fast they go round the star
+swirl = 150.0             # how hard one shoves at its heart (a Tern's thrust is 240)
+spin = 0.65               # how fast they turn, radians a second (negative: the other way)
+heat = 28.0               # shield points a second at the heart; half that from the hull after
+floor = 0.35              # a storm never takes a hull below this share
+colours = [[2.6, 1.6, 0.5], [1.5, 0.4, 0.08], [0.32, 0.07, 0.03]]
+arrival = "You drop out of hyperspace into the eye of the storms. The jump limit lies beyond them."
+caught = "Caught in a firestorm! Burn hard for clear space."
+```
+
+Everything but `ring` has a default. `colours` are the hottest streaks, the body and the smoky
+edge (linear RGB, brighter than 1 to glow). A fiery sky (a strong red `nebula`) and orange
+weather overhead (`above.weather`) go well with them.
 
 **A mirror off a world.** Any world can have a great mirror hanging past it from the star,
 throwing the star's light back onto its night side, as Nacre has (Evenlight). The night side
@@ -596,7 +849,10 @@ when = "standing.harbor_league >= 10 and not flag.lamp_run_done"
   `done.<mission>` (times done), `jobs` (missions under way), `cargo_free`, `berths_free`,
   `species.<id>` (1 if the player is one), `code.<id>` (1 if the player carries that ID code),
   `wear` (how worn the player's ship is, 0 to 1), `job.<mission>` (1 if that mission's job is
-  under way), `job_here.<mission>` (1 if it's under way and ends in the system the player is in).
+  under way), `job_here.<mission>` (1 if it's under way and ends in the system the player is in),
+  `kills` (ships the player has disabled or destroyed) and `kills.<faction>`, `port.<body>` (how
+  one port feels about the player, apart from its government: below 0 it's wary, at −10 it won't
+  let them land), `dominated.<body>` (1 if that port pays the player tribute).
 - Numbers, comparisons (`<`, `<=`, `>`, `>=`, `==`, `!=`), `and`, `or`, `not`, brackets,
   `true`, `false`. A name on its own is true when it isn't 0.
 
@@ -658,8 +914,10 @@ is `names.ships`, and a plug-in can `append` to it.
 **Hails** (`[hail.<id>]`) are messages from other ships' captains, shown in flight; their ship
 comes alongside and keeps station while they talk. One comes in by itself as the game begins
 (`on = "start"`), as the player drops into a system (`on = "arrive"`), takes off
-(`on = "takeoff"`) or lands (`on = "land"`), if its `when` holds and its `chance` comes up; or a
-mission's or arrival event's `effects.hail` sends it:
+(`on = "takeoff"`) or lands (`on = "land"`), if its `when` holds and its `chance` comes up (if
+several come up at once, one of them comes, but a voice on the comm, `alongside = false`, never
+keeps a ship from coming over, so one of each can); or a mission's or arrival event's
+`effects.hail` sends it:
 
 ```toml
 [hail.old_captain]
@@ -698,6 +956,8 @@ done = "There. Get clear before it goes again."
 Text can use `{pilot}`, `{ship}`, `{here}`, `{captain}`, `{their_ship}`, and with `past`,
 `{old_name}`, `{years}` (in words) and `{old_captain}`. Leave `captain` out for someone from the
 bar's crowds, and `ship_name` and `hull` out for a made-up name on one of the system's traders.
+A captain is introduced as "Captain" before their name; give a hail a `title` for anything else
+(`title = "Ensign"`), or `title = ""` for the name alone.
 
 **Faces.** The hail shows the captain's face, drawn the way their people look, and the same
 captain always has the same face. Who they are is the hail's `people` (a species id); without
@@ -711,16 +971,147 @@ and it needs `offered = "hail"` unless it's offered elsewhere too). If they take
 captain's ship docks with theirs and passes the cargo across (on a pad, the crew carry it), and
 the job goes on their list like any other; `full` is what the captain says if the hold or berths
 are too small, and the offer stands. A hail with `alongside = false` is only a voice on the comm
-and can come while the player is landed. `advice = true` makes it a tip on how to play, which
+and can come while the player is landed. A landing hail (`on = "land"`) with `at` is heard only
+on landing at those ports (`at = ["my_world"]`). `advice = true` makes it a tip on how to play, which
 players can turn off in Settings. `about = "<mission>"` sends it only while that mission's job is
 under way, and its text can then use the job's `{dest}`, `{dest_system}`, `{cargo}`, `{tons}`,
 `{pay}` and `{deadline}`. A mission's `on_accept` effects happen as it's taken on: the base game's
 tutorial sends its first tip that way (`on_accept = { hail = "advice_jump" }`).
 
+**Residents.** A `[resident.<id>]` is one ship that lives in a system: always the same ship,
+with its own name and captain, circling one world or station there on a round of its own. It's
+there whenever the player comes (while its `when` holds, if it has one); knocked out, it drifts
+like any hulk, and it's back on its round the next time. Like everything near a world, its round
+is where the world is seen, so it shifts a little as the view moves.
+
+```toml
+[resident.sorrel_ferry]
+hull = "dray"                 # give a hull of its own `unsold = true`
+name = "Patience"
+captain = "Ilse Marrow"       # shown when it's targeted and when it hails
+faction = "sorrel_holds"      # optional; none without
+body = "sorrel"               # the world or station it circles
+orbit = 2.5                   # how far out, in the body's radii as it looks (its shield's), 1.2 to 8
+period = 90.0                 # seconds once round, 10 or more
+reverse = true                # round the other way
+at = 40.0                     # where round it starts, degrees clockwise from the top
+weave = 0.3                   # how far it weaves in and out, in radii, 0 to 2
+when = "done.sorrel_ferry_job"   # optional
+```
+
+A resident can have a **feud** with certain hulls. Now and then (a `chance` each minute the
+player is flying in the system) it and the nearest ship of those hulls go at each other: shields
+flare and bolts fly, but neither can take the other's hull below `floor`, and after a while one
+of the two, either, by chance, breaks off and jumps out by the nearest lane. A resident that
+jumps is back next time.
+
+```toml
+[resident.sorrel_ferry.feud]
+hulls = ["rasp"]
+chance = 0.3                  # 0 to 1, each minute
+last = [20.0, 50.0]           # seconds a fight lasts, the least and the most
+floor = 0.5                   # the share of hull neither goes below, 0.2 to 1
+starts = "{us} and {them} are at it again!"
+ends = "{gone} has had enough, and jumps out."   # also {left}, the one that stayed
+```
+
+A hail can come **from** a resident (`from = "sorrel_ferry"`): it's heard only while that ship
+is in the system, and the ship flies over first, then calls once it's alongside, with its own
+name and captain (unless the hail gives others), and goes back to its round after.
+
+**Jamming the radar.** Any effects (a hail's, a mission's, a switch's) can jam the player's
+radar for a while: snow and noise over it, in any colour. While it's jammed the radar shows
+nothing underneath.
+
+```toml
+[hail.sorrel_prank]
+on = "arrive"
+systems = ["sorrel_reach"]
+chance = 0.3
+from = "sorrel_ferry"
+text = "Smile, {ship}! You'll want to give that radar a wipe."
+effects = { jam = { secs = 45.0, colour = [0.9, 0.5, 0.05], said = "Orange snow fills your radar!", cleared = "Your radar's clear again." } }
+```
+
+All of it is optional: `secs` is how long it lasts (1 to 600; 60 by default), `colour` is
+linear RGB from 0 to 1 (grey without it), and `said` and `cleared` are what the player is told
+as it's jammed and as it clears.
+
+**Escorts** (`kind = "escort"`) see a ship safely to the mission's port: it keeps station on the
+player, jumps and lands with them, and the job fails if it's destroyed or left behind disabled.
+Raiders may be waiting for it in a system it comes into (`ambush`):
+
+```toml
+[mission.my_escort]
+name = "Escort: the {escort} to {dest}"
+kind = "escort"
+when = "kills >= 3"
+escort = { hulls = ["dray"], names = ["Slow Hand"] }   # faction: the offering port's government unless given
+jumps = [1, 2]
+pay = { base = 5000, per_jump = 4000 }
+ambush = { hulls = ["rasp", "rasp"], faction = "unlit", chance = 0.35, most = 1, text = "Raiders drop in after the {escort}!" }
+offer = "The {escort} wants an escort to {dest}. {pay} cr."
+```
+
+**Pilots for hire.** A bar's `[person.<id>]` or `[crowd.<id>]` with a `hire` flies their own ship
+and will fly it with the player for a fee, then a wage every day. A player with escorts sees them
+at the bar, and can let them go there. One who isn't paid leaves. A person isn't in any bar while
+they fly with the player.
+
+```toml
+[person.sorrel_wren]
+name = "Wren Halloway"
+about = "pilot for hire"
+at = ["sorrel"]
+line = "Ice runs, mostly. Nothing ever hits ice runners."
+hire = { ship = "awl", ship_name = "Glass Edge", fee = 3000, wage = 150, pitch = "I keep off your stern and out of your way.", joins = "Lifting when you do." }
+
+[crowd.sorrel_skaters]
+name = "ice skaters"
+# ...as any crowd
+hire = { ships = { awl = 2.0, rasp = 1.0 }, chance = 0.5 }   # a crowd's pilot flies one of these
+```
+
+`ship` (a person's) or `ships` (a crowd's, by weight) is what they fly; `outfits` changes its
+fittings; `ship_name` names it (otherwise a name is made up). Without `fee` and `wage`, they're a
+share of the ship's price: the scenario's `rules.hire_fee` (8%) and `rules.hire_wage` (0.4% a
+day). `rules.escorts` is how many escorts a player can lead at once (6), hired and taken
+together. `chance` (a crowd's) is how often one of them in the bar flies for hire.
+
+**A light enemy.** A mission's effects can move one port's feeling for the player apart from its
+government's: `on_done = { standing = { orrun_holds = -4.0 }, ports = { bellhouse = -6.0 } }`.
+The offer shows these stakes, a port forgets a little every day, and at −10 it turns the player
+away until it has.
+
+**Paying the player.** Any effects (a mission's, an arrival event's, a hail's, a switch's) can
+pay credits or take them: `effects = { credits = 10000 }` (a negative number takes, never below
+nothing).
+
+**Hidden systems.** A system with `hidden = true` is off every chart: the star map shows neither
+it nor its lanes, not even as a grey dot beside a system you know, no course can be set for it and
+no job goes there, until the captain has been there or had it charted. List its lanes on its own
+side (`links = ["the_system_next_door"]`), so the neighbour's list doesn't give it away. Any
+effects can chart systems, hidden or not: `effects = { chart = ["sorrel_hollow"] }` puts them on
+the map, named, with their lanes, as if the captain had been told the way.
+
+**Rumours** (`[rumour.<id>]`) are what's overheard in a bar, two at a time, picked by `weight`
+(1 each by default; higher comes up more often, 0 never by chance) from those whose `at` and
+`when` allow. A rumour's `effects` happen once the player looks in at the bar and hears it, so a
+rumour can chart a hidden system or set a flag that a mission waits for:
+
+```toml
+[rumour.sorrel_whisper]
+text = "there's a lane off Sorrel nobody charts. Ask for it by name."
+at = ["sorrel"]
+when = "not flag.heard_sorrel_whisper"
+weight = 3.0
+effects = { chart = ["sorrel_hollow"], set = ["heard_sorrel_whisper"] }
+```
+
 **Mission text** can use blanks the game fills in: `{cargo}`, `{tons}`, `{passengers}`,
 `{people}` ("one passenger", "3 passengers"), `{dest}` (the world), `{dest_system}`,
 `{system}`, `{pay}`, `{days}`, `{deadline}` (the day it's due), `{target}` (a bounty's ship)
-and `{here}` (the port it's offered at).
+`{escort}` (an escort's ship) and `{here}` (the port it's offered at).
 
 **Music and sounds.** A `sound` record is a file and how loud it plays; weapons and explosions
 name one to be heard (`sound = "bolt"`), and systems, worlds and the weather over a system name

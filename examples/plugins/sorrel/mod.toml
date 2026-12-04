@@ -1,6 +1,8 @@
-# An example plug-in: a small ice moon in Amaranth with a port of its own, an outfit to buy
-# there, and two changes to the base game's own records. Copy this folder into the plug-ins
-# folder (see docs/plugins/README.md), start the game, and fly to Sorrel.
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/mod.schema.json
+
+# An example plug-in: a small ice moon in Amaranth with a port of its own, outfits to buy and a
+# pilot for hire there, and two changes to the base game's own records. Copy this folder into
+# the plug-ins folder (see docs/plugins/README.md), start the game, and fly to Sorrel.
 [mod]
 id = "sorrel"
 name = "Sorrel"

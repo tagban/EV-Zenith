@@ -1,3 +1,5 @@
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/schema.json
+
 # Changes to records that already exist (the base game's, or a plug-in's loaded earlier).
 # A patch sets only the fields it names; tables inside it merge, and everything else is
 # replaced. `append` adds to a list instead of replacing it.

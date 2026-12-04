@@ -1,0 +1,72 @@
+{
+  "$id": "https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/mod.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "ModInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "authors": {
+          "default": [],
+          "description": "Who made it.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "description": {
+          "default": "",
+          "description": "What it adds or changes.",
+          "type": "string"
+        },
+        "id": {
+          "description": "The plug-in's id: lowercase, with underscores; other plug-ins name it in `requires`.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Its name, as players see it.",
+          "type": "string"
+        },
+        "replaces_base": {
+          "default": false,
+          "description": "A total conversion: none of the base game's data is loaded, only this plug-in's and those above it (the files the data names, such as sounds and music, are still found below).",
+          "type": "boolean"
+        },
+        "requires": {
+          "default": [],
+          "description": "The ids of plug-ins that must load before this one.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "version": {
+          "default": "",
+          "description": "Its version, numbered as you like.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "A plug-in's `mod.toml`: its `[mod]` table says what it is. The plug-in guide: https://github.com/tagban/EV-Zenith/blob/main/docs/plugins/README.md",
+  "properties": {
+    "mod": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ModInfo"
+        }
+      ],
+      "description": "What the plug-in is."
+    }
+  },
+  "required": [
+    "mod"
+  ],
+  "title": "EV: Zenith plug-in (mod.toml)",
+  "type": "object"
+}

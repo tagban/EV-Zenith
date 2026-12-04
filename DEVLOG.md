@@ -1,0 +1,113 @@
+# EV: Zenith dev log
+
+What went into the game, newest first: the same posts as the #devlog channel on the
+[Discord server](https://discord.gg/2QEsyj9SAu). A build's number counts every change made to the game so
+far; a download's is in its details (Get Info on a Mac, Properties on Windows).
+
+## Build 81 · 4 December 2026
+
+Three updates since the last post.
+
+**1 · Escorts of your own, fighter bays, and Z for secondaries** `9a2330d`
+- Hire a pilot in the bar for a fee and a daily wage, or take a disabled ship by boarding it with Shift+B, your crew against theirs. Escorts follow you through jumps and landings, fight for you, and what they knock out counts as yours. Up to six; one left disabled is lost, and one you can't pay leaves.
+- Fighter bays: F launches your fighters, and they dock again when you call them back or as you leave. Some governments' carriers launch theirs in a fight, too.
+- F fires the selected secondary weapon and Z picks the next one (Shift+Z the one before).
+- Turrets now fire only at a target in reach; fixed guns always fire straight ahead.
+
+**2 · Orders for your wing** `d557630`
+- E opens the command menu: attack my target, defensive, aggressive, stand by, follow me, come back. Escorts and fighters take the same orders.
+- Shift and a number sets what they do by default, which they go back to after an attack and whenever you land. On stand by or follow me, fighters stay in their bays.
+
+**3 · For plug-in makers** `5038401`
+- Plug-in files are checked as you type: editors that read a schema for TOML (VS Code's Even Better TOML, Zed, Neovim, Helix) flag misspelt fields and offer the ones that fit. It goes up with the next demo, with a new "Checked as you type" part of the guide.
+- Resident ships: one named ship with its own captain, always circling a world or station. It can have a feud with certain other ships (now and then they fight, until one of them jumps away), fly over to hail you, and jam your radar for a while.
+- Pilots for hire, fighter bays and secondary weapons are in the guide too. Sorrel, the example plug-in, gets a pilot for hire and an ice hauler that frosts your radar.
+- Fix: a voice on the comm no longer stops a ship hailing you at the same moment.
+
+## Build 73 · 4 December 2026
+
+Two updates pushed today.
+
+**1 · A reputation before tribute, and defence fleets in the builder** `2c0e1d7`
+- Ports won't be dominated by just anybody. Demand tribute before you've taken out enough of that government's own ships and they laugh you off (about ten, more for the big ones). The target panel shows how far you've got.
+- A port's defenders are now its own: its government's warships, or else the ships of the people who live there, with the waves getting bigger as you go.
+- In the builder (F2), choose a port's defenders, set how many waves come, how many ships are in each wave and how many more each wave brings, and see a preview of every wave.
+- Fix: a flare star's pulse no longer misses a ship crossing its front.
+
+**2 · For plug-in makers: jump trails and switches** `3a05103`
+- Any ship or outfit can now leave a trail as it jumps out: a broad ribbon in your own colours and pattern that hangs there a few seconds after the ship has gone.
+- Put a switch out by any world or station, and pilots throw it by nudging it with their ship. It can pay credits, change standing or how a port feels about them, set story flags, send a hail or put a line in the news.
+- Missions and hails can pay credits too, and a landing hail can be tied to one port.
+- With the next demo, the plug-in guide gets the details, and the example plug-in, Sorrel, gets a Frost Streamer outfit (an icy striped trail) and a beacon to switch on.
+
+## Build 65 · 4 December 2026
+
+Three updates pushed today, oldest first.
+
+**1 · Kills that count, and rocks that keep their place** `3ff85c4`
+- Every ship you disable or destroy is now counted, by whose it was, and saved with your pilot. Captains and jobs notice a pilot with a fighting name.
+- Asteroids circling a world stay with it as you fly and swing clear of it, instead of drifting through it.
+- New in Brack: Knapstone, a shielded mining moon. Rocks that hit its shield burst.
+- Fix: towns inside a Dyson sphere no longer slide as you fly over them.
+
+**2 · Escort jobs, each people's first jobs, and ports that remember** `0460293`
+- Escort missions: once you have a few kills, freighters, convoys and League blockade runners hire you to see them through. The ship flies at your side, jumps and lands with you, and raiders may be waiting for it. Lose it, or leave it behind disabled, and the job's gone.
+- Every people has a contact in a bar near where you start, with three jobs in turn. The second pays several times the going rate, and it makes you a light enemy.
+- Every offer now shows its stakes: whose standing it changes, and which ports will remember.
+- Ports remember you, apart from what their government thinks. Anger one enough and it won't let you land. That fades a little each day.
+
+**3 · Dominate a port** `a22bc0c`
+- Target a port and press Y to demand tribute. It refuses, and its defenders lift off after you, wave after wave.
+- Beat every wave and demand again: it yields. From then on it pays you every day you're away (up to a month), collected when you land, and it lets you land whatever its government thinks.
+- Nineteen ports can be dominated, each with its own defenders and its own words, including five towns inside the Dyson spheres.
+- Changed your mind? Give a port its freedom back from its spaceport.
+
+## Build 58 · 3 December 2026: the 0.4.0 demo
+
+- **The star map fills in as you go.** Systems you've been to are named, their neighbours are grey dots, and a click on a system shows its worlds and ports. Its colours warn you where you're wanted, where it's dangerous and where you're not welcome.
+- **The Toll War:** the Harbor League and the Meridian Directorate fight it out at Pell, Plumb and Lanthorn, with a new Directorate warship, the Alidade.
+- **Tocsin, a flare star.** Its pulse knocks every unhardened ship dark. Only the radio works, and a tender calls in to help, at a price.
+- **Three dying stars**, Ebb, Sere and Gutter, too dim to light their own worlds. Only the galaxy's glow falls across their belts.
+- **More warships against the raiders**, hunting them across whole systems. Rampart, the League's anchorage, warns strangers off, then fires.
+- **The Skerry grows to nine systems**, among them the Pall, a dark nebula round Cinder's nearly black sun, where the Shroud keep their hideout.
+- **The Shroud fly ships patched together** from other peoples', and every shipyard sells its own peoples' ships.
+- **Captains have faces**, each drawn the way their people look.
+- The main menu and Settings link to this Discord server.
+
+## Build 48 · 3 December 2026: the 0.3.0 demo
+
+- **A second-hand start.** Your first ship has a past and shows it. The repair yard restores it, and its old captain hails you with your first job: the tutorial.
+- **Saved pilots and a main menu.** A lost ship goes back to your last save.
+- **Planned routes:** Shift-click systems on the map, and J flies each jump in turn.
+- **Lanthorn, Plumb and Brack**, with ringed worlds, stations built each people's own way, ID codes for closed ports, and a shipyard.
+- **Asteroid belts, space junk and a mining rig.**
+- **The Aura**, a seventh people, round Candor's blinding star, in ships whose lamps light everything near them.
+- **A second galaxy, the Skerry**, through the Needle: a minute's run down the wormhole's bridge, dodging junk and plasma.
+- **Wild creatures:** the coilwings, which feed on rocks and gas, and leave you alone unless you attack.
+- **Dyson spheres:** Athanor, a star shut in a shell, with Hollow and its three towns inside, and Gloam, an abandoned one. Fly low over the inner face, all the way round.
+- **The title music**, and the first sounds.
+
+## Build 22 · 3 December 2026: the 0.2.1 demo
+
+- **A loading screen that shows at once**, even the first time the game starts on a Mac.
+- **Settings says what's drawing the game** and how many frames a second it manages.
+- A clearer way back to the system in the builder.
+
+## Build 18 · 2 December 2026: the 0.2.0 demo
+
+- **Windows and Linux downloads.**
+- **The spaceport:** an outfitter, a spray shop, a mission computer and a bar.
+- **Six species to play**, each with its own start and its own ships, 43 hulls in all.
+- **The builder (F2):** make and change systems and worlds as you fly, and save them as a plug-in.
+- **Landing views** of each world's surface, interface themes, and a wider view with zoom.
+- Settings, arrival reports, and naming your captain.
+- A faster start: the shaders build while the title card shows.
+
+## Build 13 · 2 December 2026: the first demo, 0.1.0
+
+- **Fly, land, trade and jump**, in a scene lit by each system's star.
+- **Worlds with oceans, clouds, ice and city lights**, some stretched, warped or broken, and ports drawn from each world's data.
+- **Traffic:** traders, patrols and raiders, with weapons, shields, disabling and boarding.
+- **Climbing off the plane** (C), and light, shadows and weather from above.
+- **Undertow**, a gravity well, and **Nightglass**, an ultraviolet star.
+- The title card with the logo, and a signed Mac download.
