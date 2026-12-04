@@ -34,11 +34,18 @@ keys.
 - **Flight and combat** on a plane with depth: guns, missiles, shields, disabling and boarding,
   and traders, patrols and raiders going about their business. Some hulls can climb above the
   plane, where raiders lurk.
+- **Escorts and fighters of your own**: hire pilots in the bar or take ships by boarding them,
+  launch fighters from a bay, and give your wing its orders.
+- **Make ports pay you tribute**: beat their defenders, wave after wave, and they pay you every
+  day you're away.
+- **Jobs from people who know your kind**, escort jobs once you've a few kills to your name, the
+  stakes of every offer shown, and ports that remember what you did.
+- **Stranded?** Hail a passing ship for fuel or to get you going again, if it's willing.
 - **A war to take sides in**: the Harbor League and the Directorate fight over the lanes, and
   patrols hunt raiders through every system they hold.
 - **A star map that fills in as you go**, coloured by what to expect: friendly, wanted,
   dangerous or closed.
-- **Fifteen systems in the Vesper Spiral**: Undertow, a gravity well; Nightglass, an
+- **Sixteen systems in the Vesper Spiral**: Undertow, a gravity well; Nightglass, an
   ultraviolet star; Candor, a blinding one; Tocsin, a flare star whose pulse knocks your ship
   dark; dying stars lit only by the galaxy's glow; ringed worlds and stations each people builds
   its own way; and Athanor, a Dyson sphere you can fly inside, all the way round, with another,
@@ -49,6 +56,10 @@ keys.
 - **Asteroid belts and mining**, and **wild creatures**.
 - **Sound**: the title music, and stand-ins for the rest until the real ones come.
 - **The builder** (F2): make your own systems and worlds, and save them as a plug-in.
+
+![Noonward's defenders rise from the town square, inside a Dyson sphere](docs/shots/99-noonward-defenders.jpg)
+
+![Orders for two escorts and two fighters](docs/shots/98-wing-orders.jpg)
 
 ![Tocsin, a flare star, about to send out its pulse](docs/shots/90-tocsin-pulse.jpg)
 
@@ -83,11 +94,15 @@ game, change it, or replace it altogether, and they always beat the built-in con
 - **[An example plug-in](examples/plugins/sorrel)**: a small ice moon with a port, an outfit
   sold there, and two changes to the base game.
 
-Press F2 in the game to build systems and worlds and save them as a plug-in. The guide is for
-0.4: flare stars, dying stars and the galaxy's band, closed systems and hazards, hails that sell
-or mend, which peoples live at a port, patched ships and captains' peoples are new in it, so a
-plug-in using them needs 0.4 or later (galaxies and wormholes, Dyson spheres, rings, stations,
-asteroid fields, creatures, hails, ID codes, music and sounds need 0.3). The 0.1.0 demo reads
+Press F2 in the game to build systems and worlds and save them as a plug-in. Editors that read
+a schema for TOML (VS Code's Even Better TOML, Zed, Neovim, Helix) check plug-in files as you
+type: see *Checked as you type* in the guide. The guide is for 0.5: pilots for hire, fighter
+bays and secondary weapons, taking ships, ports that pay tribute and their defenders, escort
+jobs, resident ships and their feuds, jamming the radar, jump trails, switches, drives and
+paying the player are new in it, so a plug-in using them needs 0.5 or later (flare and dying
+stars, closed systems, hails that sell or mend, patched ships and captains' peoples need 0.4;
+galaxies and wormholes, Dyson spheres, rings, stations, asteroid fields, creatures, hails, ID
+codes, music and sounds need 0.3). The 0.1.0 demo reads
 plug-ins only when started with `--plugin <folder>`. Share your plug-ins, and ask for
 help with them, on the [Discord server](https://discord.gg/2QEsyj9SAu).
 
