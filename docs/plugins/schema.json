@@ -319,6 +319,77 @@
       },
       "type": "object"
     },
+    "ArrivalSound": {
+      "additionalProperties": false,
+      "description": "A sound heard as a ship comes into the system (`arrival` on a hull): from its start, swelling in over `fade_in`, for `seconds`, fading out over the last `fade` of them. It plays with the music, at its volume.",
+      "properties": {
+        "fade": {
+          "default": 2.5,
+          "description": "Seconds it fades out over, at the end.",
+          "format": "float",
+          "type": "number"
+        },
+        "fade_in": {
+          "default": 0.5,
+          "description": "Seconds it swells in over, at the start, so it never startles.",
+          "format": "float",
+          "type": "number"
+        },
+        "seconds": {
+          "description": "How long it plays (absent: to its end).",
+          "format": "float",
+          "type": "number"
+        },
+        "sound": {
+          "description": "A sound id.",
+          "type": "string"
+        },
+        "volume": {
+          "default": 1.0,
+          "description": "How loud, 0 to 1, before the music's volume.",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "required": [
+        "sound"
+      ],
+      "type": "object"
+    },
+    "ArrivalSoundPatch": {
+      "additionalProperties": false,
+      "description": "A sound heard as a ship comes into the system (`arrival` on a hull): from its start, swelling in over `fade_in`, for `seconds`, fading out over the last `fade` of them. It plays with the music, at its volume.",
+      "properties": {
+        "fade": {
+          "default": 2.5,
+          "description": "Seconds it fades out over, at the end.",
+          "format": "float",
+          "type": "number"
+        },
+        "fade_in": {
+          "default": 0.5,
+          "description": "Seconds it swells in over, at the start, so it never startles.",
+          "format": "float",
+          "type": "number"
+        },
+        "seconds": {
+          "description": "How long it plays (absent: to its end).",
+          "format": "float",
+          "type": "number"
+        },
+        "sound": {
+          "description": "A sound id.",
+          "type": "string"
+        },
+        "volume": {
+          "default": 1.0,
+          "description": "How loud, 0 to 1, before the music's volume.",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
     "Band": {
       "additionalProperties": false,
       "description": "The galaxy seen edge-on from inside it: a band of light across the sky, thick with stars and cut by dark lanes of dust. With `light`, it lights the system too, faintly and coldly, from the side where it's brightest: where the star is dying, it's all there is to see by.",
@@ -849,6 +920,12 @@
         "faction": {
           "type": "string"
         },
+        "flee_at": {
+          "default": 0.0,
+          "description": "It runs for it once its hull is down to this share (0 to 1). 0, the default: it waits for you and fights it out, never running (raiders in the traffic run at 0.45, and fly faster than most starting ships).",
+          "format": "float",
+          "type": "number"
+        },
         "hull": {
           "type": "string"
         },
@@ -891,6 +968,12 @@
         },
         "faction": {
           "type": "string"
+        },
+        "flee_at": {
+          "default": 0.0,
+          "description": "It runs for it once its hull is down to this share (0 to 1). 0, the default: it waits for you and fights it out, never running (raiders in the traffic run at 0.45, and fly faster than most starting ships).",
+          "format": "float",
+          "type": "number"
         },
         "hull": {
           "type": "string"
@@ -4035,7 +4118,8 @@
           "type": "number"
         },
         "colours": {
-          "description": "One to three colours, linear RGB, 0 to 1.",
+          "default": [],
+          "description": "One to three colours, linear RGB, 0 to 1 (a rainbow needs none).",
           "items": {
             "items": {
               "format": "float",
@@ -4061,7 +4145,7 @@
         },
         "pattern": {
           "$ref": "#/definitions/TrailPattern",
-          "description": "Its pattern: \"plain\" (a smooth streak in its first colour, fading to the last) or \"stripes\" (bands of its colours along it)."
+          "description": "Its pattern: \"plain\" (a smooth streak in its first colour, fading to the last), \"stripes\" (bands of its colours along it) or \"rainbow\" (the rainbow across it)."
         },
         "width": {
           "default": 1.0,
@@ -4070,9 +4154,6 @@
           "type": "number"
         }
       },
-      "required": [
-        "colours"
-      ],
       "type": "object"
     },
     "JumpTrailPatch": {
@@ -4084,7 +4165,8 @@
           "description": "Lists to add to, rather than replace: each entry here is added to the end of the field's list.",
           "properties": {
             "colours": {
-              "description": "One to three colours, linear RGB, 0 to 1.",
+              "default": [],
+              "description": "One to three colours, linear RGB, 0 to 1 (a rainbow needs none).",
               "items": {
                 "items": {
                   "format": "float",
@@ -4106,7 +4188,8 @@
           "type": "number"
         },
         "colours": {
-          "description": "One to three colours, linear RGB, 0 to 1.",
+          "default": [],
+          "description": "One to three colours, linear RGB, 0 to 1 (a rainbow needs none).",
           "items": {
             "items": {
               "format": "float",
@@ -4132,7 +4215,7 @@
         },
         "pattern": {
           "$ref": "#/definitions/TrailPattern",
-          "description": "Its pattern: \"plain\" (a smooth streak in its first colour, fading to the last) or \"stripes\" (bands of its colours along it)."
+          "description": "Its pattern: \"plain\" (a smooth streak in its first colour, fading to the last), \"stripes\" (bands of its colours along it) or \"rainbow\" (the rainbow across it)."
         },
         "width": {
           "default": 1.0,
@@ -4880,6 +4963,11 @@
           "format": "float",
           "type": "number"
         },
+        "crosses_galaxies": {
+          "default": false,
+          "description": "It may lead into another galaxy, through a wormhole (the crossing counts as one jump). Off, a job stays in the galaxy it's offered in, wherever `to` or `jumps` would send it: nobody is sent through a wormhole by an everyday job. For story missions.",
+          "type": "boolean"
+        },
         "deadline": {
           "$ref": "#/definitions/Deadline",
           "description": "Days allowed. Absent: no hurry."
@@ -5160,6 +5248,11 @@
           "description": "How likely it is to be offered at a port where it may be, each landing.",
           "format": "float",
           "type": "number"
+        },
+        "crosses_galaxies": {
+          "default": false,
+          "description": "It may lead into another galaxy, through a wormhole (the crossing counts as one jump). Off, a job stays in the galaxy it's offered in, wherever `to` or `jumps` would send it: nobody is sent through a wormhole by an everyday job. For story missions.",
+          "type": "boolean"
         },
         "deadline": {
           "$ref": "#/definitions/DeadlinePatch",
@@ -6279,6 +6372,11 @@
         "name": {
           "type": "string"
         },
+        "passing": {
+          "default": false,
+          "description": "Its ships only pass through: they come in from hyperspace, cross the system and jump out on the far side, never landing.",
+          "type": "boolean"
+        },
         "role": {
           "$ref": "#/definitions/Role"
         },
@@ -6314,6 +6412,11 @@
         "name": {
           "type": "string"
         },
+        "passing": {
+          "default": false,
+          "description": "Its ships only pass through: they come in from hyperspace, cross the system and jump out on the far side, never landing.",
+          "type": "boolean"
+        },
         "role": {
           "$ref": "#/definitions/Role"
         },
@@ -6324,6 +6427,137 @@
           },
           "description": "Hull id → weight.",
           "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "Raiders": {
+      "additionalProperties": false,
+      "description": "How raiders (`role = \"pirate\"` traffic) measure up against the pilot. A pilot's experience is their kills, from none to `seasoned`; `share` and `matched` each run from their first number, for a pilot with no kills, to their second, for a seasoned one. A system's own weights still say where raiders come: a system that names none never has any.",
+      "properties": {
+        "grace": {
+          "default": 45.0,
+          "description": "Seconds raiders leave a pilot alone after the pilot's ship gets going again from being disabled, unless the pilot fires on one of them first.",
+          "format": "float",
+          "type": "number"
+        },
+        "matched": {
+          "default": [
+            0.75,
+            1.25
+          ],
+          "description": "How strong the raiders in a system may be, all together, against the pilot's own side (their ship, escorts and fighters), where 1 is an even fight. Strength is what a ship can take (shields and hull) times what its weapons deal a second. A raider that would tip the raiders here past this doesn't come; a pack comes with fewer escorts, or not at all. Flying a bigger ship brings bigger raiders.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "seasoned": {
+          "default": 20,
+          "description": "Kills that make a pilot seasoned: from then on raiders come as often, and as strong, as they ever will.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "share": {
+          "default": [
+            0.3499999940395355,
+            1.0
+          ],
+          "description": "How often raiders come, as a share of the weight a system's traffic gives them.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "RaidersPatch": {
+      "additionalProperties": false,
+      "description": "How raiders (`role = \"pirate\"` traffic) measure up against the pilot. A pilot's experience is their kills, from none to `seasoned`; `share` and `matched` each run from their first number, for a pilot with no kills, to their second, for a seasoned one. A system's own weights still say where raiders come: a system that names none never has any.",
+      "properties": {
+        "append": {
+          "additionalProperties": false,
+          "description": "Lists to add to, rather than replace: each entry here is added to the end of the field's list.",
+          "properties": {
+            "matched": {
+              "default": [
+                0.75,
+                1.25
+              ],
+              "description": "How strong the raiders in a system may be, all together, against the pilot's own side (their ship, escorts and fighters), where 1 is an even fight. Strength is what a ship can take (shields and hull) times what its weapons deal a second. A raider that would tip the raiders here past this doesn't come; a pack comes with fewer escorts, or not at all. Flying a bigger ship brings bigger raiders.",
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "share": {
+              "default": [
+                0.3499999940395355,
+                1.0
+              ],
+              "description": "How often raiders come, as a share of the weight a system's traffic gives them.",
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "grace": {
+          "default": 45.0,
+          "description": "Seconds raiders leave a pilot alone after the pilot's ship gets going again from being disabled, unless the pilot fires on one of them first.",
+          "format": "float",
+          "type": "number"
+        },
+        "matched": {
+          "default": [
+            0.75,
+            1.25
+          ],
+          "description": "How strong the raiders in a system may be, all together, against the pilot's own side (their ship, escorts and fighters), where 1 is an even fight. Strength is what a ship can take (shields and hull) times what its weapons deal a second. A raider that would tip the raiders here past this doesn't come; a pack comes with fewer escorts, or not at all. Flying a bigger ship brings bigger raiders.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "seasoned": {
+          "default": 20,
+          "description": "Kills that make a pilot seasoned: from then on raiders come as often, and as strong, as they ever will.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "share": {
+          "default": [
+            0.3499999940395355,
+            1.0
+          ],
+          "description": "How often raiders come, as a share of the weight a system's traffic gives them.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
         }
       },
       "type": "object"
@@ -6854,6 +7088,10 @@
           "format": "float",
           "type": "number"
         },
+        "raiders": {
+          "$ref": "#/definitions/Raiders",
+          "description": "How raiders measure up against the pilot: fewer and weaker for a pilot still learning, more and stronger as they make a name for themselves."
+        },
         "repair": {
           "default": 0.05999999865889549,
           "description": "At a repair yard, mending a hull from nothing to full costs this share of the hull's price.",
@@ -6934,6 +7172,10 @@
           "description": "A faction's ships attack you on sight when your standing with it falls below this.",
           "format": "float",
           "type": "number"
+        },
+        "raiders": {
+          "$ref": "#/definitions/RaidersPatch",
+          "description": "How raiders measure up against the pilot: fewer and weaker for a pilot still learning, more and stronger as they make a name for themselves."
         },
         "repair": {
           "default": 0.05999999865889549,
@@ -7822,6 +8064,10 @@
     "Ship": {
       "additionalProperties": false,
       "properties": {
+        "arrival": {
+          "$ref": "#/definitions/ArrivalSound",
+          "description": "A sound heard as it comes into the system, from hyperspace, a wormhole or a gate, played for so long and then faded out."
+        },
         "berths": {
           "default": 0,
           "description": "Passenger berths.",
@@ -7921,6 +8167,10 @@
         "name": {
           "type": "string"
         },
+        "no_answer": {
+          "description": "Hailed, nobody answers: the words shown instead, whole (\"Nobody answers. Only static.\"; absent: its captain answers).",
+          "type": "string"
+        },
         "no_capture": {
           "default": false,
           "description": "Can't be taken over by boarding (a flagship, a ship the story needs).",
@@ -7989,6 +8239,10 @@
           "default": false,
           "description": "Never sold at a shipyard (a hull only the game's own ships fly).",
           "type": "boolean"
+        },
+        "wake": {
+          "$ref": "#/definitions/Wake",
+          "description": "A ribbon it leaves behind it wherever it flies, so many ship lengths long."
         },
         "weapons": {
           "additionalProperties": {
@@ -8265,6 +8519,10 @@
           },
           "type": "object"
         },
+        "arrival": {
+          "$ref": "#/definitions/ArrivalSoundPatch",
+          "description": "A sound heard as it comes into the system, from hyperspace, a wormhole or a gate, played for so long and then faded out."
+        },
         "berths": {
           "default": 0,
           "description": "Passenger berths.",
@@ -8364,6 +8622,10 @@
         "name": {
           "type": "string"
         },
+        "no_answer": {
+          "description": "Hailed, nobody answers: the words shown instead, whole (\"Nobody answers. Only static.\"; absent: its captain answers).",
+          "type": "string"
+        },
         "no_capture": {
           "default": false,
           "description": "Can't be taken over by boarding (a flagship, a ship the story needs).",
@@ -8432,6 +8694,10 @@
           "default": false,
           "description": "Never sold at a shipyard (a hull only the game's own ships fly).",
           "type": "boolean"
+        },
+        "wake": {
+          "$ref": "#/definitions/WakePatch",
+          "description": "A ribbon it leaves behind it wherever it flies, so many ship lengths long."
         },
         "weapons": {
           "additionalProperties": {
@@ -10561,11 +10827,22 @@
     },
     "TrailPattern": {
       "description": "A jump trail's pattern.",
-      "enum": [
-        "plain",
-        "stripes"
-      ],
-      "type": "string"
+      "oneOf": [
+        {
+          "enum": [
+            "plain",
+            "stripes"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The colours of the rainbow across its width, red at one edge to violet at the other (its own colours aren't used).",
+          "enum": [
+            "rainbow"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "TreeKind": {
       "enum": [
@@ -10849,6 +11126,113 @@
         "world_radius": {
           "default": 400.0,
           "description": "The true radius every world shares. A world that should look smaller than this sits farther back, so it drifts by more slowly as you fly (parallax) and its landing dive is longer. Worlds that look very big are made bigger instead, to stay behind the plane.",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "Wake": {
+      "additionalProperties": false,
+      "description": "A ribbon a ship leaves behind it wherever it flies (`wake` on a hull): bright at the ship, fading toward its far end.",
+      "properties": {
+        "colours": {
+          "default": [],
+          "description": "One to three colours, linear RGB, 0 to 1 (a rainbow needs none: it has its own).",
+          "items": {
+            "items": {
+              "format": "float",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "glow": {
+          "default": 1.0,
+          "description": "How brightly it glows (0.1 to 4).",
+          "format": "float",
+          "type": "number"
+        },
+        "length": {
+          "default": 3.0,
+          "description": "How long it is, in the ship's own lengths (0.5 to 20).",
+          "format": "float",
+          "type": "number"
+        },
+        "pattern": {
+          "$ref": "#/definitions/TrailPattern",
+          "description": "Its pattern, as a jump trail's: \"plain\", \"stripes\" or \"rainbow\"."
+        },
+        "width": {
+          "default": 1.0,
+          "description": "How wide it is, in the ship's own widths (0.2 to 4).",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "WakePatch": {
+      "additionalProperties": false,
+      "description": "A ribbon a ship leaves behind it wherever it flies (`wake` on a hull): bright at the ship, fading toward its far end.",
+      "properties": {
+        "append": {
+          "additionalProperties": false,
+          "description": "Lists to add to, rather than replace: each entry here is added to the end of the field's list.",
+          "properties": {
+            "colours": {
+              "default": [],
+              "description": "One to three colours, linear RGB, 0 to 1 (a rainbow needs none: it has its own).",
+              "items": {
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "colours": {
+          "default": [],
+          "description": "One to three colours, linear RGB, 0 to 1 (a rainbow needs none: it has its own).",
+          "items": {
+            "items": {
+              "format": "float",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "glow": {
+          "default": 1.0,
+          "description": "How brightly it glows (0.1 to 4).",
+          "format": "float",
+          "type": "number"
+        },
+        "length": {
+          "default": 3.0,
+          "description": "How long it is, in the ship's own lengths (0.5 to 20).",
+          "format": "float",
+          "type": "number"
+        },
+        "pattern": {
+          "$ref": "#/definitions/TrailPattern",
+          "description": "Its pattern, as a jump trail's: \"plain\", \"stripes\" or \"rainbow\"."
+        },
+        "width": {
+          "default": 1.0,
+          "description": "How wide it is, in the ship's own widths (0.2 to 4).",
           "format": "float",
           "type": "number"
         }

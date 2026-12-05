@@ -612,9 +612,10 @@ Nightglass's sun, which nobody can see.
 **Jump trails.** A hull or an outfit can have a `jump_trail`: as the ship burns to jump out of a
 system it lays a broad ribbon flat behind it, which hangs there a few seconds after it's gone,
 fading. An outfit's trail wins over its hull's, so selling one is selling a look. The pattern is
-`plain` (a glowing streak) or `stripes` (the first colour down the middle, the last at the
-edges), in one to three colours. `burn` makes the ship burn harder as it jumps: at 60, it's out
-of sight in a blink.
+`plain` (a glowing streak), `stripes` (the first colour down the middle, the last at the
+edges), in one to three colours, or `rainbow` (red at one edge to violet at the other, with no
+colours needed). `burn` makes the ship burn harder as it jumps: at 60, it's out of sight in a
+blink.
 
 ```toml
 [outfit.sorrel_frost_streamer]
@@ -624,6 +625,38 @@ jump_trail = { pattern = "stripes", colours = [[0.8, 0.92, 1.0], [0.35, 0.6, 0.9
 
 `width` (0.2 to 4, against the ship's own width), `glow` (0.1 to 4), `linger` (seconds it hangs
 after the ship's gone, 0 to 60; 8 by default) and `burn` (1 to 100; 1 by default) are optional.
+
+**Wakes.** A hull's `wake` is a ribbon it leaves behind it wherever it flies, not just as it
+jumps: bright at the ship, fading toward its far end, and following every turn. `length` is in
+the ship's own lengths (0.5 to 20; 3 by default); the pattern, colours, `width` and `glow` are a
+jump trail's.
+
+```toml
+[ship.sorrel_comet]
+# ...as any hull
+wake = { pattern = "rainbow", width = 0.8, length = 4.0 }
+```
+
+**Tunes as a ship arrives.** A hull's `arrival` names a sound to play as one of its ships comes
+into the system (out of hyperspace, through a wormhole or a gate; the player's own too). It
+plays with the music, at the music's volume: `seconds` of it (absent: all of it), swelling in
+over `fade_in` (half a second by default, so it never startles), faded out over the last `fade`
+of those (2.5 by default), at `volume` (0 to 1). One tune plays once at a time, however many
+ships bring it. Keep tunes quiet: they're heard over the game.
+
+```toml
+[sound.sorrel_fanfare]
+file = "sounds/fanfare.ogg"
+
+[ship.sorrel_herald]
+# ...as any hull
+arrival = { sound = "sorrel_fanfare", seconds = 8.0, fade = 2.0, volume = 0.8 }
+```
+
+**Ships that only pass through.** A population with `passing = true` sends ships that come in
+from hyperspace, cross the system and jump out by the lane most nearly opposite where they came
+in, never landing. A hull's `no_answer` is what a captain sees hailing one of its ships when
+nobody answers (`no_answer = "Nobody answers. Only static."`).
 
 **Drives.** An outfit with a `drive` lets a jump go where the lanes don't. With `reach`, a course
 can be set for any system up to that many lanes away along the lanes on the captain's map, and
@@ -1174,6 +1207,24 @@ links = ["wren_two"]      # lanes only to systems in the same galaxy
 ```
 
 A lane to a system in another galaxy is an error, and `--check-data` says so.
+
+**Jobs stay in their galaxy.** A mission's destination is counted in jumps along lanes, so a job
+offered in one galaxy always goes somewhere in the same one: nobody is sent through a wormhole
+by an everyday job. A story mission that should lead into another galaxy says so with
+`crosses_galaxies = true`; then the crossing counts as one jump. A mission offered (`at`) only
+in one galaxy whose `to` lies only in another needs it, or it's never offered, and
+`--check-data` says so.
+
+```toml
+[mission.wren_letter]
+name = "A letter for Brightwater"
+kind = "cargo"
+tons = [1, 1]
+at = ["sorrel"]
+to = ["brightwater_port"]   # a port in wren_one, in the Wren Cloud
+crosses_galaxies = true
+# ...offer, done, pay as for any mission
+```
 
 **Nebulae.** A galaxy's `nebulae` are clouds round some of its systems, drawn on its map round
 them, named above them and in each system's facts. A `dark` one is a cloud of dust, drawn

@@ -96,10 +96,12 @@ game, change it, or replace it altogether, and they always beat the built-in con
 
 Press F2 in the game to build systems and worlds and save them as a plug-in. Editors that read
 a schema for TOML (VS Code's Even Better TOML, Zed, Neovim, Helix) check plug-in files as you
-type: see *Checked as you type* in the guide. The guide is for 0.5: pilots for hire, fighter
-bays and secondary weapons, taking ships, ports that pay tribute and their defenders, escort
-jobs, resident ships and their feuds, jamming the radar, jump trails, switches, drives and
-paying the player are new in it, so a plug-in using them needs 0.5 or later (flare and dying
+type: see *Checked as you type* in the guide. The guide is for 0.5.1: a ship's arrival tune,
+wakes, traffic passing through a system, a bounty that runs when hurt and story missions that
+cross galaxies are new in it, so a plug-in using them needs 0.5.1 or later (pilots for hire,
+fighter bays and secondary weapons, taking ships, ports that pay tribute and their defenders,
+escort jobs, resident ships and their feuds, jamming the radar, jump trails, switches, drives
+and paying the player need 0.5; flare and dying
 stars, closed systems, hails that sell or mend, patched ships and captains' peoples need 0.4;
 galaxies and wormholes, Dyson spheres, rings, stations, asteroid fields, creatures, hails, ID
 codes, music and sounds need 0.3). The 0.1.0 demo reads
@@ -108,7 +110,10 @@ help with them, on the [Discord server](https://discord.gg/2QEsyj9SAu).
 
 ## Feedback
 
-Found a bug, something confusing, or something you liked?
+Found a bug? **Press F1 in the game** (0.5.1 or later): what you write comes straight to us,
+with a picture of the screen and where you are, and the window shows everything that's sent.
+
+Something confusing, or something you liked?
 [Open an issue](https://github.com/tagban/EV-Zenith/issues), with your computer's model, its
 graphics, and its system version (macOS, Windows, or your Linux distribution), or come and say
 so on the [Discord server](https://discord.gg/2QEsyj9SAu).

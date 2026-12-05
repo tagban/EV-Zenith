@@ -4,6 +4,28 @@ What went into the game, newest first: the same posts as the #devlog channel on 
 [Discord server](https://discord.gg/2QEsyj9SAu). A build's number counts every change made to the game so
 far; a download's is in its details (Get Info on a Mac, Properties on Windows).
 
+## Build 93 · 4 December 2026
+
+Four updates since the 0.5.0 demo.
+
+**1 · A gentler start, bribes, and time to think** `edb587b`
+- New pilots kept being disabled by raiders again and again. Raiders no longer come to the five systems where pilots start, and how often they turn up, and how strong they are together, now grows with your kills.
+- Raiders who rob you take their prize and go, and the rest leave you alone for a while once your ship is going again.
+- Hail a raider (H) and it names its price to leave you alone.
+- Nothing moves while the star map is open, or while a hail you made waits for your answer.
+- Still stars (Settings) leaves out the drifting dust and gas, for anyone the motion bothers. The keys list in Settings is up to date.
+
+**2 · Sound on Linux** `625222d`
+- The Linux build now has music and sound. It hasn't been tried on a real Linux PC yet: let us know here how it goes.
+- For plug-in makers: a ship can play its own tune as it arrives in a system, trail a wake behind it wherever it flies, and pass straight through a system and out the far side.
+
+**3 · Bounties stand and fight** `b9e13d7`
+- A bounty's target used to run at the first real damage, climb out of reach and jump away faster than a starter ship could follow, so many bounties could never be collected. Now it stays and fights it out.
+
+**4 · Jobs stay on their side of the wormhole** `3168c35`
+- No job from the mission computer, a bar or a hail sends you through the wormhole: a job always goes somewhere in the galaxy you take it in. (It already worked that way; now it's checked.)
+- For plug-in makers: a story mission can lead through a wormhole with `crosses_galaxies = true`, and `--check-data` warns about a mission that could only go to another galaxy without it.
+
 ## Build 81 · 4 December 2026
 
 Three updates since the last post.

@@ -459,12 +459,36 @@ The trail a ship leaves as it jumps out of a system: a broad ribbon flat on the 
 
 | Field | Type | | What it is |
 |---|---|---|---|
-| `pattern` | [TrailPattern](#trailpattern) | optional | Its pattern: "plain" (a smooth streak in its first colour, fading to the last) or "stripes" (bands of its colours along it). |
-| `colours` | list of [3 numbers] | **required** | One to three colours, linear RGB, 0 to 1. |
+| `pattern` | [TrailPattern](#trailpattern) | optional | Its pattern: "plain" (a smooth streak in its first colour, fading to the last), "stripes" (bands of its colours along it) or "rainbow" (the rainbow across it). |
+| `colours` | list of [3 numbers] | optional | One to three colours, linear RGB, 0 to 1 (a rainbow needs none). |
 | `width` | number | default 1.0 | How wide it is, in the ship's own widths (0.2 to 4). |
 | `glow` | number | default 1.0 | How brightly it glows (0.1 to 4). |
 | `linger` | number | default 8.0 | Seconds it hangs there after the ship is gone (0 to 60). |
 | `burn` | number | default 1.0 | How hard the ship burns as it jumps, against the usual (1 to 100): far above 1, it's gone in a blink, at a speed past belief. |
+
+### Wake
+
+A ribbon a ship leaves behind it wherever it flies (`wake` on a hull): bright at the ship, fading toward its far end.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `pattern` | [TrailPattern](#trailpattern) | optional | Its pattern, as a jump trail's: "plain", "stripes" or "rainbow". |
+| `colours` | list of [3 numbers] | optional | One to three colours, linear RGB, 0 to 1 (a rainbow needs none: it has its own). |
+| `width` | number | default 1.0 | How wide it is, in the ship's own widths (0.2 to 4). |
+| `glow` | number | default 1.0 | How brightly it glows (0.1 to 4). |
+| `length` | number | default 3.0 | How long it is, in the ship's own lengths (0.5 to 20). |
+
+### ArrivalSound
+
+A sound heard as a ship comes into the system (`arrival` on a hull): from its start, swelling in over `fade_in`, for `seconds`, fading out over the last `fade` of them. It plays with the music, at its volume.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `sound` | text | **required** | A sound id. |
+| `seconds` | number | optional | How long it plays (absent: to its end). |
+| `fade` | number | default 2.5 | Seconds it fades out over, at the end. |
+| `fade_in` | number | default 0.5 | Seconds it swells in over, at the start, so it never startles. |
+| `volume` | number | default 1.0 | How loud, 0 to 1, before the music's volume. |
 
 ### TrailPattern
 
@@ -474,6 +498,7 @@ One of:
 
 - `plain` (the default)
 - `stripes`
+- `rainbow`: The colours of the rainbow across its width, red at one edge to violet at the other (its own colours aren't used).
 
 ### Switch
 
@@ -829,6 +854,9 @@ A record: `[ship.<id>]`.
 | `weapons` | table: name → whole number | optional | Weapons built into the hull (weapon id → how many), which can't be sold. |
 | `outfits` | table: name → whole number | optional | Outfits it comes with (outfit id → how many). |
 | `jump_trail` | [JumpTrail](#jumptrail) | optional | The trail it leaves as it jumps out, and how hard it burns (absent: none, the usual burn). An outfit with one wins over the hull's. |
+| `wake` | [Wake](#wake) | optional | A ribbon it leaves behind it wherever it flies, so many ship lengths long. |
+| `arrival` | [ArrivalSound](#arrivalsound) | optional | A sound heard as it comes into the system, from hyperspace, a wormhole or a gate, played for so long and then faded out. |
+| `no_answer` | text | optional | Hailed, nobody answers: the words shown instead, whole ("Nobody answers. Only static."; absent: its captain answers). |
 | `climbs` | true or false | optional | Can climb off the flight plane toward the viewer, out of sight of the ships below, and come back down. |
 | `crew` | whole number | optional | How many crew it carries. A captain who boards it to take it over has to beat them, with their own ship's crew. Absent: one for each 12 of its mass, at least one. |
 | `no_capture` | true or false | optional | Can't be taken over by boarding (a flagship, a ship the story needs). |
@@ -1018,6 +1046,7 @@ A mix of hulls flown by one faction in one role: each ship drawn from it is one 
 | `role` | [Role](#role) | **required** |  |
 | `ships` | table: name → number | **required** | Hull id → weight. |
 | `hardened` | true or false | optional | Its ships are hardened against a flare star's pulse: the people who live by one know it. |
+| `passing` | true or false | optional | Its ships only pass through: they come in from hyperspace, cross the system and jump out on the far side, never landing. |
 
 ### Fleet
 
@@ -1150,6 +1179,18 @@ The scenario's own rules of play, so a total conversion can change them.
 | `escorts` | whole number | default 6 | The most escorts a captain may have flying with them, hired or taken (fighters from their bays don't count). |
 | `hire_fee` | number | default 0.08 | A hired pilot's fee, up front, as a share of their hull's price (unless their `hire` names one). |
 | `hire_wage` | number | default 0.004 | A hired pilot's wage, a day, as a share of their hull's price (unless their `hire` names one). |
+| `raiders` | [Raiders](#raiders) | optional | How raiders measure up against the pilot: fewer and weaker for a pilot still learning, more and stronger as they make a name for themselves. |
+
+### Raiders
+
+How raiders (`role = "pirate"` traffic) measure up against the pilot. A pilot's experience is their kills, from none to `seasoned`; `share` and `matched` each run from their first number, for a pilot with no kills, to their second, for a seasoned one. A system's own weights still say where raiders come: a system that names none never has any.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `seasoned` | whole number | optional | Kills that make a pilot seasoned: from then on raiders come as often, and as strong, as they ever will. |
+| `share` | [2 numbers] | optional | How often raiders come, as a share of the weight a system's traffic gives them. |
+| `matched` | [2 numbers] | optional | How strong the raiders in a system may be, all together, against the pilot's own side (their ship, escorts and fighters), where 1 is an even fight. Strength is what a ship can take (shields and hull) times what its weapons deal a second. A raider that would tip the raiders here past this doesn't come; a pack comes with fewer escorts, or not at all. Flying a bigger ship brings bigger raiders. |
+| `grace` | number | optional | Seconds raiders leave a pilot alone after the pilot's ship gets going again from being disabled, unless the pilot fires on one of them first. |
 
 ### View
 
@@ -1246,6 +1287,7 @@ A record: `[mission.<id>]`.
 | `passengers` | [2 whole numbers] | optional |  |
 | `to` | list of text | optional | Where it goes: bodies (cargo, passengers) or systems (bounty). Empty: any port, or any system, `jumps` away. |
 | `jumps` | [2 whole numbers] | default [1, 2] | How many jumps away the destination is, at least and at most. |
+| `crosses_galaxies` | true or false | optional | It may lead into another galaxy, through a wormhole (the crossing counts as one jump). Off, a job stays in the galaxy it's offered in, wherever `to` or `jumps` would send it: nobody is sent through a wormhole by an everyday job. For story missions. |
 | `deadline` | [Deadline](#deadline) | optional | Days allowed. Absent: no hurry. |
 | `pay` | [Pay](#pay) | optional |  |
 | `target` | [BountyTarget](#bountytarget) | optional | The ship to hunt (bounty). |
@@ -1281,6 +1323,7 @@ What a mission pays: all of these added up, rounded to 50.
 | `faction` | text | optional | The faction it belongs to (a faction id). |
 | `names` | list of text | optional | One is picked as the ship's name. |
 | `disable` | true or false | optional | Done when it's disabled, not destroyed. |
+| `flee_at` | number | optional | It runs for it once its hull is down to this share (0 to 1). 0, the default: it waits for you and fights it out, never running (raiders in the traffic run at 0.45, and fly faster than most starting ships). |
 
 ### EscortShip
 
