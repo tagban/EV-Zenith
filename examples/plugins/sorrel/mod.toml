@@ -1,11 +1,13 @@
 #:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/mod.schema.json
 
-# An example plug-in: a small ice moon in Amaranth with a port of its own, outfits to buy and a
-# pilot for hire there, and two changes to the base game's own records. Copy this folder into
+# An example plug-in: a small ice moon in Amaranth with a port of its own, painted with maps of
+# its own (maps/sorrel*.png), outfits to buy, a pilot for hire there, a ship made in a 3D
+# program (the Ice Cutter, models/sorrel/cutter.glb) in its shipyard, and two changes to the
+# base game's own records. Copy this folder into
 # the plug-ins folder (see docs/plugins/README.md), start the game, and fly to Sorrel.
 [mod]
 id = "sorrel"
 name = "Sorrel"
 version = "1.0.0"
 authors = ["Your name here"]
-description = "An ice moon in Amaranth with a repair yard, and armour made from its ice."
+description = "An ice moon in Amaranth with a repair yard, armour made from its ice, and an ice cutter's skiff in its shipyard."

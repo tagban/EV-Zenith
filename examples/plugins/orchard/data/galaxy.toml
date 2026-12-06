@@ -1,0 +1,143 @@
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/schema.json
+
+# The galaxy: one star map, the home one, where every system that names no galaxy belongs. A total
+# conversion needs one marked `home`, or its systems sit in a galaxy with no name.
+[galaxy.orchard]
+name = "The Orchard"
+kind = "open cluster"
+shape = "irregular"
+home = true
+known = true
+color = [0.95, 0.62, 0.72]
+description = "A loose cluster of young stars, settled by growers who came for the soil and stayed for the light. Five systems, five lanes, an orchard on every world that will hold one, and a whole farm inside a shell."
+
+# ----- Quince: the hub, where every grower starts out ---------------------------------------------
+
+[system.quince]
+name = "Quince"
+map = [0.0, 0.0]
+links = ["damson", "pippin", "tilth"]
+government = "grafters"
+star = { kind = "F8", color = [1.0, 0.93, 0.80], radius = 160.0, light = 3.4, position = [0.0, 0.0, 240.0] }
+jump_limit = 2800.0
+sky = { seed = 5150, nebula = [0.34, 0.12, 0.22], nebula2 = [0.10, 0.20, 0.14], density = 0.55, dust = 0.35, gas = 0.4 }
+traffic = { average = 6.0, populations = { guild_carts = 4.0, free_growers = 2.0, guild_hornets = 2.0 }, fleets = { guild_wing = 0.6 } }
+description = "A warm white star with one green world and the Guild's yard. Every season's harvest passes through Quince."
+
+[body.medlar]
+system = "quince"
+name = "Medlar"
+kind = "planet"
+order = 1
+orbit = { radius = 2200.0, angle = 50.0 }
+size = 125.0
+surface = { seed = 31, palette = "forest", ocean = 0.35, clouds = 0.45, cities = 0.35, ice = 0.12, atmosphere = [0.40, 0.62, 1.0], spin = 0.7, tilt = 14.0 }
+services = ["refuel", "exchange", "missions", "bar", "outfitter", "shipyard", "spray_shop", "repair"]
+fuel_price = 4
+tech = 3
+government = "grafters"
+exchange = { cider = "plenty", seed_stock = "normal", timber = "low", tools = "scarce", pollen = "low", apples = "scarce" }
+description = "A world of terraced orchards under a white sun. Medlar's presses run all year, and its cider goes to every port in the cluster."
+
+[body.medlar.landscape]
+style = "coast"
+sun = 0.44
+sea = [0.02, 0.10, 0.12]
+shallows = [0.06, 0.32, 0.26]
+waves = 0.25
+sand = [0.30, 0.24, 0.12]
+trees = { kind = "palm", color = [0.88, 0.48, 0.62], count = 6 }
+islands = 4
+pad = "concrete"
+
+[body.graft_yard]
+system = "quince"
+name = "Graft Yard"
+kind = "station"
+orbit = { radius = 3100.0, angle = 205.0 }
+size = 62.0
+surface = { seed = 77 }
+station = { style = "spindle", seed = 77, spin = 2.0, lean = 30.0, lean_toward = 120.0, paint = [0.70, 0.62, 0.52], trim = [0.90, 0.48, 0.58], lights = [1.0, 0.80, 0.70] }
+services = ["refuel", "exchange", "outfitter", "shipyard"]
+fuel_price = 5
+tech = 3
+government = "grafters"
+exchange = { tools = "plenty", timber = "scarce", cider = "low" }
+description = "The Guild's shipyard: a long spindle of slips and cranes where every Skep in the cluster was built, and most of them mended."
+
+# ----- Damson: a red dwarf and a wet world -------------------------------------------------------
+
+[system.damson]
+name = "Damson"
+map = [150.0, 60.0]
+links = ["quince", "bramble"]
+government = "grafters"
+star = { kind = "M2", color = [1.0, 0.52, 0.30], radius = 120.0, light = 2.4, position = [0.0, 0.0, 260.0] }
+jump_limit = 2500.0
+sky = { seed = 913, nebula = [0.30, 0.08, 0.10], nebula2 = [0.20, 0.06, 0.16], density = 0.6, dust = 0.3, gas = 0.5 }
+traffic = { average = 4.0, populations = { guild_carts = 3.0, free_growers = 2.0, guild_hornets = 1.0, canker_weevils = 0.5 } }
+description = "A dim red star. Its one world is mostly sea, and its islands grow the cluster's seed stock."
+
+[body.sloe]
+system = "damson"
+name = "Sloe"
+kind = "planet"
+orbit = { radius = 1900.0, angle = 300.0 }
+size = 110.0
+surface = { seed = 404, palette = "ocean", ocean = 0.78, clouds = 0.6, cities = 0.25, ice = 0.3, atmosphere = [0.45, 0.50, 0.95], spin = 0.5, tilt = 22.0 }
+services = ["refuel", "exchange", "missions", "bar"]
+fuel_price = 6
+tech = 1
+government = "grafters"
+exchange = { seed_stock = "plenty", pollen = "normal", tools = "low", cider = "scarce", apples = "normal" }
+description = "Grey sea and green islands under a red sun. The seed banks of Sloe keep a cutting of every tree in the Orchard."
+
+# ----- Pippin: a hot star, a giant and an icy moon -----------------------------------------------
+
+[system.pippin]
+name = "Pippin"
+map = [-60.0, 150.0]
+links = ["quince", "bramble"]
+government = "grafters"
+star = { kind = "A1", color = [0.82, 0.88, 1.0], radius = 190.0, light = 3.9, position = [0.0, 0.0, 230.0] }
+jump_limit = 3000.0
+sky = { seed = 2718, nebula = [0.12, 0.16, 0.38], nebula2 = [0.30, 0.10, 0.28], density = 0.5, dust = 0.25, gas = 0.35 }
+traffic = { average = 4.0, populations = { guild_carts = 2.0, free_growers = 2.0, guild_hornets = 1.0 } }
+description = "A blue-white star too fierce for orchards. The growers come for Russet's ice and the pollen houses in its domes."
+
+[body.bough]
+system = "pippin"
+name = "Bough"
+kind = "gas_giant"
+orbit = { radius = 3400.0, angle = 130.0 }
+size = 170.0
+surface = { seed = 61, palette = "gas", atmosphere = [0.65, 0.75, 0.95], spin = 2.5, tilt = 6.0 }
+description = "A pale blue giant. Nobody lands on Bough."
+
+[body.russet]
+system = "pippin"
+name = "Russet"
+kind = "moon"
+orbit = { radius = 2300.0, angle = 100.0 }
+size = 70.0
+surface = { seed = 29, palette = "ice", ocean = 0.0, clouds = 0.05, cities = 0.2, ice = 0.85, atmosphere = [0.55, 0.70, 1.0], spin = 0.4, tilt = 10.0 }
+services = ["refuel", "exchange", "outfitter", "bar"]
+fuel_price = 5
+tech = 2
+government = "grafters"
+exchange = { pollen = "plenty", timber = "normal", seed_stock = "low", cider = "normal" }
+description = "An ice moon with pollen houses under its domes, where the Guild breeds the bees that set the Orchard's fruit."
+
+# ----- Bramble: no port, rocks, and raiders ------------------------------------------------------
+
+[system.bramble]
+name = "Bramble"
+map = [110.0, 190.0]
+links = ["damson", "pippin"]
+star = { kind = "K4", color = [1.0, 0.66, 0.40], radius = 150.0, light = 3.0, position = [0.0, 0.0, 250.0] }
+jump_limit = 2700.0
+sky = { seed = 66, nebula = [0.26, 0.14, 0.06], nebula2 = [0.08, 0.10, 0.06], density = 0.7, dust = 0.5, gas = 0.6 }
+traffic = { average = 3.0, populations = { canker_weevils = 3.0, free_growers = 1.0 }, fleets = { canker_swarm = 1.0 } }
+fields = [{ name = "the Bramble belt", radius = 1800.0, width = 600.0, density = 18.0, color = [0.45, 0.36, 0.28], ore = "flint" }]
+hazard = "Canker raiders"
+description = "An orange star in a ring of flinty rubble, and the shortest way between Damson and Pippin. The Cankers wait in the thorns."

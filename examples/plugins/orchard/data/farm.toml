@@ -1,0 +1,207 @@
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/schema.json
+
+# The farm: a shell round a star, its inside one great farm, where you drive a tractor between
+# the orchard rows and shake the apples down. Nothing here is new to the engine's rules; it's
+# the game's own pieces set up another way:
+#
+# - the ground is a shell (`kind = "shell"`) whose inside is `ground = "farmland"`: fields,
+#   hedgerows and lanes close under the ships. Its `inner_radius` is enormous and its `altitude`
+#   tiny, so the face lies flat and right under the wheels: you drive over it, not fly;
+# - the trees are fields (`fields`) of `pieces = "trees"`, laid out in `rows`, standing `still`
+#   round the farm towns (`around`), each with a few tons of apples in it (`ore`);
+# - the harvest is the mining gear (`mining` on an outfit) and the field's own `words`: G grips
+#   a tree and shakes it, the apples drop into the hold, and the tree stands there bare until
+#   you come back another time;
+# - the tractor is a hull with a model of its own (models/orchard/tiller.glb, made by a script
+#   for this example, scripts/make_orchard_tractor.py; any 3D program will do), slow, too low to
+#   climb, that doesn't lean into its turns (`look.lean = 0`), sold only at the farm towns
+#   (`sold_at`).
+
+# ----- Tilth: a star in a shell ------------------------------------------------------------------
+
+[system.tilth]
+name = "Tilth"
+map = [-150.0, -40.0]
+links = ["quince"]
+government = "grafters"
+# The star is shut inside; what lights the ships out here is the shell's own warmth.
+star = { kind = "G8", color = [1.0, 0.55, 0.30], radius = 150.0, light = 1.4, position = [0.0, 0.0, 240.0] }
+jump_limit = 3200.0
+sky = { seed = 8128, nebula = [0.20, 0.14, 0.06], nebula2 = [0.10, 0.16, 0.08], density = 0.5, dust = 0.3, gas = 0.3 }
+traffic = { average = 4.0, populations = { guild_carts = 3.0, free_growers = 2.0, guild_hornets = 1.0 } }
+description = "A star nobody has seen in three generations: shut in a shell the seed ships found here, empty, warm and waiting. The growers laid soil on its inner face and made it one farm. The gate is open to anyone with a hold to fill."
+
+# The shell. Its `orbit` and `size` are its gate's; land on it to go in.
+[body.hothouse]
+system = "tilth"
+name = "The Hothouse"
+kind = "shell"
+order = 1
+orbit = { radius = 1500.0, angle = 150.0 }
+size = 70.0
+government = "grafters"
+description = "Whoever built it, they built it to keep the warmth in. The growers keep the gate lit and the fields inside green."
+
+[body.hothouse.shell]
+interior = "greensward"
+radius = 4200.0
+clearance = 560.0
+# One great farm: drawn in the plane's own units, flat and low under the wheels. With an
+# `altitude` of 4.4 the face lies half a Tiller's height below the plane; a face this low
+# wants an `inner_radius` this big (at least 3,125,000 / `altitude`), or its curve would rise
+# through the plane at the edges of the view.
+ground = "farmland"
+field_size = 280.0
+inner_radius = 900000.0
+reach = 2600.0
+altitude = 4.4
+seed = 7741
+hull = [0.075, 0.085, 0.07]
+heat = [0.85, 0.30, 0.08]
+lights = [1.0, 0.82, 0.50]
+leaks = 0.3
+# Inside: the soil, the grass and the ponds.
+land = [0.27, 0.19, 0.11]
+growth = [0.12, 0.25, 0.065]
+water = [0.04, 0.10, 0.12]
+
+# ----- Inside: Greensward ------------------------------------------------------------------------
+
+# No map place and no lanes: the inside lies where Tilth does, and you leave by the gate.
+[system.greensward]
+name = "Greensward"
+government = "grafters"
+star = { kind = "G8", color = [1.0, 0.90, 0.72], radius = 170.0, light = 3.8, position = [0.0, 0.0, 260.0] }
+jump_limit = 4000.0
+traffic = { average = 4.0, populations = { farmhands = 3.0, guild_carts = 1.0 } }
+# The orchards round the farm towns: trees in rows, standing still, with apples in them.
+fields = [
+  { name = "Hayrick's orchard", around = "hayrick", radius = 620.0, rows = 40.0, density = 0.0, sizes = [7.5, 10.0], color = [0.10, 0.24, 0.06], pieces = "trees", still = true, ore = "apples", words = { caught = "The shaker grips the trunk: about {tons} t of {what} up there.", done = "You shake the tree bare: {got} t of {what} drop into the hopper.", let_go = "The shaker lets the tree go.", none = "No tree ahead: drive up to one, nose first, and G grips it.", bare = "That one's been picked bare. Try the next.", full = "The hopper's full: the shaker lets the tree go ({got} t of {what} from it). Time to sell." } },
+  { name = "Windrow's orchard", around = "windrow", radius = 460.0, rows = 44.0, density = 0.0, sizes = [8.0, 11.0], color = [0.12, 0.23, 0.05], pieces = "trees", still = true, ore = "apples", words = { caught = "The shaker grips the trunk: about {tons} t of {what} up there.", done = "You shake the tree bare: {got} t of {what} drop into the hopper.", let_go = "The shaker lets the tree go.", none = "No tree ahead: drive up to one, nose first, and G grips it.", bare = "That one's been picked bare. Try the next.", full = "The hopper's full: the shaker lets the tree go ({got} t of {what} from it). Time to sell." } },
+]
+description = "The inside of the Hothouse: one farm, all the way round. Fields and hedgerows below, the star straight overhead, and two farm towns among the orchards."
+
+[body.stile_gate]
+system = "greensward"
+name = "Stile Gate"
+kind = "gate"
+order = 3
+face = { longitude = 0.0, latitude = 0.0 }
+size = 60.0
+description = "The way back out: a shaft through the shell, its far end full of stars."
+
+# The farm towns. At this `inner_radius` a degree is about 15,700 units across, so they're
+# placed in small fractions of one: Hayrick about 900 east of the gate, Windrow about 1,700 west.
+[body.hayrick]
+ambience = "birds"
+system = "greensward"
+name = "Hayrick"
+kind = "settlement"
+order = 1
+face = { longitude = 0.0573, latitude = 0.0127, buildings = 0.3 }
+size = 90.0
+surface = { seed = 913, atmosphere = [0.40, 0.64, 0.96] }
+services = ["refuel", "exchange", "bar", "outfitter", "shipyard"]
+fuel_price = 5
+tech = 1
+government = "grafters"
+exchange = { apples = "normal", cider = "normal", tools = "low", seed_stock = "low", timber = "plenty" }
+description = "Barns, a cider shed and a yard full of tractors, in the middle of the biggest orchard in the cluster. They'll sell you a Tiller and a shaker, buy every apple you bring in, and tell you which rows are ripe."
+
+[body.hayrick.landscape]
+style = "shell"
+sun = 0.72
+sun_bearing = 18.0
+ground = [0.24, 0.30, 0.12]
+port = 0.25
+lamps = [1.0, 0.85, 0.6]
+
+[body.windrow]
+ambience = "birds"
+system = "greensward"
+name = "Windrow"
+kind = "settlement"
+order = 2
+face = { longitude = -0.1082, latitude = -0.0318, buildings = 0.2 }
+size = 70.0
+surface = { seed = 1207, atmosphere = [0.40, 0.64, 0.96] }
+services = ["refuel", "exchange", "shipyard", "bar"]
+fuel_price = 5
+tech = 1
+government = "grafters"
+exchange = { apples = "low", seed_stock = "normal", pollen = "low", timber = "normal" }
+description = "A hamlet of sheds at the end of a long lane, round an old orchard that still bears more than anyone can pick."
+
+[body.windrow.landscape]
+style = "shell"
+sun = 0.68
+sun_bearing = -20.0
+ground = [0.26, 0.29, 0.12]
+port = 0.15
+lamps = [1.0, 0.85, 0.6]
+
+# ----- Apples, the tractor and its shaker --------------------------------------------------------
+
+[commodity.apples]
+name = "Apples"
+base_price = 70
+description = "Shaken down in the Hothouse's orchards and loaded loose. The presses on Medlar pay best for them."
+
+# The farm's tractor: a model of its own (models/orchard/tiller.glb), slow, with no guns
+# and no climbing, and it doesn't lean into its turns. Sold only at the farm towns.
+[ship.tiller]
+name = "Tiller"
+class = "orchard tractor"
+sold_at = ["hayrick", "windrow"]
+price = 6500
+mass = 30.0
+thrust = 90.0
+turn = 120.0
+max_speed = 120.0
+shields = 30.0
+hull = 140.0
+energy = 120.0
+cargo = 16
+fuel = 100
+outfit_space = 8
+berths = 1
+gun_mounts = 0
+turret_mounts = 0
+outfits = { tree_shaker = 1 }
+explosion = "husk"
+look = { style = "grower", length = 16.0, paint = [0.70, 0.07, 0.04], trim = [0.92, 0.70, 0.10], lean = 0.0, model = { file = "models/orchard/tiller.glb" } }
+description = "A red tractor with a shaker on the front, a hopper behind and a cab with a view. It won't win a race and it can't fly a lane farther than the next system, but nothing picks an orchard faster."
+
+[outfit.tree_shaker]
+name = "Tree Shaker"
+price = 2500
+space = 3
+mass = 2.0
+max = 1
+mining = 1.4
+sold_at = ["hayrick", "windrow"]
+part = "scoop"
+description = "A padded clamp on two arms: drive up to a tree, grip the trunk (G) and shake, and the apples come down into the hopper. It works on rocks too, slowly, and nobody recommends it."
+
+[population.farmhands]
+name = "Farmhands"
+faction = "grafters"
+role = "trader"
+ships = { tiller = 3.0, skep = 1.0 }
+
+[sound.birds]
+file = "sounds/ambience/birds.wav"
+volume = 0.5
+
+# A tip the first time you land at Hayrick, over the port (`alongside = false`).
+[hail.hayrick_yard]
+on = "land"
+at = ["hayrick"]
+once = true
+advice = true
+alongside = false
+delay = 1.0
+title = "Yard boss"
+captain = "Bramley Thatcher"
+people = "grower"
+text = "Welcome to Hayrick. Want to pick? A Tiller's in the shipyard, shaker fitted. Drive up to a tree nose first and press G to shake it; sell the apples here, or haul them to Medlar for more."

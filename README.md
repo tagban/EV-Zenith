@@ -37,25 +37,45 @@ keys.
 - **Escorts and fighters of your own**: hire pilots in the bar or take ships by boarding them,
   launch fighters from a bay, and give your wing its orders.
 - **Make ports pay you tribute**: beat their defenders, wave after wave, and they pay you every
-  day you're away.
+  day you're away. Demand it too soon and they arrest you instead.
+- **Fights that carry on into hyperspace**: raiders follow a pilot with a name into the jump,
+  and you can follow a fleeing ship down its own.
+- **Careers**: rise through a government's ranks, swear an oath to one side for good, or fly for
+  one of three mercenary companies.
+- **A criminal record, and raiders you can join**: governments remember your crimes. The
+  raiders' haven takes anyone and clears records, for a price; join them, and the ships you
+  capture go raiding in your name.
 - **Jobs from people who know your kind**, escort jobs once you've a few kills to your name, the
   stakes of every offer shown, and ports that remember what you did.
 - **Stranded?** Hail a passing ship for fuel or to get you going again, if it's willing.
 - **A war to take sides in**: the Harbor League and the Directorate fight over the lanes, and
   patrols hunt raiders through every system they hold.
 - **A star map that fills in as you go**, coloured by what to expect: friendly, wanted,
-  dangerous or closed.
+  dangerous or closed. Star maps from the outfitter chart three jumps round.
 - **Sixteen systems in the Vesper Spiral**: Undertow, a gravity well; Nightglass, an
   ultraviolet star; Candor, a blinding one; Tocsin, a flare star whose pulse knocks your ship
   dark; dying stars lit only by the galaxy's glow; ringed worlds and stations each people builds
   its own way; and Athanor, a Dyson sphere you can fly inside, all the way round, with another,
   Gloam, long abandoned.
 - **A second galaxy, the Skerry**, through the Needle, a wormhole: a minute's run down the
-  bridge, dodging junk and plasma, to nine more systems and the Pall, a dark nebula where pirates
-  fly ships patched together from other peoples'.
+  bridge, dodging junk and plasma, to twelve more systems and the Pall, a dark nebula where
+  pirates fly ships patched together from other peoples'.
+- **Two more galaxies past the Skerry**: the Floe, of ice, and the Tarn, of water, where you dock
+  under the sea; and peoples who don't trust strangers until you earn it.
 - **Asteroid belts and mining**, and **wild creatures**.
 - **Sound**: the title music, and stand-ins for the rest until the real ones come.
-- **The builder** (F2): make your own systems and worlds, and save them as a plug-in.
+- **The builder** (F2): lay out galaxies, design systems by eye, make worlds, and save them as
+  a plug-in.
+
+![Following a fleeing raider down its jump](docs/shots/102-in-pursuit.jpg)
+
+![Raiders followed you into the jump: fire back](docs/shots/103-chased-into-hyperspace.jpg)
+
+![Pitch, the raiders' haven, is hard on strangers](docs/shots/105-pitch-hard-welcome.jpg)
+
+![Nadir, a port on the sea floor](docs/shots/106-nadir-under-the-sea.jpg)
+
+![Careers and storylines in the mission computer](docs/shots/104-careers.jpg)
 
 ![Noonward's defenders rise from the town square, inside a Dyson sphere](docs/shots/99-noonward-defenders.jpg)
 
@@ -93,12 +113,22 @@ game, change it, or replace it altogether, and they always beat the built-in con
   from the game's own data model.
 - **[An example plug-in](examples/plugins/sorrel)**: a small ice moon with a port, an outfit
   sold there, and two changes to the base game.
+- **[The Orchard](examples/plugins/orchard)**: a whole game of its own, made as a plug-in (a
+  total conversion), with its own logo and community link, and a farm inside a shell where you
+  drive a tractor and shake apples off the trees. Each release has it as a zip; its read-me says
+  how to play it and how to switch back to the base game.
+
+![The Orchard's farm](docs/shots/107-orchard-farm.jpg)
 
 Press F2 in the game to build systems and worlds and save them as a plug-in. Editors that read
 a schema for TOML (VS Code's Even Better TOML, Zed, Neovim, Helix) check plug-in files as you
-type: see *Checked as you type* in the guide. The guide is for 0.5.1: a ship's arrival tune,
-wakes, traffic passing through a system, a bounty that runs when hurt and story missions that
-cross galaxies are new in it, so a plug-in using them needs 0.5.1 or later (pilots for hire,
+type: see *Checked as you type* in the guide. The guide is for 0.5.2: models made in a 3D
+program (glTF), pictures wrapped round worlds, hyperspace chases and pursuits, arrests,
+storylines and scenes, ranks, oaths and companies, records, raiders, havens and raiders of note,
+wary governments, star maps, the builder's starting looks, farmland and orchards, and a total
+conversion's own logo and community link are new in it, so a plug-in using them needs 0.5.2 or
+later (a ship's arrival tune, wakes, traffic passing through a system, a bounty that runs when
+hurt and story missions that cross galaxies need 0.5.1; pilots for hire,
 fighter bays and secondary weapons, taking ships, ports that pay tribute and their defenders,
 escort jobs, resident ships and their feuds, jamming the radar, jump trails, switches, drives
 and paying the player need 0.5; flare and dying

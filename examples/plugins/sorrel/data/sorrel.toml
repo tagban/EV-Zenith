@@ -10,13 +10,51 @@ name = "Sorrel"
 kind = "moon"
 orbit = { radius = 3300.0, angle = 140.0 }
 size = 60.0
-surface = { seed = 404, palette = "ice", ocean = 0.0, clouds = 0.05, cities = 0.12, ice = 0.9, atmosphere = [0.5, 0.7, 1.0], spin = 0.3, tilt = 12.0 }
-services = ["refuel", "exchange", "outfitter", "repair", "bar"]
+services = ["refuel", "exchange", "outfitter", "shipyard", "spray_shop", "repair", "bar"]
 fuel_price = 7
 tech = 3
 government = "harbor_league"
 exchange = { water_ice = "glut", grain = "scarce", medicine = "low" }
 description = "A small moon of dirty ice, cut into blocks and sold to every thirsty port in the Reach. The cutters' camp has grown a repair yard, and the yard has started selling the ice itself as armour."
+
+# Its surface. The palette still picks its landing view (ice); its look comes from maps painted
+# for it (the plug-in guide's part on world maps says how to make them), wrapped round it from
+# this plug-in's `maps` folder: its colours, its camps' lights by night, its heights (the ridges
+# along the cracks), its flooded quarries, which shine, and thin frost haze for clouds. `port`
+# is where the port's camp is on the map, so the landing view's ground is the ice round it.
+# (Made by a script for this example, scripts/make_example_maps.py; any paint program will do.)
+[body.sorrel.surface]
+seed = 526
+palette = "ice"
+atmosphere = [0.5, 0.7, 1.0]
+spin = 0.3
+tilt = 12.0
+maps = { color = "maps/sorrel.png", night = "maps/sorrel-night.png", height = "maps/sorrel-height.png", water = "maps/sorrel-water.png", clouds = "maps/sorrel-clouds.png", port = [14.0, 24.0] }
+
+# A hull of your own design, made in a 3D program (the plug-in guide's part on models says how).
+# Its model is a glTF 2.0 file in this plug-in's folder, `models/sorrel/cutter.glb` (made by a
+# script for this example; Blender, free, exports them). `length` sets its size; `paint` and
+# `trim` colour its materials named `paint` and `trim`, and the spray shop repaints them; `style`
+# colours its engines' flames; `lamps` lights the empty named `lamp.work` over its prongs.
+[ship.sorrel_cutter]
+name = "Ice Cutter"
+class = "utility skiff"
+sold_by = ["harbor_league"]
+price = 52000
+mass = 60.0
+thrust = 240.0
+turn = 150.0
+max_speed = 320.0
+shields = 140.0
+hull = 220.0
+energy = 260.0
+cargo = 25
+fuel = 300
+outfit_space = 14
+gun_mounts = 1
+outfits = { bolt_driver = 1 }
+look = { style = "human", length = 20.0, paint = [0.62, 0.70, 0.78], trim = [0.90, 0.42, 0.08], lamps = { count = 1, color = [1.0, 0.9, 0.7] }, model = { file = "models/sorrel/cutter.glb" } }
+description = "Sorrel's cutters fly these to the ice: two pods for the long burn home, a hold for the blocks, and the striped prongs that lever them loose. The work lamp over the prongs is bright enough to read by in the moon's shadow."
 
 [outfit.sorrel_ice_plate]
 name = "Sorrel Ice Plate"

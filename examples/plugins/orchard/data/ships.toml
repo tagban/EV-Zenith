@@ -1,0 +1,304 @@
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/schema.json
+
+# The Orchard's ships. Each hull's `look.style` names the people who built it (here the growers,
+# who are drawn as the species record's `drawn_as` says). A shipyard sells a people's hulls where
+# that people lives; `built_for` keeps a government's warships off the market, and `unsold` the
+# raiders' own.
+
+[ship.skep]
+name = "Skep"
+class = "light hauler"
+price = 38000
+mass = 55.0
+thrust = 230.0
+turn = 165.0
+max_speed = 290.0
+shields = 110.0
+hull = 150.0
+energy = 280.0
+cargo = 28
+fuel = 300
+outfit_space = 18
+berths = 2
+gun_mounts = 2
+turret_mounts = 1
+explosion = "husk"
+look = { style = "grower", seed = 5, length = 26.0, paint = [0.86, 0.74, 0.52], trim = [0.90, 0.40, 0.52], parts = ["engines:2", "pods:2"] }
+description = "The Guild's little hauler: two pods, two engines, and room for a gun. Most growers learn to fly in one."
+
+[ship.pannier]
+name = "Pannier"
+class = "bulk hauler"
+price = 88000
+mass = 190.0
+thrust = 120.0
+turn = 75.0
+max_speed = 215.0
+shields = 190.0
+hull = 320.0
+energy = 300.0
+cargo = 110
+fuel = 400
+outfit_space = 28
+berths = 4
+gun_mounts = 1
+turret_mounts = 1
+outfits = { thorn_gun = 1 }
+explosion = "husk"
+look = { style = "grower", seed = 12, length = 44.0, paint = [0.62, 0.52, 0.40], trim = [0.86, 0.62, 0.30], parts = ["engines:3", "pods:3"] }
+description = "A slow, deep-holded hauler that carries a whole harvest at once."
+
+[ship.hoverfly]
+name = "Hoverfly"
+class = "courier"
+price = 52000
+mass = 40.0
+thrust = 330.0
+turn = 230.0
+max_speed = 420.0
+shields = 140.0
+hull = 110.0
+energy = 360.0
+cargo = 8
+fuel = 400
+outfit_space = 16
+berths = 1
+gun_mounts = 2
+outfits = { thorn_gun = 2 }
+explosion = "husk"
+look = { style = "grower", seed = 21, length = 22.0, paint = [0.95, 0.86, 0.40], trim = [0.20, 0.18, 0.16], parts = ["engines:2", "wings:swept"] }
+description = "Fast and light, for pollen runs that can't wait. It fights if it has to, briefly."
+
+[ship.hornet]
+name = "Hornet"
+class = "patrol cutter"
+built_for = "grafters"
+price = 150000
+mass = 85.0
+thrust = 300.0
+turn = 190.0
+max_speed = 380.0
+shields = 240.0
+hull = 220.0
+energy = 480.0
+cargo = 8
+fuel = 300
+outfit_space = 24
+berths = 2
+gun_mounts = 3
+turret_mounts = 1
+outfits = { thorn_gun = 2, sap_lance = 1 }
+explosion = "husk"
+look = { style = "grower", seed = 33, length = 30.0, paint = [0.95, 0.78, 0.20], trim = [0.12, 0.10, 0.08], parts = ["engines:2", "wings:swept", "fin"] }
+description = "The Guild's patrol cutter, striped yellow and black so nobody mistakes it for anything else."
+
+[ship.weevil]
+name = "Weevil"
+class = "raider"
+unsold = true
+price = 60000
+mass = 50.0
+thrust = 310.0
+turn = 210.0
+max_speed = 400.0
+shields = 120.0
+hull = 140.0
+energy = 320.0
+cargo = 20
+fuel = 300
+outfit_space = 16
+gun_mounts = 2
+outfits = { thorn_gun = 2 }
+explosion = "husk"
+look = { style = "grower", seed = 47, length = 24.0, paint = [0.36, 0.28, 0.18], trim = [0.70, 0.30, 0.12], parts = ["engines:2", "wings:forward"] }
+description = "An old Skep stripped to the frame, with more engine than sense and guns where the pods were."
+
+[ship.borer]
+name = "Borer"
+class = "raid leader"
+unsold = true
+price = 120000
+mass = 120.0
+thrust = 220.0
+turn = 140.0
+max_speed = 330.0
+shields = 260.0
+hull = 300.0
+energy = 420.0
+cargo = 40
+fuel = 400
+outfit_space = 26
+gun_mounts = 2
+turret_mounts = 1
+outfits = { thorn_gun = 2, seed_rack = 1, seed_rockets = 8 }
+explosion = "husk"
+look = { style = "grower", seed = 52, length = 34.0, paint = [0.30, 0.24, 0.16], trim = [0.80, 0.36, 0.10], parts = ["engines:3", "wings:short", "fin"] }
+description = "A gutted Pannier armed for taking other people's harvests. The Cankers' packs follow one."
+
+# ----- Weapons and outfits -----------------------------------------------------------------------
+
+[weapon.thorn_gun]
+name = "Thorn Gun"
+kind = "bolt"
+shield_damage = 8.0
+hull_damage = 7.0
+reload = 0.3
+range = 850.0
+speed = 950.0
+energy = 4.0
+spread = 1.5
+color = [1.6, 1.1, 0.45]
+size = 1.4
+explosion = "pip"
+sound = "thorn"
+description = "A driver that throws hot slugs, cheap and everywhere."
+
+[weapon.sap_lance]
+name = "Sap Lance"
+kind = "beam"
+shield_damage = 12.0
+hull_damage = 6.0
+reload = 0.5
+range = 560.0
+energy = 8.0
+color = [1.8, 0.7, 1.2]
+size = 1.4
+explosion = "pip"
+sound = "lance"
+description = "A pruning laser made to fight. It strips shields fast, close in."
+
+[weapon.seed_rocket]
+name = "Seed Rocket"
+kind = "missile"
+shield_damage = 24.0
+hull_damage = 30.0
+reload = 1.8
+range = 1600.0
+speed = 540.0
+turn = 140.0
+ammo = "seed_rockets"
+color = [1.7, 0.9, 0.3]
+size = 1.8
+explosion = "pod_burst"
+sound = "rocket"
+description = "A guided rocket in a seed-pod casing."
+
+[outfit.thorn_gun]
+name = "Thorn Gun"
+price = 6000
+space = 4
+mass = 2.0
+tech = 1
+weapon = "thorn_gun"
+part = "gun"
+description = "A fixed forward gun. Fires where the ship points."
+
+[outfit.sap_lance]
+name = "Sap Lance"
+price = 13000
+space = 5
+mass = 3.0
+tech = 2
+weapon = "sap_lance"
+part = "beam"
+description = "A short-range beam that cuts through shields."
+
+[outfit.seed_rack]
+name = "Seed Rack"
+price = 16000
+space = 6
+mass = 4.0
+tech = 3
+weapon = "seed_rocket"
+part = "launcher"
+description = "Fires Seed Rockets. Needs rockets."
+
+[outfit.seed_rockets]
+name = "Seed Rockets"
+price = 400
+mass = 0.2
+tech = 3
+description = "One guided rocket for a Seed Rack."
+
+[outfit.bark_plating]
+name = "Bark Plating"
+price = 7000
+space = 4
+mass = 8.0
+tech = 1
+max = 3
+hull = 60.0
+part = "armor"
+description = "Layers of cured orchard bark over the hull. It burns slowly and stops a lot."
+
+[outfit.spare_cask]
+name = "Spare Cask"
+price = 3500
+space = 3
+mass = 2.0
+tech = 1
+max = 2
+fuel = 100
+part = "tank"
+description = "One more jump's fuel, in a cask strapped to the frame."
+
+[outfit.hold_frame]
+name = "Hold Frame"
+price = 4500
+space = 5
+mass = 1.0
+tech = 2
+cargo = 8
+part = "cargo"
+description = "A cage on the hull for eight more tons of whatever you're carrying."
+
+# ----- Blasts ------------------------------------------------------------------------------------
+
+[explosion.pip]
+size = 7.0
+color = [1.5, 0.9, 0.5]
+duration = 0.35
+sparks = 6
+
+[explosion.pod_burst]
+size = 22.0
+color = [1.6, 0.8, 0.35]
+duration = 0.8
+sparks = 14
+ring = true
+
+[explosion.husk]
+size = 40.0
+color = [1.6, 0.7, 0.35]
+duration = 1.6
+sparks = 40
+ring = true
+debris = 10
+
+# ----- Sounds ------------------------------------------------------------------------------------
+# A total conversion still finds files in the base game's folders (only its records are hidden),
+# so these name the base game's sound files. Put your own at the same paths to replace them, or
+# name your own files. `land` and `take_off` are played by id.
+
+[sound.thorn]
+file = "sounds/effects/bolt.wav"
+volume = 0.7
+vary = 0.06
+
+[sound.lance]
+file = "sounds/effects/beam.wav"
+volume = 0.45
+vary = 0.03
+
+[sound.rocket]
+file = "sounds/effects/missile.wav"
+volume = 0.8
+vary = 0.05
+
+[sound.land]
+file = "sounds/effects/land.wav"
+volume = 0.6
+
+[sound.take_off]
+file = "sounds/effects/take_off.wav"
+volume = 0.6

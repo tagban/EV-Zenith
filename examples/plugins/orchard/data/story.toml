@@ -1,0 +1,158 @@
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/schema.json
+
+# The scenario: where a new game starts, and the rules it plays by. A total conversion names its
+# own; the game starts the first one by id (or the one given with `--scenario`).
+[scenario.windfall]
+name = "Windfall"
+description = "A borrowed Skep, a hold of cider, and your first season on the lanes."
+theme = "blossom"
+# The start for scripted runs and for a captain who hasn't picked a people.
+start = { system = "quince", landed_at = "medlar", ship = "skep", ship_name = "Second Pressing", credits = 9000, fuel = 300, cargo = { cider = 10 }, outfits = { thorn_gun = 1 }, wear = 0.5, past = { years = 9 }, routes = { first_cutting = "sloe" }, missions = ["first_cutting"], charted = ["damson", "pippin", "tilth"], pilot = "Wren Applegarth" }
+# Numbers a total conversion can change (see `Rules`): here, a little more forgiving.
+rules = { emergency_repair = 15.0, repair = 0.04 }
+
+# The growers' own start: with a start for a people here, a new game asks who the player is.
+[scenario.windfall.starts.grower]
+system = "quince"
+landed_at = "medlar"
+ship = "skep"
+ship_name = "Second Pressing"
+credits = 9000
+fuel = 300
+cargo = { cider = 10 }
+outfits = { thorn_gun = 1 }
+wear = 0.5
+past = { years = 9 }
+routes = { first_cutting = "sloe" }
+missions = ["first_cutting"]
+# The neighbours are on the map from the start; Bramble, past them, is for finding.
+charted = ["damson", "pippin", "tilth"]
+pilot = "Wren Applegarth"
+opening = "Your aunt's old Skep is yours for the season, with ten casks of her cider in the hold and a crate of cuttings promised to Sloe. Damson is one jump out."
+backstory = """
+{pilot} grew up on the terraces of Medlar, pruning the same hundred trees every winter and pressing their fruit every autumn, and wanted nothing more than to see what lay past the next lane.
+
+Their aunt flew a Skep for thirty years, carrying cider out and seed stock home, until her eyes went. This season she has lent it to {pilot}: the {ship}, nine years in the family and called the {old_name} before that, with ten casks in the hold and a crate of grafting cuttings that the seed bank on Sloe has been waiting for since spring.
+
+Deliver the cuttings, sell the cider somewhere it's dear, and bring the ship back in one piece. That's the whole of the deal."""
+
+# ----- Jobs --------------------------------------------------------------------------------------
+
+# The first job, under way from the start (the start's `missions`), one jump away: its `routes`
+# send it to Sloe. `offered = "hail"` keeps it off the mission computer: only the start gives it.
+[mission.first_cutting]
+name = "Cuttings for {dest}"
+kind = "cargo"
+offered = "hail"
+once = true
+cargo_name = "grafting cuttings"
+tons = [3, 3]
+jumps = [1, 1]
+pay = { base = 2000 }
+offer = "{tons} t of {cargo} for the seed bank at {dest}, in {dest_system}. {pay} cr when they're there."
+done = "The seed bank's keeper at {dest} opens the crate, counts the cuttings, and smiles. {pay} cr is paid in."
+on_done = { standing = { grafters = 1.0 }, news = "Sloe's seed bank has its spring cuttings at last." }
+
+# The mission computer's everyday jobs: templates, filled in each time a port posts one.
+[mission.orchard_freight]
+name = "Freight to {dest}"
+kind = "cargo"
+tons = [5, 16]
+jumps = [1, 2]
+pay = { base = 1200, per_jump = 1600, per_ton = 55 }
+offer = "A grower needs {tons} t of {cargo} taken to {dest} in {dest_system}. {pay} cr on delivery."
+done = "The dock crew at {dest} sign for the {cargo}. {pay} cr is paid in."
+
+[mission.pollen_rush]
+name = "Rush: pollen to {dest}"
+kind = "cargo"
+chance = 0.6
+cargo = ["pollen"]
+tons = [2, 6]
+jumps = [1, 2]
+deadline = { per_jump = 2, extra = 1 }
+pay = { base = 2500, per_jump = 2500, per_ton = 150 }
+offer = "The blossom at {dest} ({dest_system}) won't wait: {tons} t of {cargo} by day {deadline}. {pay} cr if it's in time, nothing if it isn't."
+done = "The pollen goes straight out to the trees. {pay} cr is paid in."
+fail = "Day {deadline} has come and gone, and the blossom at {dest} has fallen. The rush job has failed."
+on_fail = { standing = { grafters = -1.0 } }
+
+[mission.canker_bounty]
+name = "Guild bounty: the {target}"
+kind = "bounty"
+governments = ["grafters"]
+chance = 0.7
+jumps = [1, 2]
+to = ["bramble"]
+target = { hull = "weevil", faction = "cankers", names = ["Rot Tooth", "Blackspot", "Sour Branch", "the Leaf Miner"] }
+pay = { base = 6000, per_jump = 1500 }
+offer = "A Canker raider calling itself the {target} has been taking Guild carts in {system}. The Guild pays {pay} cr to whoever stops it."
+done = "The {target} won't be taking anyone's harvest again. The Guild pays {pay} cr."
+on_done = { standing = { grafters = 3.0 } }
+
+# A job from someone in the bar: `offered = "bar"` and the person who offers it (`giver`).
+[mission.pruners_errand]
+name = "Tools to {dest}"
+kind = "cargo"
+offered = "bar"
+giver = "old_tamsin"
+once = true
+cargo_name = "pruning tools"
+tons = [2, 4]
+jumps = [1, 1]
+to = ["russet"]
+pay = { base = 1800, per_ton = 80 }
+offer = "\"You're one of the Applegarths, aren't you? Good.\" Tamsin pushes a sack of knives across the table. \"{tons} t of {cargo} for the pollen houses on {dest}. {pay} cr when they're there.\""
+done = "The pollen-keepers on {dest} take the tools and pay {pay} cr. One of them asks after old Tamsin."
+
+# A tip, heard once as the player first takes off with the cuttings aboard (`about`), voice only
+# (`alongside = false`). It's `advice`, so players who turn tips off never hear it. A total
+# conversion hears none of the base game's tips: it brings its own.
+[hail.medlar_dispatch]
+on = "takeoff"
+about = "first_cutting"
+once = true
+advice = true
+alongside = false
+delay = 2.0
+title = "Dispatcher"
+captain = "Hazel Rootham"
+people = "grower"
+text = "{ship}, Medlar dispatch. Your cuttings are wanted at {dest}, in {dest_system}: press M for the map and click {dest_system}, then J once you're clear of the star. Mind the Bramble lane."
+
+# ----- The bar -----------------------------------------------------------------------------------
+
+[person.old_tamsin]
+name = "Old Tamsin"
+about = "retired grafter, still sharpening knives"
+look = [0.80, 0.62, 0.58]
+people = "grower"
+at = ["medlar"]
+when = "not done.pruners_errand"
+line = "Sixty winters I pruned those terraces. Now I sharpen the knives and let the young ones cut."
+
+[crowd.growers]
+people = "grower"
+about = ["orchard hand", "cider presser", "seed-bank clerk", "Skep pilot", "pollen-house keeper"]
+look = [0.86, 0.62, 0.64]
+first = ["Alder", "Bryony", "Cress", "Dill", "Elder", "Fennel", "Hazel", "Juniper", "Linden", "Myrtle", "Rowan", "Sorrel", "Tansy", "Yarrow"]
+last = ["Applegarth", "Brightwell", "Coldpress", "Furrow", "Greengage", "Hedgerow", "Pippin", "Rootham", "Thatcher"]
+lines = [
+  "Cider's cheap on Medlar and dear everywhere else.",
+  "Don't take the Bramble lane in a Skep. The Cankers wait in the rocks.",
+  "Pollen's worth more than cider, ton for ton. Russet has plenty.",
+  "The Guild's hornets don't like anyone who shoots at a cart.",
+  "Inside the Hothouse it's all fields, right round. Buy a Tiller at Hayrick and pick your own.",
+]
+
+[rumour.bramble]
+text = "the Cankers sit in the Bramble belt and wait for carts going the short way to Pippin."
+
+[rumour.hothouse]
+text = "the orchards in the Hothouse, at Tilth, are heavy this year, and Hayrick lends nobody a tractor but sells plenty."
+
+[rumour.pollen]
+text = "Russet's pollen houses sell cheap, and Sloe pays well for it."
+
+[news.harvest]
+text = "Medlar's presses report a good year: cider prices fall across the Orchard."

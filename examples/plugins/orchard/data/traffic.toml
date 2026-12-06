@@ -1,0 +1,40 @@
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/schema.json
+
+# The ships that come and go. A system's `traffic` names these by weight.
+
+[population.guild_carts]
+name = "Guild haulers"
+faction = "grafters"
+role = "trader"
+ships = { pannier = 2.0, skep = 3.0 }
+
+[population.free_growers]
+name = "Free growers"
+role = "trader"
+ships = { skep = 3.0, hoverfly = 1.0 }
+
+[population.guild_hornets]
+name = "Guild hornets"
+faction = "grafters"
+role = "patrol"
+ships = { hornet = 1.0 }
+
+[population.canker_weevils]
+name = "Canker raiders"
+faction = "cankers"
+role = "pirate"
+ships = { weevil = 1.0 }
+
+[fleet.guild_wing]
+name = "Guild wing"
+faction = "grafters"
+role = "patrol"
+lead = "hornet"
+escorts = { hornet = [1, 2] }
+
+[fleet.canker_swarm]
+name = "Canker swarm"
+faction = "cankers"
+role = "pirate"
+lead = "borer"
+escorts = { weevil = [1, 3] }

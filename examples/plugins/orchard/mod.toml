@@ -1,0 +1,27 @@
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/mod.schema.json
+
+# An example total conversion: a tiny game of its own in place of the base game. None of the base
+# game's records load under it (`replaces_base`), so everything the game needs is here: a galaxy
+# of five systems (one a shell with a farm inside, data/farm.toml), a government and its raiders,
+# one people, their ships, outfits and weapons, goods to trade, traffic, a bar, jobs and a
+# scenario to start in. Sound files are still found in
+# the base game's folders, so its sounds name those. Copy this folder to start your own (see
+# docs/plugins/README.md, "Total conversions").
+[mod]
+id = "orchard"
+name = "The Orchard"
+version = "1.0.0"
+authors = ["Your name here"]
+description = "A total conversion: five systems of orchard worlds, a farm inside a shell, the Grafters' Guild, and a courier's first season."
+replaces_base = true
+
+# Its own face: a logo and a wordmark (PNGs in this folder) shown in place of the game's on the
+# loading screen, the title card and the main menu, the logo as the window's icon too; and its
+# own community, linked in place of the game's in the main menu's corner and in Settings ->
+# Community. This address is only an example: put your own.
+logo = "logo/logo.png"
+wordmark = "logo/wordmark.png"
+community = { name = "The Orchard's growers' board", url = "https://example.com/the-orchard" }
+# F1 still sends bug reports to the game's makers (bugs in the engine are theirs), naming this
+# conversion and its version; `bug_reports = false` turns them off.
+bug_reports = true

@@ -4,6 +4,41 @@ What went into the game, newest first: the same posts as the #devlog channel on 
 [Discord server](https://discord.gg/2QEsyj9SAu). A build's number counts every change made to the game so
 far; a download's is in its details (Get Info on a Mac, Properties on Windows).
 
+## Build 123 · 6 December 2026
+
+Eight updates since the 0.5.1 demo. All of them will be in the 0.5.2 demo, coming soon.
+
+**1 · Chased through hyperspace** `0b9933c`
+- Once you've made a name for yourself, raiders now and then follow you into the jump. The jump becomes a running fight among streaking stars: slide across the lane and drop forward or back to stay out of their sights, fire back, or just dodge until you drop out.
+- Their aim is poor, so even a weak ship can get away. The fight has its own sea shanty.
+
+**2 · Arrested, and an old friend** `21b7c59`
+- Demand tribute from a port before it has reason to fear you, and it arrests you instead of laughing. A patrol tows you in, your ship is impounded, your hold is seized, a fine is taken, and you spend three days in the cells.
+- The first time, someone you don't remember pays your bail. A short scene walks you out through the hangar to a badly worn ship and a job offer, the start of a storyline of its own. Your old ship can be bought back.
+
+**3 · A government's service, and ships you earn** `75ede07`
+- Each government has an officer in its bars with work for captains who take its side. Every job raises your standing with that government and lowers it with its enemies, and new arcs open as your standing rises.
+- Yards now sell up to their port's tech level, and a government's warships are sold at its own yards to captains it trusts. A ship or outfit you can't buy yet says the standing it needs.
+
+**4 · The builder lays out galaxies and designs systems by eye** `a6b3bd7`
+- F2 now has a galaxy layout, to start a new galaxy, place and name systems, and draw lanes, and a system layout from above, to drag worlds round the star, size them, and pull the jump limit's ring in or out.
+- 48 starting looks for stars, skies, worlds, stations and Dyson spheres, plus undo and redo.
+
+**5 · Models and world maps for plug-in makers** `a7e6961` `4d0309b`
+- Ships, stations and creatures can be models made in Blender or any 3D program (glTF), painted by the spray shop like the rest.
+- Worlds can wear pictures wrapped round them: colour, night lights, heights, water and clouds.
+- The plug-in guide has a part on each, step by step, and the example plug-in shows both.
+
+**6 · Wormholes on the map** `8e6f50a`
+- Go through a wormhole once and a soft blue swirl marks both its mouths on the star map from then on.
+
+**7 · Why a ship won't sell** `3a44b6d`
+- The shipyard says why you can't buy a ship, right beside its Buy button: a hold too small for your cargo, too few berths, or not enough credits. If your hold's too full, it offers a trip to the exchange.
+
+**8 · Smaller things** `88be031` `8c90880`
+- A price adjustment on an easter egg, so testers can try it.
+- "Bought an Ice Cutter", not "a Ice Cutter".
+
 ## Build 93 · 4 December 2026
 
 Four updates since the 0.5.0 demo.

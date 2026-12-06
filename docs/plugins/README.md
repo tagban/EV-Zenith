@@ -19,7 +19,13 @@ record (no species, missions, bar or interface colours).
   your text editor, which then checks your files and offers their fields as you type
   ([below](#checked-as-you-type)).
 - **[The example plug-in](../../examples/plugins/sorrel)**: a small ice moon with a port,
-  outfits sold there, a pilot for hire in its bar, and two changes to the base game.
+  painted with maps of its own, outfits sold there, a pilot for hire in its bar, a ship made in
+  a 3D program (the Ice Cutter, in its shipyard), and two changes to the base game.
+- **[Models from a 3D program](#models-from-a-3d-program)**: making your own ships, stations
+  and creatures in Blender or another 3D program.
+- **[World maps](#world-maps)**: painting a world's surface yourself.
+- **[The example total conversion](../../examples/plugins/orchard)**: The Orchard, a tiny game
+  of its own in place of the base game ([below](#total-conversions)).
 
 ## Quick start
 
@@ -50,6 +56,42 @@ plug-in that builds on another names it in `requires`; the game stops with a mes
 isn't loaded before it (plug-ins in the folder load in name order, so name yours to sort after
 the one it needs).
 
+### Turning plug-ins on and off, and switching games
+
+A plug-in is on while its folder is in the plug-ins folder, and off when it isn't. There's no
+switch in the game yet, so to turn one off, move its folder out: anywhere else will do, such as
+a folder named `plugins-off` beside the plug-ins folder, ready to move back. Start the game again
+after moving anything; plug-ins are read as it starts.
+
+**Playing a total conversion** (a whole game of its own, such as [The Orchard](#total-conversions)):
+
+1. Put its folder in the plug-ins folder (the folder that holds its `mod.toml`, not a zip of it).
+2. Start the game. The conversion's own logo and name are on the loading screen and the title
+   card, so you can tell it's on.
+3. Its pilots are kept apart from the base game's (in a folder of their own, inside the pilots
+   folder, named by the conversion's id), so your own pilots are safe while you play it.
+
+**Going back to the base game:** move the conversion's folder out of the plug-ins folder and
+start the game again. Your base-game pilots are all there.
+
+**One game at a time.** Keep only one total conversion in the plug-ins folder, and only the
+plug-ins made for the game you're playing. A plug-in made for the base game (like the
+[Sorrel](../../examples/plugins/sorrel) example) changes records the base game has, and under a
+conversion they aren't there: the game stops as it starts and lists what it couldn't find. When
+you switch to a conversion, move the base game's plug-ins out with the same trip, and back in
+when you switch back. A plug-in made for a conversion names it in `requires`.
+
+**From a terminal**, nothing needs moving: `--no-plugins` leaves the plug-ins folder alone, and
+`--plugin <folder>` loads just the ones you name, so
+
+```bash
+# macOS; on Windows and Linux, run EV Zenith.exe or ev-zenith the same way
+"/Applications/EV Zenith.app/Contents/MacOS/EV Zenith" --no-plugins --plugin ~/Downloads/orchard
+```
+
+plays The Orchard whatever is in the plug-ins folder, and `--no-plugins` alone plays the base
+game with none.
+
 ## A plug-in's folder
 
 ```text
@@ -60,6 +102,12 @@ sorrel/
     changes.toml
   sounds/           its sound files, if it brings any (any folders under the plug-in's own)
     ice_creak.ogg
+  models/           its 3D models, if it brings any (see Models from a 3D program)
+    sorrel/
+      cutter.glb
+  maps/             its worlds' maps, if it brings any (see World maps)
+    sorrel.png
+    sorrel-night.png
 ```
 
 `mod.toml`:
@@ -74,6 +122,9 @@ description = "An ice moon in Amaranth with a repair yard."
 requires = []                     # ids of plug-ins that must load before this one
 replaces_base = false             # true: a total conversion (see below)
 ```
+
+A total conversion's `mod.toml` may also give it its own face: `logo`, `wordmark`, `community`
+and `bug_reports` (see [Its own logo and community](#its-own-logo-and-community)).
 
 ## Records
 
@@ -91,7 +142,7 @@ size = 60.0
 - **The kind** is one of: `system`, `body`, `ship`, `outfit`, `weapon`, `explosion`,
   `commodity`, `faction`, `population`, `fleet`, `creature`, `scenario`, `mission`, `person`,
   `rumour`, `news`, `crowd`, `species`, `theme`, `arrival`, `code`, `music`, `sound`, `names`,
-  `hail`, `galaxy`, `wormhole`, `switch`, `resident`. [reference.md](reference.md) has the fields of each.
+  `hail`, `galaxy`, `wormhole`, `switch`, `resident`, `chase`. [reference.md](reference.md) has the fields of each.
 - **The id** is how other records refer to this one (`system = "amaranth"` names the system
   `[system.amaranth]`). Use lowercase and underscores. To keep clear of other plug-ins, start
   your ids with your plug-in's id when in doubt (`sorrel_ice_plate`).
@@ -132,9 +183,116 @@ flying it); the game says what does.
 
 ### Total conversions
 
-A plug-in with `replaces_base = true` in its `mod.toml` replaces the base game: none of the
-base game's records load, and it supplies its own systems, ships, factions and scenario from
-scratch. Plug-ins can still sit on top of a total conversion.
+A plug-in can change one record, a whole corner of the galaxy, or everything. With
+`replaces_base = true` in its `mod.toml` it's a **total conversion**: a game of its own on the
+same engine. None of the base game's records load (no systems, ships, factions, missions,
+people, themes, music or tips), and it brings its own from scratch. The base game's *files*
+are still there underneath, so a conversion's records can name them (its sounds can be the base
+game's `sounds/effects/bolt.wav`) until it brings its own.
+
+**[The Orchard](../../examples/plugins/orchard)** is a small, complete one to start from: five
+systems of orchard worlds, a government and the raiders it fights, one people with their own
+start, seven hulls, weapons, outfits, goods, traffic, a bar, jobs, a tip on the comm, its own
+interface colours and its own scenario. One of its systems, Tilth, is a shell with a farm inside,
+where you buy a tractor and shake the apples off the trees (`data/farm.toml`, and
+[A farm](#a-farm-inside-a-shell) below). To try it:
+
+```bash
+# from a terminal (macOS; see "Checking your plug-in" for Windows and Linux)
+"/Applications/EV Zenith.app/Contents/MacOS/EV Zenith" --plugin path/to/orchard
+```
+
+or copy its folder into your plug-ins folder and start the game (each release has it as a zip,
+`The-Orchard-<version>.zip`: unzip it and put the `orchard` folder in). The loading screen and
+the title card show its own blossom and **THE ORCHARD** in place of the game's logo; you start
+landed on Medlar with a crate of cuttings for Sloe, one jump away. To go back to the base game,
+take the folder out again (see [Turning plug-ins on and off](#turning-plug-ins-on-and-off-and-switching-games)).
+
+**To start your own,** copy the `orchard` folder, give it a new `id` and `name` in `mod.toml`,
+and change it a file at a time, running `--check-data` as you go: every reference is checked, so
+a ship that names an outfit you've taken out, or a system linked to one that isn't there, is
+reported with its file and record.
+
+**What a total conversion must have:**
+
+- A **scenario** (`[scenario.<id>]`) with a `start`: the system, the ship and its name, and the
+  credits. The game starts the first scenario by id (or the one named with `--scenario <id>`).
+  Without one there's nowhere to start: `--check-data` warns, and the game says so and stops.
+- **Everything its records name:** the start's system and ship, the bodies in its systems, the
+  outfits and weapons its hulls carry, the factions, commodities, populations and fleets its
+  systems name. `--check-data` lists whatever is missing.
+- A **galaxy** marked `home = true` (`[galaxy.<id>]`), so the star map has a name and a shape.
+  Without one its systems sit in a galaxy with no name.
+
+**What it may leave out, and what happens then:**
+
+| Left out | What the game does |
+|---|---|
+| `species` | No picker: a new game starts with the scenario's `start`. Faces are drawn human. With species and a `starts` entry for each, a new game asks who the player is. |
+| a species' `drawn_as` | Its captains' faces, and the ships and stations it builds, are drawn human. The game can draw seven peoples; `drawn_as` picks which one yours look like (The Orchard's Growers are drawn as the Aumari). |
+| `people` on a crowd, a person or a station | They're humans if the conversion has a `human` species, else its first species (by `order`). |
+| `theme` | The interface stays the built-in green. A scenario's `theme` sets where it starts. |
+| `logo`, `wordmark` (in `mod.toml`) | The game's own logo, with the conversion's name under it. |
+| `community` (in `mod.toml`) | The main menu and Settings link to the game's own Discord server. |
+| `music.title` | The title card and the main menu are silent. |
+| `sound` records | Silence for whatever names no sound. The game plays `land` and `take_off` by those ids. |
+| `names.ships` | Needed only if a start's `past` has no `name`, or a hail has no `ship_name` (`--check-data` says). Hired pilots' ships take their hull's name. |
+| `crowd`, `person`, `rumour`, `news` | The bars are quiet: nobody in them, nothing overheard. |
+| `hail` | Nobody calls, and there are no tips: the base game's tips go with its data, so a conversion writes its own (`advice = true`). |
+| `mission` | The mission computer is empty. |
+| `population`, `fleet` | Space is empty but for the player. |
+| `explosion` | Ships blow up in a blast sized to them; shots land without one. |
+| `rules`, `view` | The defaults in [reference.md](reference.md#rules) (the base game's own scenario changes only `ship_price`). |
+
+**Pilots** saved in a total conversion are kept apart from the base game's, in a folder named by
+the conversion's `id` inside the pilots folder, since a pilot can only fly in the game it was
+made in.
+
+**One at a time.** While a total conversion is in the plug-ins folder, the game plays it instead
+of the base game; move it out (or start with `--no-plugins`) to play the base game again. If two
+are there, the one that loads last wins. Plug-ins can sit on top of a conversion, but one written
+for the base game that changes its records (`[patch.ship.tern]`) won't find them: a plug-in made
+for a conversion names it in `requires`.
+
+Some things are still the engine's own: the seven ways of drawing a people, the kinds of star
+and landing view, the interface's layout and words, and the keys.
+
+#### Its own logo and community
+
+A total conversion can show its own face in place of the game's. In its `mod.toml`, under
+`[mod]` (The Orchard's, as an example):
+
+```toml
+logo = "logo/logo.png"            # a PNG in the conversion's folder
+wordmark = "logo/wordmark.png"    # its name in letters, a PNG
+community = { name = "The Orchard's growers' board", url = "https://example.com/the-orchard" }
+bug_reports = true                # false: F1 sends no bug reports
+```
+
+- **`logo`**: shown above the wordmark on the loading screen and the title card, and as the
+  window's icon (and the Dock's, on a Mac). A PNG, about square (no more than twice as wide as
+  it's tall, or as tall as it's wide), 32 to 2048 pixels a side; 512 × 512 is plenty.
+  Transparent round the picture: the screen behind it is dark.
+- **`wordmark`**: the conversion's name in letters, under the logo and at the top of the main
+  menu. A PNG at least as wide as it's tall (up to 16 times), 16 to 4096 pixels a side; about
+  1600 × 250 suits. Light letters on a transparent background.
+- Give either or both. With either, the game's own logo and wordmark are left out (a conversion
+  with only a logo heads the main menu with it). Under them the title card says
+  **ON EV: ZENITH**, the engine it runs on; without a wordmark it says the conversion's name
+  instead. The window takes the conversion's `name` either way.
+- **`community`**: where its players talk (a forum, a Discord invite, a page). `name` is the
+  link's words, `url` a web address starting `https://`. It takes the place of the game's own
+  Discord link in the main menu's corner and in Settings → Community.
+- **`bug_reports`**: F1 sends a bug report, with a picture of the screen, to the game's makers,
+  since bugs in the engine are theirs to fix. Each report names the conversion and its
+  `version`, so they know where it came from, and with a `community` the report window also
+  points players there for problems with the conversion's own worlds, ships or story. Set
+  `bug_reports = false` to turn reports off: F1 then only says where the conversion's makers are
+  (its `community`, if it has one).
+
+The pictures are checked as the game starts and by `--check-data`: a file that isn't there,
+isn't a PNG, or is too big, too small or the wrong shape is reported with its `mod.toml`. Only a
+total conversion's are used: a plug-in that isn't one is warned that its are left out.
 
 ## Checking your plug-in
 
@@ -209,20 +367,93 @@ plug-in.
 
 ## The builder (F2)
 
-Press F2 while flying to open the builder:
+Press F2 while flying to open the builder. Its panel edits the system you're in, or any of its
+worlds, field by field, and each change shows at once: numbers drag, colours pick, fields with a
+few choices drop down. Beside the panel, three views:
 
-- Edit the system you're in, or any of its worlds, field by field, and see each change at once.
-  Numbers drag, colours pick, fields with a few choices drop down.
-- **+ World here** makes a world where your ship is.
-- **+ System next door** makes a new system beside this one on the map, with a lane to it, and
-  takes you there.
-- With the builder open, the map (M) is editable: drag a system to move it, Shift-click one to
-  open or close a lane to it from where you are.
+- **Flying**: the system as you fly through it, with its jump limit drawn as a dashed ring round
+  the star. Drag a world to move it round the star (Shift keeps its distance), drag the star to
+  move it, worlds and all, and drag the ring in or out to set the jump limit.
+- **System layout**: the system from above, under its own sky: the star, every world on its
+  orbit, belts, a shell and its gate, the jump limit's ring with a handle, and your ship. Drag a
+  world round the star, the square beside the picked world to size it, the star, or the ring;
+  pick **+ World** and click to put a new world there; double-click a world to fly to it.
+  Inside a Dyson sphere it shows the inner face unrolled instead: drag towns and the gate about
+  it, or click to put a new town down.
+- **Galaxy layout**: a galaxy's map. **+ New galaxy** makes one of your own, empty and known
+  from the start. With **+ System**, click on empty space for a new system there (each one
+  linked to the system picked before it, if **Lane from the picked one** is on, so a few clicks
+  lay a chain); with **Lane**, drag from one system to another to open a lane, or close the one
+  there is; with **Delete**, click a lane to close it or a system the builder made to take it
+  away, with everything in it. **Move** drags systems about; double-click one to go there and
+  see it from above. Lanes stay inside a galaxy: only a wormhole crosses between galaxies.
+
+In the layouts the wheel (or a pinch) zooms, right-drag pans, **Fit** shows it all, and Delete
+takes away what's picked, if the builder made it.
+
+**Starting looks.** The panel offers a palette of looks to start from, each shown as it will
+look: stars (yellow, orange, red, white, blue, blinding, ultraviolet, nearly dark, dying), skies
+(clear, coloured veils, the galaxy's band across them), worlds (garden, desert, ocean, forest,
+ice, volcanic, moon, gas giant, ringed, and six worlds painted with maps of their own), stations,
+and Dyson spheres (lit, a garden inside, sealed, abandoned). A new system in the galaxy layout
+is made from a whole system's look: its star, its sky and its first worlds. Click one and it's
+laid over what you're editing; its place, name and port stay. Change anything afterwards.
+
+**Undo** (↶, ⌘Z or Ctrl+Z) takes back the last change, a whole drag as one step; **redo** (↷,
+⇧⌘Z or Ctrl+Shift+Z) does it again.
 
 **Save as plug-in** writes it all into the `builder` folder in your plug-ins folder: the worlds
 and systems you made, whole, and your changes to everything else, as patches. It's an ordinary
 plug-in: open its `data/builder.toml` to see what you made, copy it into your own plug-in, or
 share the folder as it is.
+
+**Reload models** (there when a plug-in brings [models](#models-from-a-3d-program) or
+[world maps](#world-maps); it says **Reload maps** or **Reload models and maps** as fits) reads
+every model and map file again, so you can export from your 3D program or paint program and see
+the change without starting the game again. If the new file has something wrong with it, the
+builder says what, and the last good one stays.
+
+A world's **+ surface.maps** gives it [maps](#world-maps), starting with `maps/<its id>.png`; its
+maps then show what was read, with buttons for the maps it hasn't got yet. The builder looks for
+the files in the plug-ins' folders, its own `builder` folder first.
+
+### Your own starting looks: `[preset]`
+
+A plug-in can add its own looks to the builder's palette (or change the base game's: they're
+records like any other, in `base/data/presets/`). A preset names what it is for, and the fields
+it sets, laid over the record it's picked for as a `[patch]` is: tables merge, anything else is
+replaced, and what it doesn't name stays.
+
+```toml
+[preset.teal_star]
+name = "Teal star"          # shown under its swatch
+kind = "star"               # star, sky, world, shell or system
+order = 10                  # its place in the palette
+description = "A cool blue-green star."
+set = { color = [0.5, 1.0, 0.9], light = 3.0, kind = "A0" }
+
+[preset.teal_world]
+name = "Teal sea"
+kind = "world"
+set = { surface = { palette = "ocean", ocean = 0.9, clouds = 0.3, maps = { color = "maps/teal.jpg" } } }
+
+[preset.teal_system]
+name = "Teal star and sea"
+kind = "system"
+set = { jump_limit = 3000.0, star = { color = [0.5, 1.0, 0.9] }, sky = { nebula = [0.05, 0.2, 0.2] } }
+clear = ["sky.band"]        # fields to take away first (a dotted path)
+worlds = [
+    { preset = "teal_world", orbit = { radius = 1600.0, angle = 30.0 }, size = 110.0 },
+]
+```
+
+A `star` preset sets fields of the system's `star`, a `sky` preset of its `sky`, a `shell` preset
+of a shell's `shell`; a `world` preset and a `system` preset set fields of the record itself. A
+`system` preset's `worlds` are made with it when a new system is placed in the galaxy layout,
+each from a `world` preset. Pictures a preset names are found as a world's maps are, from the top
+layer down, so a plug-in's preset may use the base game's starter maps (`maps/starter/`) or its
+own. Each preset is checked as the game loads: laid over a plain record of its kind, it must
+still read.
 
 ## Things worth knowing
 
@@ -330,6 +561,29 @@ body asks for one. A body's `code` names the ID code it asks for: its government
 pilots carrying the code may land, and no one else. In the base game only Keystone asks. `refused` replaces the words a refused pilot
 hears ("Its docks are scaffolding, and the work crews wave you off.").
 
+**Water worlds, ports under water, and worlds of fire.** A world with `ocean = 1` in its
+`surface` has no land at all. Give it a landscape with `style = "underwater"` and the port is on
+the sea floor: landing, the ship dives through the surface (the water closes over the view, the
+light goes green, then blue, then dark), and the landing view is the deep, lit by the port's
+`lamps`, with the ship on its pad tinted by the water. `depth` (metres, 20 to 2000; 300 if left
+out) sets how dark it is down there; `frozen = true` puts a ceiling of ice overhead, cracked
+where the light comes through, for a sea under a moon's shell. A world with `palette = "lava"`
+is a world of fire: dark crust with lava glowing in its cracks and low ground, brightest on its
+night side, so it shows across the system; its landing view (`style = "lava"`, the default for
+the palette) is a black plain crossed by rivers of lava under a sky of smoke lit from below.
+
+```toml
+[body.sorrel_deep]
+system = "sorrel"
+name = "Sorrel Deep"
+kind = "planet"
+orbit = { radius = 1800.0, angle = 140.0 }
+size = 90.0
+surface = { seed = 4242, palette = "ocean", ocean = 1.0, clouds = 0.5, ice = 0.1, atmosphere = [0.45, 0.62, 0.95] }
+services = ["refuel", "bar"]
+landscape = { style = "underwater", depth = 180.0, lamps = [0.35, 1.0, 0.85] }
+```
+
 **Numbers.** The number keys pick a system's worlds, 1 to 9. A body's `order` gives its number
 (`order = 1` makes it the system's main world); without one, worlds with a port come first, then
 stations with a port, then the rest, the inner ones first.
@@ -358,6 +612,33 @@ Flying into a piece takes a little off the shields (the scenario's `rules.bump`,
 never harms the hull; big rocks split. An outfit with `mining` (tons a second) lets the player
 catch a rock with G and mine it into the hold. Players who have visited a system see its fields
 on the map.
+
+**Orchards.** A field's pieces can be trees instead (`pieces = "trees"`), and any field can stand
+`still` and be laid out in `rows`: a piece every `rows` units along rows that far apart, an
+orchard's grid, in place of `density`'s scatter. Still pieces don't drift or turn and are never
+broken or knocked aside; a ship that runs into one bounces off. The mining gear works one where
+it stands, and leaves it standing, bare, once there's nothing left on it (`ore` is what it gives:
+apples, say); it bears again the next time the player comes to the system. `words` gives the
+gear the field's own words, so a tree shaker shakes trees rather than cutting rocks: `{what}` is
+the name of what the field gives, `{tons}` about how much is on a piece, `{got}` how much went
+into the hold, and any left out are the words for rocks:
+
+```toml
+[[system.my_farm_inside.fields]]
+name = "The old orchard"
+around = "my_farm_town"      # round a town, out to `radius`
+radius = 500.0
+rows = 40.0                  # a tree every 40 units, in rows 40 apart
+density = 0.0
+sizes = [7.5, 10.0]          # the trees' radius, smallest and biggest
+color = [0.10, 0.24, 0.06]   # their leaves
+pieces = "trees"
+still = true
+ore = "apples"
+words = { caught = "The shaker grips the trunk: about {tons} t of {what} up there.", done = "You shake the tree bare: {got} t of {what} drop into the hopper.", let_go = "The shaker lets the tree go.", none = "No tree ahead: drive up to one, nose first.", bare = "That one's been picked bare.", full = "The hopper's full: the shaker lets the tree go." }
+```
+
+Trees stand on the ground inside a shell (below); anywhere else they float, as rocks do.
 
 Rocks never strike a world: near one they swing round its edge and away. A body with a `shield`
 is the exception. It stands in a thin glassy bubble, the rocks of a field round it circle it and
@@ -528,6 +809,49 @@ The Builder (F2) makes one in a click: *+ Dyson sphere* builds a shell round the
 system you're in, its gate where your ship is, with the system inside, its gate and a town;
 inside, *+ Town here* adds another. Save, and they're in your plug-in.
 
+#### A farm inside a shell
+
+A shell's inside can be one great farm instead of the builders' plates: `ground = "farmland"`.
+Its face is pasture, ploughed and planted strips, hay and orchards behind hedgerows, with dirt
+lanes and ponds, close under the ships, and no cloud; its towns are farms, barns and yards.
+Farmland is laid out in the plane's own units, its fields `field_size` across however big the
+shell, so give it an enormous `inner_radius` (the face lies flatter) and a tiny `altitude` (the
+ships drive over it rather than fly over it): with an `altitude` of 4 or so a ground vehicle's
+wheels sit on the grass. The lower the face, the bigger it must be, or its curve rises through
+the plane at the edges of the view: `inner_radius` at least 3,125,000 / `altitude`
+(`--check-data` says). At that size a degree is thousands of units across, so the towns lie a
+small fraction of a degree from the gate:
+
+```toml
+[body.my_farm.shell]
+interior = "my_farm_inside"
+radius = 4200.0
+ground = "farmland"
+field_size = 280.0           # how wide its fields are
+inner_radius = 900000.0      # (a degree is about 15,700 units across)
+reach = 2600.0
+altitude = 4.4               # about half a tractor's height
+land = [0.27, 0.19, 0.11]    # the soil
+growth = [0.12, 0.25, 0.065] # the grass
+water = [0.04, 0.10, 0.12]   # the ponds
+
+[body.my_farm_town]
+system = "my_farm_inside"
+name = "Hayloft"
+kind = "settlement"
+face = { longitude = 0.06, latitude = 0.01, buildings = 0.3 }   # about 900 east of the gate
+size = 90.0
+```
+
+A field of trees `around` a town (above) stands on the ground in its rows, with mown grass and a
+hedge drawn round it as far as it reaches. A tractor is a hull like any other: slow, with no
+guns, `look.lean = 0` so it doesn't bank in its turns as a ship does, a `model` of its own (see
+[Models from a 3D program](#models-from-a-3d-program)), an outfit with `mining` to shake the
+trees, both `sold_at` the farm towns. The Orchard's farm, in its `data/farm.toml`, is a worked
+example; its tractor, the Tiller, is `models/orchard/tiller.glb` (open it in Blender to see how
+it's put together: `paint` and `trim` materials, and an `engine.exhaust` empty, so its engine
+shows at the top of the exhaust pipe).
+
 **ID codes** are `[code.<id>]` records: a government's, sold at its halls (ports with the `hall`
 service) to pilots with the standing it asks, issued free at a higher standing, or given by a
 mission (`on_done = { codes = ["meridian_id"] }`; `revoke` takes one away):
@@ -542,23 +866,42 @@ issued_at = 40.0       # given free on landing at its ports from this standing
 ```
 
 **Shipyards** sell ships at ports with the `shipyard` service. A yard sells the ships of the
-peoples who live in its system, a government's warships nowhere, and independent yards' hulls
-everywhere. In order, a hull is:
+peoples who live in its system, a government's warships only at its own yards, and independent
+yards' hulls everywhere, up to the port's `tech`. In order, a hull is:
 
-- never sold if it's `unsold`, or `built_for` a government (that government's own warship);
+- never sold if it's `unsold`;
+- with `sold_at`, sold only at those ports (body ids), whoever lives there and whatever their
+  tech: `sold_at = ["my_farm_town"]` for a farm's tractor;
+- never sold if its `tech` is above the port's;
+- `built_for` a government (its own warship): sold only at that government's yards, and only
+  if it has a `min_standing` or a `min_rank` (without one, never);
+- `built_for` a mercenary company (a faction with `company = true`): sold at the yards of the
+  governments its `sold_by` names (every yard, without one), again only with a `min_standing`
+  or a `min_rank`;
 - with `sold_by`, sold only at those governments' yards;
 - with `independent = true`, sold at every yard;
 - otherwise sold where its people (its `look.style`) live: at any port in the system.
+
+A hull or an outfit with `min_standing` is sold only to captains with that standing, and one
+with `min_rank` only to captains who hold that rank (counted from 1, the faction's first rank)
+in its career (see *Careers and oaths*). Both are measured with the faction a hull is
+`built_for`, else the yard's government (for an outfit, the port's government). The yard and
+the outfitter list it all the same, with the standing or rank it wants, so the player can see
+what's ahead:
+
+```toml
+[ship.longshot]
+name = "Longshot"
+built_for = "harbor_league"    # the League's own warship...
+tech = 3                       # ...at its yards of tech 3 or more...
+min_standing = 20.0            # ...to captains with a standing of 20 with it
+# ...
+```
 
 Who lives at a port is its `peoples` list; without one, the people whose government runs it,
 else (a station) the people who built it, else humans:
 
 ```toml
-[ship.longshot]
-name = "Longshot"
-built_for = "harbor_league"    # the League's own: no yard sells it
-# ...
-
 [ship.dart]
 name = "Dart"
 independent = true             # a small fighter from the independent yards: sold anywhere
@@ -683,6 +1026,48 @@ drive = { reach = 2, fuel = 1.5, engage = "The {drive} spools up: two lanes in o
 
 **Sold in one place.** An outfit's `sold_at` names the ports that sell it (body ids), whatever their
 tech level, and nowhere else sells it: `sold_at = ["sorrel"]`.
+
+**Used up as it's bought: star maps.** An outfit with `on_buy` effects isn't fitted: buying it
+does what its effects say, once, and it's gone (it takes no space and can't be sold back). The
+base game's Star Map charts every system within three jumps of the port, as if the player had
+been told the way:
+
+```toml
+[outfit.sorrel_chart]
+name = "Sorrel Survey"
+price = 1500
+sold_at = ["sorrel"]
+on_buy = { chart_within = 2 }
+description = "The ice skaters' chart of the lanes round Sorrel, two jumps out."
+```
+
+Any effects can carry `chart_within = n`: every system within n jumps of where the player is,
+along the lanes, goes on their map, named, with its lanes. It never reaches past a wormhole or
+into a hidden system. Charted isn't visited: a system's belts and its fuel wait until they've
+been. While the map already shows everything an `on_buy` outfit would chart (and it does nothing
+else), the outfitter won't sell it.
+
+**Ships full of something.** An explosion's `spray` throws out what the hull was full of: drops
+flung every way, slowing as they spread, and clouds of fine spray round the blast. The base
+game's Hadal ships are full of water, which freezes into glittering ice; the Firn's ships are ice
+and shatter. A hull whose explosion sprays vents a little of it when it's knocked out, too.
+
+```toml
+[explosion.sorrel_tanker_burst]
+size = 60.0
+color = [0.9, 1.1, 1.4]
+duration = 1.6
+sparks = 20
+ring = true
+debris = 10
+# color: the fluid's, as it catches the light; drops: how many (up to 600); speed: how fast,
+# in the blast's sizes a second; linger: seconds it lasts; mist: 0 (none) to 1; freezes: turns
+# to ice crystals as it spreads.
+spray = { color = [0.50, 0.80, 1.0], drops = 300, speed = 2.6, linger = 10.0, mist = 0.8, freezes = true }
+```
+
+Give it to a hull with `explosion = "sorrel_tanker_burst"`. Fuel or coolant would want another
+colour, and `freezes = false`.
 
 **Guns, turrets and secondary weapons.** Space fires every gun and beam on the ship. A gun fires
 straight along the nose, always. A weapon with `turret = true` turns to lead the target, and holds
@@ -1111,6 +1496,20 @@ share of the ship's price: the scenario's `rules.hire_fee` (8%) and `rules.hire_
 day). `rules.escorts` is how many escorts a player can lead at once (6), hired and taken
 together. `chance` (a crowd's) is how often one of them in the bar flies for hire.
 
+A `wing` (hull ids) hires wingmates with them, each in a ship of their own with a captain and a
+name made up; the fee and the wage are priced on all of them together and the wage is shared
+out, and the whole wing must fit in the player's escort room:
+
+```toml
+[person.sorrel_wren.hire]
+ship = "awl"
+wing = ["dart", "dart"]        # Wren and two Darts, hired together
+```
+
+**A crowd of one galaxy.** A crowd's `galaxies` (galaxy ids) keeps its people to the bars of those
+galaxies: `galaxies = ["tarn"]` for the base game's Hadal, who drink only in the Tarn. Left out,
+they drink anywhere.
+
 **A light enemy.** A mission's effects can move one port's feeling for the player apart from its
 government's: `on_done = { standing = { orrun_holds = -4.0 }, ports = { bellhouse = -6.0 } }`.
 The offer shows these stakes, a port forgets a little every day, and at −10 it turns the player
@@ -1119,6 +1518,317 @@ away until it has.
 **Paying the player.** Any effects (a mission's, an arrival event's, a hail's, a switch's) can
 pay credits or take them: `effects = { credits = 10000 }` (a negative number takes, never below
 nothing).
+
+**Storylines.** A `[storyline.<id>]` strings missions together in arcs. Each arc lists its
+missions in order; a mission in a storyline is offered (wherever its own record says: the board,
+someone in a bar, a captain's hail) only once the storyline has begun, only after the missions
+before it in its arc are done, and only once the arc before it is done and its `wait` (days)
+and `when` allow. A failed step is offered again. An arc's `on_done`, and the storyline's, are
+effects. Begin one with `effects = { story = ["<id>"] }`, or give it a `when` and it begins by
+itself, or make it `open = true` and its first mission is offered before it begins, and taking
+that job begins it. The mission computer lists the player's storylines, the arc each is in and
+what comes next. Conditions: `story.<id>` (begun), `arcs.<id>` (arcs done).
+
+```toml
+[storyline.lamplighter]
+name = "The Lamplighter"
+
+[[storyline.lamplighter.arcs]]
+name = "First Lamps"
+missions = ["lamp_1", "lamp_2"]
+
+[[storyline.lamplighter.arcs]]
+name = "The Dark Station"
+wait = 5
+missions = ["lamp_3"]
+on_done = { credits = 20000 }
+```
+
+**A government's service.** The base game gives each government an officer in its bars, with a
+storyline whose arcs open as the player's standing with it rises. A person's `governments` puts
+them in the bars of those governments' ports; `side_with` in effects raises standing with a
+government and lowers it with every government at war with it, by half (the scenario's
+`rules.side_share`); and everyday work in no storyline fills the gaps between arcs:
+
+```toml
+[person.harbourmaster]
+name = "Ada Quill"
+about = "Harbourmaster, hiring"
+governments = ["harbor_league"]    # in every League port's bar
+line = "The League pays for help, Captain. Fairly, mostly."
+
+[storyline.harbour_work]
+name = "Harbour Work"
+open = true                        # taking the first job begins it
+
+[[storyline.harbour_work.arcs]]
+name = "Known"
+missions = ["harbour_1", "harbour_2"]
+
+[[storyline.harbour_work.arcs]]
+name = "Trusted"
+when = "standing.harbor_league >= 15"
+missions = ["harbour_3"]
+
+[mission.harbour_1]
+# ...
+offered = "bar"
+giver = "harbourmaster"
+on_done = { side_with = { harbor_league = 3.0 } }
+
+[mission.harbour_odd_jobs]          # in no storyline: offered between arcs and after
+# ...
+offered = "bar"
+giver = "harbourmaster"
+when = "story.harbour_work"
+on_done = { side_with = { harbor_league = 2.0 } }
+```
+
+A person offers the first mission they may, in id order, so name the storyline's steps to sort
+before the everyday work.
+
+**Careers and oaths.** A faction's `ranks` are a ladder from the bottom: each has a `name`, an
+`about` (what it means, shown in the mission computer's Careers list), the `standing` it needs,
+an optional `when`, and `effects` that happen the first time it's reached (a bonus, the news).
+The player holds a rank while its standing and `when` hold, counted up from the first, so ranks
+are lost as standing falls. Promotions come in the arrival report as the player lands. A hull's
+or an outfit's `min_rank` wants one.
+
+`effects.join` swears the player to a faction for good: every government or company at war with
+it (either names the other in `enemies`) becomes their enemy for good, its standing pulled down
+to the scenario's `rules.sworn_enemy` (−30) and held there whatever they do. A job that would
+join a side whose enemies the player is sworn to isn't offered, and neither are jobs that side
+with a sworn enemy (`side_with`), nor any storyline whose `faction` is one. The offer's stakes
+say what an oath closes, first. Conditions: `rank.<faction>` (the rank held, 1 for the first,
+0 for none), `joined` (how many sides they're sworn to), `joined.<faction>`.
+
+```toml
+[patch.faction.harbor_league]         # a fifth rank on the League's ladder
+append = { ranks = [{ name = "Lamp Warden", about = "Keeper of the League's lamps.", standing = 45.0, when = "joined.harbor_league", effects = { credits = 30000 } }] }
+
+[storyline.lamplighter]
+name = "The Lamplighter"
+faction = "harbor_league"             # closed to the League's sworn enemies
+
+[mission.lamp_oath]
+# ...
+on_done = { side_with = { harbor_league = 6.0 }, join = "harbor_league" }
+```
+
+**Mercenary companies.** A faction with `company = true` is a company: it runs no ports and
+hires out to anyone. Give it ranks, `enemies` (its rivals: their wings fight on sight, as
+governments at war do), people in other governments' bars to offer its contracts (a storyline
+with its `faction`, ending in an oath), a population or fleet with `role = "patrol"` in the
+traffic of the systems it works, and hulls `built_for` it, sold at the yards of the governments
+its `sold_by` names to captains who hold its ranks. A flight leader with a `hire` and a `wing`,
+whose `when` wants the second rank (`rank.<company> >= 2`), lets the player fly with its wings;
+a bounty's `target.wing` sends one against them:
+
+```toml
+[faction.glasswing]
+name = "Glasswing"
+color = [0.62, 0.86, 0.94]
+company = true
+enemies = ["ironwake"]
+
+[[faction.glasswing.ranks]]
+name = "Recruit"
+standing = 3.0
+when = "story.glasswing_work"
+
+[[faction.glasswing.ranks]]
+name = "Wing"
+standing = 15.0
+
+[ship.glasswing_dart]
+name = "Glass Dart"
+built_for = "glasswing"
+sold_by = ["harbor_league"]    # at League yards...
+min_rank = 2                   # ...to Glasswing's Wings
+# ...
+
+[mission.glasswing_rival]
+kind = "bounty"
+target = { hull = "cudgel", faction = "ironwake", wing = ["cudgel"] }   # it brings its wing
+# ...
+```
+
+The base game's companies are in `base/data/companies/`: the Sable Kestrels, Ironwake Company
+and Brood Nine.
+
+**Criminal records.** Every government (a faction that isn't `outlaw` or a `company`) keeps a
+record of the player's crimes against its ships, or against ships with no government in its
+systems: disabling, destroying and boarding a ship, being arrested, a port shaken down, and
+raids by the player's crews. Raiders' ships are fair game. At a record of `rules.law.banned` its
+ports turn the player away; at `rules.law.wanted` its warships hunt them across a system and the
+map marks its systems wanted; and its yards won't sell them anything `built_for` it. A faction's
+own `law` changes that for it: `wanted` and `banned` thresholds, `bans` (a condition that bans
+outright), `outlaws` (whether a captain sworn to an outlaw side at war with it is wanted and
+banned; yes by default) and `refused` (the words at its ports). A scenario's `rules.law` sets
+the thresholds and what each crime is worth (`disable`, `destroy`, `board`, `arrest`). Any
+effects can change a record (`record = { harbor_league = -5.0 }`). Conditions: `record` (the
+worst), `record.<government>`.
+
+```toml
+[patch.faction.harbor_league]
+law = { wanted = 6.0, banned = 3.0, refused = "The harbourmaster has your file. Go round." }
+```
+
+**Raiders you can join.** A faction with `outlaw = true` is raiders: it keeps no record, its
+ships are no crime to down or rob, and a captain sworn to it (`effects.join`) is wanted and
+banned by every government at war with it. Raiders leave alone a captain sworn to them or with a
+standing of 10 with them: their traffic doesn't attack and their `chase`s don't follow. `deeds`
+move a faction's standing by what the player does besides jobs: `downed` (for each ship downed,
+by its faction id, else by its role: `patrol`, `trader`, `pirate`; never the faction's own) and
+`plunder` (for each ship boarded and plundered). Ships plundered are counted: `plunder`,
+`plunder.<faction>`, `plunder.independent`.
+
+A raiding job is a bounty on a ship to rob, not sink: `target = { hull = "dray", role = "trader",
+board = true, flee_at = 0.6 }` is done when the player boards it (disable it first). A
+`kind = "shakedown"` job names ports with a `dominion` in `to`: the player demands it pay, beats
+its first wave of defenders, demands again, and it pays once (no name as a killer needed); the
+port's government puts it on the record.
+
+```toml
+[faction.cinder_hands]
+name = "The Cinder Hands"
+color = [0.85, 0.40, 0.18]
+outlaw = true
+enemies = ["harbor_league"]
+standing = -30.0
+deeds = { downed = { patrol = 1.0 }, plunder = 2.0 }
+```
+
+**Crews raiding in the player's name.** A faction's `crews` let a captain who holds its `rank`
+(0: sworn to it) send a ship they took by boarding off to raid, from any port. Each day a crew
+raids (`raids`, a chance) a lawful system (`raid_in`, or any in the galaxy of the first
+`haven`): it brings in `earn` credits for each point of its ship's might, give or take half;
+puts `record` on the player's record with the government raided, costs them `blame` standing
+with it and `spread` with every other lawful government; and makes their name
+(`notoriety.<faction>`, by `notoriety`). It can be lost (`risk`, less for a stronger ship, three
+times in a `secured` system), and one that does well may take a prize and start a crew of its own
+(`grows`), up to `most`. The takings are paid as the player lands at a `haven` (or the faction's
+own ports), less the faction's `cut`. Conditions: `crews`, `crews.<faction>`, `notoriety`,
+`notoriety.<faction>`; effects can add `notoriety = { cinder_hands = 5.0 }`.
+
+```toml
+[faction.cinder_hands.crews]
+rank = 2
+haven = ["cinder_wharf"]
+earn = 10.0
+cut = 0.25
+```
+
+**Raiders of note.** A `[rival.<id>]` is a named captain (`name`, `about`, `people`) with a ship
+(`hull`, `ship_name`) and a `wing`, for a `faction`, met now and then (`chance`) as the player
+comes into one of the `systems` they work, while `when` holds. They take the player as their
+side does, unless `teams_up` holds (they fly with the player, fighting what comes for them,
+while both are in the system) or `competes` does (they come after the player whatever their
+side thinks). `teams`, `threat` and `greets` are what they say. Downed, they're gone for
+`back_in` days (0: for good).
+
+```toml
+[rival.ember_quill]
+name = "Ember Quill"
+about = "The Cinder Hands' oldest captain."
+hull = "gaff"
+ship_name = "Last Coal"
+faction = "cinder_hands"
+wing = ["rasp"]
+systems = ["sorrel_reach"]
+when = "notoriety.cinder_hands >= 5"
+teams_up = "rank.cinder_hands >= 2"
+teams = "Fly with me a while."
+```
+
+**Havens.** A body with `never_refuses = true` takes anyone: no standing, record, port mood or
+code turns the player away. Its `welcome` can be hard on them until a faction (its `faction`, or
+the port's government) knows them: a `toll` each landing, a `markup` on prices (0 to 3: dearer to
+buy, cheaper to sell, fuel and repairs too), and `services` shut below a standing each
+(`services = { bar = -20.0, shipyard = 10.0 }`). It all eases away as the standing rises from 0
+to `eases_at`; `said` is told as they land (`{toll}`). A body's `expunge` clears the player's
+record with any government: `name`, `about`, a `price` for each point and a `base` on top, the
+`standing` it wants with its `faction` (or the port's government), a `when`, and `said`
+(`{government}`).
+
+```toml
+[patch.body.cinder_wharf]
+never_refuses = true
+welcome = { eases_at = 20.0, toll = 800, markup = 0.4, services = { outfitter = 0.0 } }
+expunge = { name = "The Scribe", price = 1000, standing = -10.0 }
+```
+
+**People who aren't always in.** A bar person's `chance` is the share of visits they're in, and
+`spread` the share of the bars they could be in (`at`, `governments`) that they're ever found in,
+the same ones every time. `when = "record.harbor_league == 0"` keeps a government's officer away
+from a captain with a record.
+
+**Outsiders not welcome.** A government, a system or a single world or station can be wary of
+captains it doesn't know: `[faction.<id>.wary]` holds at every port the government runs and for
+its warships in every system it runs, `[system.<id>.wary]` overrides it there, and
+`[body.<id>.wary]` overrides both at that port. A stranger is any ship it doesn't recognise, the
+player's or not: not of its `peoples` (by default the species of its government and its allies),
+not flying for its government, an ally or one of its `governments`, and holding none of its
+`codes`. Each degree is a field of its own, so set any mix:
+
+```toml
+[faction.my_gov.wary]
+label = "Outsiders not welcome"            # the map's facts and the spaceport's header
+why = "They have been robbed by strangers before."
+refuse = true                              # strangers may not land (`refused`: what the port says)
+markup = 1.5                               # fuel, goods, outfits, ships, repairs half as dear again
+closed = ["bar", "missions", "shipyard"]   # services kept shut from strangers
+attack = "warn"                            # or "on_sight", or "never" (the default)
+grace = 20.0                               # seconds a warned stranger has to leave
+near = 600.0                               # or fire at once this close to one of their ports
+warning = "Leave, stranger."               # what the warships say
+gains = 0.5                                # a stranger's standing gains count half
+strays = 0.2                               # how much other peoples' traffic still comes
+
+[[faction.my_gov.wary.trust]]              # the road in: stages by standing with the government
+at = 10.0
+holds_fire = true                          # warned, but never shot
+[[faction.my_gov.wary.trust]]
+at = 25.0
+lands = true
+fair = true
+opens = ["bar", "missions"]
+note = "They let you land now, and keep an eye on you."
+[[faction.my_gov.wary.trust]]
+at = 50.0
+known = true                               # no stranger any more
+```
+
+Other peoples' traders mostly keep away, leave when warned, and are fired on if they stay; a
+government's warships hunt a stranger across the whole system once they mean to fire. Give
+strangers a way in that doesn't need landing: a contact in a nearby port's bar with jobs that
+take the government's side (`side_with`).
+
+**Giving a job and a ship.** Any effects can give jobs there and then (`missions = ["<id>"]`,
+filled in from where the player is), or a ship in place of the one they fly: `ship = { hull =
+"gaff", name = "Long Odds", wear = 0.95, hull_left = 0.6, past = { years = 22 } }` (no `hull`:
+the kind their people start in).
+
+**Arrests.** A port asked for tribute before it fears the player (`dominion.kills`) laughs
+(`unfeared = "scoff"`, the default) or arrests them (`unfeared = "arrest"`, with `arrest` naming
+an `[arrest.<id>]`; a scenario's `rules.unfeared` and `rules.arrest` set it for every port that
+doesn't say). Any effects can arrest too (`arrest = "<id>"`). In flight, the port's ships come
+out and tow the player in; landed, their ship is impounded there with what's fitted to it (bought
+back at that port for `redeem` times what it's worth), the hold is seized (`seize_cargo`), jobs
+carrying cargo, passengers or an escort fail, a share of their credits goes (`fine`), and `days`
+pass in the cells. Then the first `release` whose `when` holds lets them out, with its words and
+effects: a ship given, a storyline begun, a job, a scene. With none, they pay their own way out
+in a worn-out ship. `effects.redeem = true` pays off everything in the impound. Conditions:
+`arrested`, `arrested.<port>`, `impounded`, `impounded.<port>`.
+
+**Scenes.** A `[scene.<id>]` is a short cutscene, played by any effects (`scene = "<id>"`); the
+game waits while it runs, Space or a click moves on a shot and Esc skips it. Each shot shows the
+port's landing view (`view = "port"`, `dark` to dim it), a hangar deck (`"hangar"`: the player's
+ship on the last pad, the impound's ships in rows; `frame` is `"wide"`, `"walk"` or `"ship"`;
+`walkers` people on the deck, the captain first) or black, with a `caption` and a `speaker`
+(a bar `person`, or a `name` and `people`) whose face is shown beside their words. A shot is held
+long enough to read (`secs` to say). Words can use `{pilot}`, `{ship}`, `{hull}`, `{old_ship}`
+(the last one impounded), `{here}`, `{system}` and `{day}`.
 
 **Hidden systems.** A system with `hidden = true` is off every chart: the star map shows neither
 it nor its lanes, not even as a grey dot beside a system you know, no course can be set for it and
@@ -1146,6 +1856,80 @@ effects = { chart = ["sorrel_hollow"], set = ["heard_sorrel_whisper"] }
 `{system}`, `{pay}`, `{days}`, `{deadline}` (the day it's due), `{target}` (a bounty's ship)
 `{escort}` (an escort's ship) and `{here}` (the port it's offered at).
 
+**Chases through a jump.** A `[chase.<id>]` sends ships after the player into hyperspace: now
+and then, as they jump out of a system, ships follow them in, and the jump becomes a fight among
+the streaking stars, a minute or two long. The player slides across the lane and drops forward
+and back to keep out of the chasers' sights (they can only fire ahead), and fires back; it ends
+at the drop out, or sooner once every chaser is downed (each a kill). Chasers shoot badly, by
+the chase's `aim` (0 to 1: the share of shots that go true), so a ship that only dodges can come
+through; one knocked out drops out disabled and is robbed (`rob`: a share of each cargo, a share
+of the credits). Each jump whose `when` holds rolls its `chance`. Without `hulls`, the chasers
+are the pirate ships of the system being left, matched to the player's ship as raiders are
+(`matched`, at most `most`; at least the weakest comes); with `hulls` (weights) and a `faction`,
+they're yours. `time` is how long the jump lasts, `[least, most]` seconds, the longer the
+stronger they are; `said` is the message as they follow; `music` a music record to play. The
+base game's is `chase.raiders`: to make it rarer, or turn it off for pilots without a hundred
+kills:
+
+```toml
+[patch.chase.raiders]
+chance = 0.001
+when = "kills >= 100"
+
+# The Shroud come after a pilot they hate, wherever they jump from.
+[chase.sorrel_grudge]
+name = "Shroud"
+chance = 0.01
+when = "standing.shroud <= -10"
+hulls = { magpie = 2.0, jackdaw = 1.0 }
+faction = "shroud"
+aim = 0.3
+time = [50.0, 90.0]
+said = "The Shroud have followed you into the jump!"
+music = "shanty"
+```
+
+Scripts can stage one (`chase <id>` before a jump; `chase auto`, `chase fight` or `chase skip`
+inside it).
+
+**Following a ship into its jump.** The other way round: when a ship the player was fighting
+jumps out, they have a few seconds to follow it, counted down on screen, and J (with it
+targeted) or P follows it into hyperspace, from near where its jump began and past the jump
+limit, for a jump's fuel. In the same lane, the player is behind
+now: the ship jinks across out of their sights, its escorts may turn and fight, and the player
+has until the drop out to disable it (it comes out alongside to be boarded) or destroy it (a
+kill); left alone, it drops out ahead and runs on. A `[pursuit.<id>]` says which ships can be
+followed and how they fly: the first whose `when`, `roles` and `governments` fit the ship
+(`"independent"` for one with no government) decides. `fought` (on by default) means only a
+ship the player was fighting; `window` is how many seconds the player has to follow (5);
+`reach` how near they must be to where its jump began (1500); `dodge` (0 to
+1) how well the quarry slips out of the player's sights; `pack` the chance each of its escorts
+turns to fight, at most `most`; `aim` how often their shots go true; `time` how long the jump
+lasts, `[least, most]` seconds; `said` the message as the player follows (`{ship}` is its
+name); `music`; and `rob`, what the quarry's side takes if the player is knocked out. The base
+game's are `pursuit.raiders` (pirates) and `pursuit.ships` (anyone else). A hull with
+`no_follow` leaves no trail to follow (its words, or empty for the usual ones):
+
+```toml
+# The Shroud are hard to pin down in the lanes, and the Cutter can't be followed at all.
+[pursuit.sorrel_shroud]
+governments = ["shroud"]
+window = 3.0
+reach = 1000.0
+dodge = 0.85
+pack = 0.9
+most = 4
+time = [40.0, 60.0]
+said = "Into the jump after the {ship}: it knows these lanes."
+music = "shanty"
+
+[patch.ship.sorrel_cutter]
+no_follow = "The Cutter's trail breaks up in the jump: there's nothing to follow."
+```
+
+Scripts can stage one (`jumpout [system]` sends the target off, `until departed`, then `key
+jump` or `key follow`, and `until downed`).
+
 **Music and sounds.** A `sound` record is a file and how loud it plays; weapons and explosions
 name one to be heard (`sound = "bolt"`), and systems, worlds and the weather over a system name
 one as their `ambience`, looped while you're there (a world's while you're landed on it, and
@@ -1170,6 +1954,10 @@ start = 2.0
 fade_out = 3.0
 repeat = [6.0, 14.0]
 ```
+
+A chase's `music` names any other `music` record: it swells in over its `fade_in` as the
+chasers follow, goes round its `repeat` for as long as the chase lasts, and fades out over its
+`fade_out` as the ship drops out. The base game's is `shanty`.
 
 The game plays two sounds by their ids: `land`, as the ship comes down to a world, and
 `take_off`. Players set music, ambience and effects volumes in Settings.
@@ -1287,9 +2075,367 @@ A mouth works like this:
   - `destroyed`: the ship is destroyed.
 - **It looks like a lens.** The throat is drawn deep behind the plane (`depth`). It bends the
   starlight behind it into rings, and shows the far side's sky through the middle.
+- **The star map remembers it.** Once a player has crossed a wormhole, both its mouths' systems
+  get a soft swirl of wisps on the star map, which fades in the first time the map shows it.
+  `map_glow` sets the wisps' colour (blue if you leave it out). Set `charted = true` to show a
+  mouth's wisps from the start, before anyone has crossed it. The wisps show wherever the map
+  draws the mouth's system.
+
+```toml
+[wormhole.wren_gate]
+# ...
+map_glow = [0.4, 1.0, 0.7]   # green wisps on the map
+charted = true               # on the map from the start
+```
 
 The far mouth can be in the same galaxy, as a shortcut. Put a world that sells fuel near the
 far mouth: players come out with one jump's fuel.
+
+## Models from a 3D program
+
+A ship, a station or a creature can be a model you made yourself, drawn in place of the one the
+game would build. The game reads **glTF 2.0** files (`.glb`), the format Blender and most other
+3D programs export. It lights and shades a model as it does its own ships: by the system's star
+and the lamps of ships near it, in the spray shop's colours, worn on a second-hand hull, with
+flames out of its engines. The target panel shows it shaded and as a wireframe.
+
+The example plug-in has one: the Ice Cutter, sold in Sorrel's shipyard. Its file is
+`models/sorrel/cutter.glb`; open it in Blender (File → Import → glTF 2.0) to see how it's put
+together.
+
+Worlds aren't models. The game builds every world from its numbers: its `surface` (palette,
+oceans, clouds, cities, ice caps, air), its `shape`, `rings`, `habitats` and the `landscape` of
+its landing view. Use the [builder (F2)](#the-builder-f2) to make one and see each change as you
+make it, or paint its surface yourself: see [World maps](#world-maps).
+
+### Which program
+
+Any program that exports glTF 2.0 will do:
+
+| Program | Cost | How it exports |
+|---|---|---|
+| [Blender](https://www.blender.org) | Free, for macOS, Windows and Linux | File → Export → glTF 2.0, built in. The steps are [below](#in-blender-step-by-step). |
+| [Blockbench](https://www.blockbench.net) | Free | File → Export → Export glTF Model. Low-poly and blocky; an easy first ship. |
+| 3ds Max, Maya, Cinema 4D, Modo, Houdini | Paid | glTF export built in or as a plug-in, depending on the version. |
+
+If yours exports only FBX or OBJ, import that into Blender and export glTF from there.
+
+### The rules a model follows
+
+**Which way it faces.** Point the nose along glTF's front, +Z, with its top up, +Y. In Blender
+that means the nose points at -Y, toward you in the Front view (numpad 1), with the top up
+(+Z): the exporter's **+Y Up** setting turns it the rest of the way. A model that faces another
+way needs no turning: say which way its nose and its top point in the file with `nose` and `up`
+(below).
+
+**Size.** Any units. The game scales a ship or a creature so it's the hull's `length` long,
+nose to tail, and a station so it fills the station's `size`. Its middle is the middle of the box
+round it, wherever its origin is. Model it at about its real size anyway (a 20-metre skiff, 20
+Blender units long), so the engines' sizes read sensibly.
+
+**What players see.** The camera looks down on the flight plane, so a ship's top is what players
+see most. Put the detail there. The rest shows as it turns in the main menu.
+
+**Triangles.** Under 15,000 is kind to slower machines; above that the game warns you. The most
+it takes is 40,000 for a ship or a creature and 120,000 for a station. Quads and larger faces are
+fine; the export turns them into triangles.
+
+**Materials are known by their names** (any case, and anything may follow: `paint`,
+`Paint.hull`, `trim_stripes`):
+
+| Material name starts with | Drawn |
+|---|---|
+| `paint` | In the hull's `paint` colour, and the spray shop's. The material's own colour is ignored; its image, if it has one, is multiplied in, so a grey image of panels or decals takes the paint. The game's panel lines go over it (see `panels`). |
+| `trim` | The same, in the hull's `trim` colour. |
+| `engine` | The insides of the nozzles: they glow in the material's emission colour (or its base colour) and brighten with thrust. |
+| anything else | As it is: its base colour, metallic, roughness and emission (with its strength), times its base colour image and its emission image. Glass, bare metal, hazard stripes, running lights. |
+
+In Blender these are the Principled BSDF's Base Color, Metallic, Roughness, and Emission Color
+and Strength.
+
+**Images.** PNG or JPEG, at most four to a model, each at most 2048 pixels on a side; the game
+keeps them at 1024 at most. Only base colour and emission images are used: normal, roughness,
+metallic and occlusion maps are left out. Only the first UV map is read. Nothing is see-through:
+glass is drawn solid, so make it dark and glossy.
+
+**Smooth or flat.** The model's own normals are used, so Shade Smooth, Shade Auto Smooth and Shade
+Flat look as they do in Blender. A file with no normals is drawn flat.
+
+**Engines.** An empty named `engine…` (`engine`, `Engine.L`, `engine_main`) is where a flame
+comes out. Put it at the mouth of the nozzle; the flame always points straight back. Its
+**scale** is the flame's radius, in the model's own units: a nozzle 1.1 units across wants an
+empty scaled 0.55. (In Blender scale the empty itself, with S; its Display Size isn't exported.)
+Up to 16 engines burn. A ship with none flies with no flames.
+
+**Lamps.** An empty named `lamp…` is a lamp that lights what's round the ship: its own hull,
+ships near it, a world it flies over. Lamps shine only on a hull whose look has `lamps`, which
+says how many of them shine (up to 8), their colour and their reach (see
+[Lamps](reference.md#lamps)). Lit windows and running lights are materials with emission, not
+lamps.
+
+**Shadows.** A model's parts don't cast shadows on each other (nor do the game's own ships'). A
+little ambient occlusion baked into its colour image (in Blender, with Cycles as the render
+engine: Render Properties → Bake → Ambient Occlusion) gives it depth.
+
+**Not read.** Animations and rigs (the model is drawn as it stands in the file: the game moves
+its ships itself), cameras, the file's lights (use lamp empties), compressed meshes (Draco,
+meshopt) and images other than PNG and JPEG (KTX2, WebP).
+
+### Using it
+
+A hull takes its model in its `look`:
+
+```toml
+[ship.ice_cutter]
+name = "Ice Cutter"
+# ...as any hull
+look = { style = "human", length = 20.0, paint = [0.62, 0.70, 0.78], trim = [0.90, 0.42, 0.08], lamps = { count = 1, color = [1.0, 0.9, 0.7] }, model = { file = "models/sorrel/cutter.glb" } }
+```
+
+- `file`: from the plug-in's own folder. A `.glb` holds everything; a `.gltf` brings its `.bin`
+  and images, which must sit in the same folder or below it.
+- `nose` and `up`: which way its nose and its top point in the file (`+x`, `-x`, `+y`, `-y`,
+  `+z`, `-z`). The defaults, `+z` and `+y`, are glTF's own. Flies backwards? `nose = "-z"`. On
+  its side? Set `up`.
+- `panels`: the game's panel lines and patchy tint on the paint and trim. On unless
+  `panels = false`, for a model whose images have their own.
+- The look's `length` sets its size, `paint` and `trim` its colours, `style` the colour of its
+  flames and lamps (each people's own). `seed`, `parts` and `patchwork` are for the game's own
+  ships: a model ignores them, and outfits add nothing to it.
+- Shots leave a model as they leave the game's own ships: there's nothing to place for guns.
+
+A station takes one in its `station`; it turns about its `up`, with the station's `spin` and
+`lean`:
+
+```toml
+[body.wayhouse]
+kind = "station"
+# ...as any station
+station = { model = { file = "models/myplugin/wayhouse.glb" }, spin = 2.0, lean = 30.0 }
+```
+
+A creature takes one in its `look`. It still swims as the game's creatures do: whatever reaches
+out to its sides ripples up and down like fins, and whatever lies behind its `body` swings like a
+tail. Make it flat and broad, with a tail.
+
+Keep your models under `models/<your plug-in's id>/`. Files are looked for from the top layer
+down, so another plug-in's `models/sorrel/cutter.glb` replaces Sorrel's: that's how to give a
+ship a new model on purpose, and why a folder of your own keeps it from happening by accident.
+
+### In Blender, step by step
+
+These are Blender 4's names; Blender 3 has the same settings in much the same places.
+
+1. **Start.** File → New → General, and delete the cube. Press numpad 1 for the Front view.
+2. **Model** the ship with its nose toward you (-Y) and its top up (+Z), about its real size.
+   Mirror modifiers, arrays and bevels are fine: the export applies them.
+3. **Name the materials**: `paint` for the hull's main colour, `trim` for its second, `engine`
+   for the glowing insides of the nozzles, and anything else for parts in their own colours
+   (`glass`, `metal`, `light.port`). In the Material tab, set each one's Base Color, Metallic,
+   Roughness, and Emission for parts that glow.
+4. **Engines.** Shift+A → Empty → Sphere. Name it `engine.1`, move it to the mouth of a nozzle,
+   and scale it (S) to the nozzle's radius. One for each nozzle.
+5. **Lamps** (if it carries any): Shift+A → Empty → Plain Axes, named `lamp.1`, where the light
+   comes from.
+6. **Images** (if any): unwrap it (UV Editing), and plug an Image Texture into Base Color. Save
+   the images as PNG or JPEG.
+7. **Check** the Face Orientation overlay (Viewport Overlays): every face you can see should be
+   blue. Red faces are inside out: select them, Mesh → Normals → Recalculate Outside (Shift+N).
+8. **Export**: select the model and its empties, then File → Export → glTF 2.0 (.glb/.gltf):
+   - **Format**: glTF Binary (.glb).
+   - **Include**: Limit to Selected Objects (else everything in the scene comes too). Leave
+     Cameras and Punctual Lights off.
+   - **Transform**: +Y Up, on.
+   - **Data → Mesh**: Apply Modifiers, UVs and Normals, on.
+   - **Data → Material**: Materials Export; Images Automatic (PNG or JPEG).
+   - **Data → Compression**: off.
+   - **Animation**: off.
+
+   Save it in your plug-in as `models/<your plug-in's id>/<name>.glb`.
+9. **Use it**: add `model = { file = "models/<id>/<name>.glb" }` to the hull's `look`.
+10. **Try it**: check it (below), then play. With the builder (F2) open, **Reload models** after
+    each export shows the change at once.
+
+### Checking a model
+
+`--check-data` ([above](#checking-your-plug-in)) reads every model and says what's wrong:
+
+| It says | What to do |
+|---|---|
+| there's no `models/…` | The path is from the plug-in's own folder, and its case matters on Linux. |
+| should be a path from the plug-in's own folder | No `..`, no `C:\…` or `/Users/…`. |
+| isn't a glTF file | Export glTF 2.0 (.glb), not FBX, OBJ or a .blend. |
+| needs the glTF extension `KHR_draco_mesh_compression` | Turn Compression off in the export. |
+| has no triangles | Nothing was exported: select the model, or untick Limit to Selected Objects. |
+| has … triangles; the most for one is … | Cut it down: a Decimate modifier does it in Blender. |
+| … isn't a PNG or a JPEG, or is … pixels on a side | Save the images as PNG or JPEG, 2048 pixels on a side at most. |
+| uses more than 4 images | Put the textures together in fewer images (an atlas). |
+| nose … and up … lie along the same line | `up` must be square to `nose`. |
+
+And warns when something looks off: a model much wider than it is long (it flies sideways: set
+`nose`), a ship with no `engine…` empties, lamp empties on a hull with no `lamps` (or the other
+way round), see-through materials, maps that aren't used, animations.
+
+In the game:
+
+- **It flies backwards or sideways**: set `nose`. **It's on its side or upside down**: set `up`.
+- **Black patches, or you can see into it**: faces inside out (step 7).
+- **The spray shop doesn't change it**: name the materials `paint…` and `trim…`.
+- **No flames, or in the wrong place**: export the empties too (select them), name them
+  `engine…`, and scale the empty itself, not its Display Size.
+- **It looks faceted**: Shade Smooth or Shade Auto Smooth before exporting.
+- **The wrong size**: change the hull's `length`, not the model.
+
+## World maps
+
+A planet, a moon or a gas giant can wear pictures you made: its colours, its lights by night,
+its heights, its water and its clouds, painted or generated outside the game and wrapped round
+it. The game still lights it as it does its own worlds: by the system's star, with a soft
+terminator, the atmosphere's glowing rim, the shadows of its rings, a mirror's light and ships'
+lamps; clouds drift and shade the ground below them, water glints, and the landing dive goes
+into it as into any world.
+
+The example plug-in's moon, Sorrel, is painted this way: open its `maps` folder to see its five
+maps (made by a script, but any paint program would do).
+
+### Which program
+
+Anything that saves PNG or JPEG:
+
+| Program | Cost | Good for |
+|---|---|---|
+| [GIMP](https://www.gimp.org) or [Krita](https://krita.org) | Free, for macOS, Windows and Linux | Painting a map flat. GIMP's Layer → Transform → Offset (by half the width, wrap around) brings the seam to the middle to paint across it. |
+| [Blender](https://www.blender.org) | Free | Painting on the globe itself (Texture Paint on a UV sphere), and baking heights. The steps are [below](#in-blender-painting-on-the-globe). |
+| Photoshop, Affinity Photo | Paid | Painting a map flat, as GIMP. |
+
+Use only pictures you made or have the right to share: a plug-in carries its maps to everyone
+who installs it.
+
+### The rules a map follows
+
+**Its shape.** Every map is *equirectangular*, the usual way to flatten a globe: twice as wide as
+it is tall (2048 × 1024, say). Left to right is once round the world, west to east; the left and
+right edges meet behind it, at longitude 180, and the map's middle is longitude 0. Top to bottom
+is from the north pole to the south: the top row is all one point, the pole, and so is the
+bottom row.
+
+- **Make the edges meet.** Whatever runs off the right edge comes back on the left, or a line
+  shows down the world.
+- **Keep the poles plain.** The rows near the top and bottom are squeezed into a small cap, so
+  detail painted there pinches into a swirl. Plain ice, sea or cloud is safest.
+
+**Its size.** At most 8192 × 4096. The game keeps the colour map at most 4096 wide and the others
+at most 2048, so bigger only costs loading time. 2048 × 1024 is plenty for a world; a small moon
+looks fine at 1024 × 512. The other maps may be smaller than the colour map (Sorrel's are half
+its size), but should be the same shape.
+
+**PNG or JPEG**, 8 or 16 bits. Paint colours as they should look by full daylight, with no
+shading, shadows or highlights painted in: the game lights the world itself, from wherever its
+star is. Leave the atmosphere's haze out too (the world's `atmosphere` adds it), and clouds if you
+give a clouds map.
+
+| Map | What it is |
+|---|---|
+| `color` | The world's colours. **The only one needed.** With `over`, transparent where the game's own surface should show. |
+| `night` | Lights on the night side (cities, camps, lava), in their colours, on black. They show where the star doesn't reach, dimmed under clouds. |
+| `height` | Heights in grey: white the highest ground, black the lowest. The game shades the slopes as the light crosses them. A 16-bit PNG gives smoother slopes than 8 bits. |
+| `normal` | The slopes as a normal map instead (tangent space, OpenGL's way, green toward the north pole, as Blender bakes them; a DirectX normal map needs its green flipped). Give `height` or `normal`, not both. |
+| `water` | Where there's water, in grey: white water, black land. Water glints in the star's light, and the game's own city lights keep off it. |
+| `clouds` | Cloud cover: white where it's cloudy, black where it's clear (or a PNG that's transparent where it's clear). They drift slowly round the world and shade the ground. |
+
+### Using it
+
+A world takes its maps in its `surface`:
+
+```toml
+[body.sorrel]
+system = "amaranth"
+name = "Sorrel"
+kind = "moon"
+# ...as any world
+
+[body.sorrel.surface]
+seed = 526
+palette = "ice"
+atmosphere = [0.5, 0.7, 1.0]
+spin = 0.3
+tilt = 12.0
+maps = { color = "maps/sorrel.png", night = "maps/sorrel-night.png", height = "maps/sorrel-height.png", water = "maps/sorrel-water.png", clouds = "maps/sorrel-clouds.png", port = [14.0, 24.0] }
+```
+
+- Each map's path is from the plug-in's own folder. Files are looked for from the top plug-in
+  down, so keep your maps under a name of your own (`maps/sorrel.png`, or
+  `maps/<your plug-in's id>/…`).
+- `port = [latitude, longitude]`, in degrees, north and east positive: where on the map the port
+  stands. The landing view's ground takes the map's colour round it. The default, `[0.0, 0.0]`,
+  is the map's middle.
+- `relief`: how strongly `height` or `normal` shades the slopes. 1 as made, 0 flat, up to 4.
+- `over = true` lays the colour map over the game's own surface, which shows wherever the map is
+  transparent, with its own oceans, clouds and cities there. Paint just a great crater, a scar
+  or a single continent onto a world the game makes:
+
+```toml
+[patch.body.sela.surface]
+maps = { color = "maps/myplugin/crater.png", over = true }
+```
+
+The rest of `surface` still counts:
+
+- `atmosphere`, `spin` and `tilt` as for any world. `seed` also sets which way the world faces at
+  first.
+- `ice` draws the game's polar caps over the map: leave it out (0) unless you want them.
+- `clouds` and `cities` add the game's own clouds and city lights, unless the maps bring clouds
+  or night lights. Leave them out for a world whose maps say it all.
+- `palette` (with `ocean` and `cities`) still picks the landing view's style (coast, desert, ice,
+  city, lava or bare rock); a world's [`landscape`](reference.md#landscape) sets it outright, and its
+  `ground` and `rock` colours win over the map's.
+- `ocean` makes no water on a map: the `water` map does.
+
+### In Blender: painting on the globe
+
+Blender's UV sphere is already unwrapped the equirectangular way, so you can paint straight onto
+a globe and save the picture as a map.
+
+1. **Start.** File → New → General, delete the cube, and Shift+A → Mesh → UV Sphere. Right-click
+   → Shade Smooth.
+2. **An image.** Go to the Texture Paint workspace. In the tool settings, Texture Slots → + →
+   Base Color, 2048 × 1024 (untick Alpha unless you're painting a map to lay `over`).
+3. **Paint** on the sphere in the viewport, and on the flat image on the left. The image's top is
+   the sphere's top (+Z, the north pole).
+4. **Save**: Image → Save As, PNG, into your plug-in's `maps` folder.
+5. **Heights, night lights, water, clouds**: add another image for each (Texture Slots → +), paint
+   it the same way in grey (or in colours, for night lights), and save it.
+6. **Use it**: add `maps = { color = "maps/<name>.png" }` to the world's `surface`.
+7. **Try it**: check it (below), then fly there. With the builder (F2) open, **Reload maps** after
+   each save shows the change at once.
+
+### Checking maps
+
+`--check-data` ([above](#checking-your-plug-in)) reads every world's maps and says what's wrong:
+
+| It says | What to do |
+|---|---|
+| maps.color: there's no `maps/…` | The path is from the plug-in's own folder, and its case matters on Linux. |
+| should be a path from the plug-in's own folder | No `..`, no `C:\…` or `/Users/…`. |
+| isn't a PNG or a JPEG | Save or export it as one: not WebP, TIFF, EXR or a paint program's own format. |
+| is … ; the most is 8192x4096 | Scale it down: the game keeps at most 4096 pixels across. |
+| give `height` or `normal`, not both | Keep one. |
+| maps.relief is … / maps.port is … | `relief` goes from 0 to 4; `port` is a latitude from -90 to 90 and a longitude from -180 to 180. |
+
+And warns when something looks off: a map that isn't twice as wide as it's tall (it's stretched
+round the world), maps of different shapes, `relief` with nothing to shade, and maps on a body
+that isn't a world (a station draws its own).
+
+In the game:
+
+- **A line down the world**: the map's left and right edges don't match.
+- **A swirl or pinch at the top or bottom**: detail near the poles; paint them plainer.
+- **It looks flat**: give it a `height` map, or raise `relief`. **Too craggy**: lower `relief`.
+- **White caps over the map**: the world's `ice`; leave it out.
+- **Lights on the day side, or none at night**: night lights show only where the star doesn't
+  reach; under an ultraviolet star, everywhere.
+- **The landing view's ground is the wrong colour**: set `port` to where the port stands on the
+  map, or the world's `landscape.ground`.
 
 ## Sharing a plug-in
 

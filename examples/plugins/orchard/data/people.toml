@@ -1,0 +1,81 @@
+#:schema https://raw.githubusercontent.com/tagban/EV-Zenith/main/docs/plugins/schema.json
+
+# Who lives here: one government, the raiders it fights, and one people.
+
+[faction.grafters]
+name = "Grafters' Guild"
+color = [0.95, 0.55, 0.66]
+enemies = ["cankers"]
+standing = 5.0
+description = "The growers' guild: it keeps the seed banks, builds the ships, sets the price of cider and flies the hornets that keep the lanes clear."
+
+[faction.cankers]
+name = "The Cankers"
+color = [0.62, 0.48, 0.22]
+enemies = ["grafters"]
+standing = -40.0
+description = "Growers whose orchards failed, and who took to the lanes to take other people's harvests instead."
+
+# A people: the player is one of them. With a scenario `starts` entry for it, a new game asks
+# the player to pick (here there's only one to pick).
+[species.grower]
+name = "Grower"
+plural = "Growers"
+order = 1
+knack = "Grafting, hauling, and patience"
+look = [0.92, 0.66, 0.70]
+government = "grafters"
+standing = { grafters = 5.0 }
+# How the game draws them: the faces of their captains, and the ships and stations they build
+# (hulls whose `look.style` is "grower") are drawn the way one of the game's own peoples' are.
+drawn_as = "aumari"
+about = "The growers came to the Orchard on seed ships, three generations ago, and have been planting ever since. They measure time in harvests, trust anyone who keeps a tree alive, and build their ships round and roomy, like seed pods."
+
+# The interface's colours: a theme. The scenario starts with this one (`theme`).
+[theme.blossom]
+name = "Blossom"
+order = 1
+color = [0.95, 0.44, 0.60]
+
+[theme.leaf]
+name = "Leaf"
+order = 2
+color = [0.40, 0.80, 0.34]
+
+# ----- Goods -------------------------------------------------------------------------------------
+
+[commodity.cider]
+name = "Cider"
+base_price = 90
+description = "Pressed and sealed in casks on Medlar. Everyone drinks it; everyone has opinions about it."
+
+[commodity.seed_stock]
+name = "Seed Stock"
+base_price = 160
+description = "Seeds and cuttings from the banks on Sloe, packed cold."
+
+[commodity.pollen]
+name = "Pollen"
+base_price = 240
+description = "Sorted and dried in Russet's pollen houses, for hand-setting fruit where the bees won't go."
+
+[commodity.timber]
+name = "Timber"
+base_price = 60
+description = "Old orchard wood, cut and seasoned. Hulls, crates, houses."
+
+[commodity.tools]
+name = "Grafting Tools"
+base_price = 310
+description = "Knives, clamps and growth gels from the Graft Yard."
+
+[commodity.flint]
+name = "Flint Grit"
+base_price = 40
+description = "Rock from the Bramble belt, crushed for the orchards' soil."
+
+# Words to make up ship names from (the list `ships` is the one the game uses by default).
+[names.ships]
+first = ["Late", "Bitter", "Second", "Golden", "Patient", "Windfall", "Pressed", "Frost", "Low", "Green", "Honest", "Bright"]
+second = ["Harvest", "Bough", "Graft", "Cutting", "Season", "Orchard", "Blossom", "Root", "Furrow", "Pruning", "Cask"]
+whole = ["Just Ripe", "Fallen Fruit", "Cider Moon", "The Last Pick"]

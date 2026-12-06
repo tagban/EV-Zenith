@@ -3,6 +3,25 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "additionalProperties": false,
   "definitions": {
+    "Community": {
+      "additionalProperties": false,
+      "description": "Where a game's players talk: shown in the main menu's corner and in Settings → Community.",
+      "properties": {
+        "name": {
+          "description": "The link's words, as players see them, like \"The Orchard's growers' board\".",
+          "type": "string"
+        },
+        "url": {
+          "description": "Where it goes: a web address starting `https://` (a Discord invite, a forum, a page).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "url"
+      ],
+      "type": "object"
+    },
     "ModInfo": {
       "additionalProperties": false,
       "properties": {
@@ -14,6 +33,19 @@
           },
           "type": "array"
         },
+        "bug_reports": {
+          "default": true,
+          "description": "Whether F1 (and Settings → Community) sends a bug report to the game's makers, naming the conversion and its version: bugs in the engine are theirs to fix. A total conversion may set it false to turn reports off. Default true.",
+          "type": "boolean"
+        },
+        "community": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Community"
+            }
+          ],
+          "description": "A total conversion's own community (`{ name = \"…\", url = \"https://…\" }`), linked in place of the game's Discord server in the main menu's corner and in Settings → Community, and from the bug report window for problems with the conversion's own content."
+        },
         "description": {
           "default": "",
           "description": "What it adds or changes.",
@@ -21,6 +53,10 @@
         },
         "id": {
           "description": "The plug-in's id: lowercase, with underscores; other plug-ins name it in `requires`.",
+          "type": "string"
+        },
+        "logo": {
+          "description": "A total conversion's own logo, shown in place of the game's on the loading screen and the title card, and as the window's icon: a PNG in its folder (a path from it, like `logo/logo.png`), about square (no more than twice as wide as tall, or as tall as wide), 32 to 2048 pixels a side; 512 × 512 is plenty. Give a logo, a wordmark or both: with either, the game's own are left out.",
           "type": "string"
         },
         "name": {
@@ -43,6 +79,10 @@
         "version": {
           "default": "",
           "description": "Its version, numbered as you like.",
+          "type": "string"
+        },
+        "wordmark": {
+          "description": "A total conversion's own wordmark, its name in letters, shown under its logo on the loading screen and the title card and at the top of the main menu: a PNG in its folder, at least as wide as it's tall (up to 16 times), 16 to 4096 pixels a side; about 1600 × 250 suits. Transparent round the letters, which should be light: the screen behind is dark.",
           "type": "string"
         }
       },
