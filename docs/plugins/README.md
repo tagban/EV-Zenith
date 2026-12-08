@@ -1081,6 +1081,30 @@ weapon can be made a secondary, or a missile launcher made a primary, with `seco
 secondary = true      # on F, not Space
 ```
 
+**Rocks, stray fire and aim.** A bolt or beam stops at the first asteroid or piece of junk in its
+way (the weapon's `explosion` goes off there), so a belt is cover. A shot hits any ship it meets
+but its own side's (friends, allies, and the player's own escorts and fighters), not only the one
+it was fired at; a stray hit angers only the ship it hit, and costs no standing. Missiles flying
+among rocks lose their lock now and then and fly on wild. An outfit's `jammer` (0 to 1) turns that
+share of the homing weapons fired at its ship aside; several add up, to the rules' `jam_most` at
+most:
+
+```toml
+[outfit.sorrel_chaff_pod]
+name = "Chaff Pod"
+price = 9000
+space = 2
+max = 3
+jammer = 0.25     # a quarter of missiles lose the ship
+```
+
+How easy all this is lives in the scenario's rules, `[scenario.<id>.rules.gunnery]`: how near the
+nose the player's fixed guns help onto the target's lead (`assist`, degrees; 0 for none), how much
+wider than a ship the player's shots hit (`margin`), how far off other ships aim by role
+(`aim_patrol`, `aim_pirate`, `aim_trader`, degrees), the jammers' cap (`jam_most`) and how much
+rocks muddle missiles (`muddle`, a chance a second for each piece within `muddle_reach`). A total
+conversion can make its fights as hard or as kind as it likes.
+
 **Fighter bays.** A weapon with `kind = "bay"` launches ships instead of shots: each time it fires,
 one of the fighters aboard (its `ammo`, an outfit) flies out as a ship of the hull it `launches`.
 `holds` is how many fighters each bay takes, and the outfitter sells no more than the bays hold.

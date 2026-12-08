@@ -1264,6 +1264,7 @@ Equipment for a ship. Numbers add to the hull's for each one fitted.
 | `fuel_regen` | number | optional | Fuel gathered a second in flight (a fuel scoop). |
 | `mining` | number | optional | Mining gear: tons of ore a second it cuts from a rock. A ship with any can catch a rock just ahead of its nose (G), hold it there while it's mined, and zap what's left. The ore goes in the hold. |
 | `hardened` | true or false | optional | Hardens the ship's computers against a flare star's pulse (see `Flare`): a ship with it flies on while everything round it goes dark. |
+| `jammer` | number | optional | A homing jammer: the share of the homing weapons (missiles and torpedoes) fired at the ship that it turns aside, each rolled once as it's fired; a jammed one loses its target a moment later and flies on wild. Several jammers add up (each turning aside a share of what the others let by), to at most `rules.gunnery.jam_most`. |
 | `jump_trail` | [JumpTrail](#jumptrail) | optional | Gives the ship a trail as it jumps out (and its burn), over the hull's own. |
 | `max` | whole number | optional | The most one ship can carry. Absent: as many as fit. |
 | `sold_by` | list of text | optional | Sold only at the ports of these governments (faction ids). Empty: at any outfitter with the tech. |
@@ -1479,6 +1480,22 @@ The scenario's own rules of play, so a total conversion can change them.
 | `hire_fee` | number | default 0.08 | A hired pilot's fee, up front, as a share of their hull's price (unless their `hire` names one). |
 | `hire_wage` | number | default 0.004 | A hired pilot's wage, a day, as a share of their hull's price (unless their `hire` names one). |
 | `raiders` | [Raiders](#raiders) | optional | How raiders measure up against the pilot: fewer and weaker for a pilot still learning, more and stronger as they make a name for themselves. |
+| `gunnery` | [Gunnery](#gunnery) | optional | How well ships shoot, and what turns shots and homing weapons aside. |
+
+### Gunnery
+
+How well ships shoot, and what turns shots and homing weapons aside. Bolts and beams stop at the first ship or rock they meet, whoever's it is, except their own side's.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `assist` | number | optional | The player's fixed guns fire at their target's lead (where it will be when the shot gets there) whenever that's within this many degrees of the nose. 0: always straight ahead. |
+| `margin` | number | optional | The player's bolts and beams hit a ship they pass this share of its size further out than its hull reaches (0.3: within 1.3 times its size). |
+| `aim_patrol` | number | optional | How far off the other ships aim, in degrees, by role: patrols and warships, raiders, and traders (about two shots in three land within this of where they meant). The error wanders as they fly, so misses come in runs. The player's turrets aim true. |
+| `aim_pirate` | number | optional |  |
+| `aim_trader` | number | optional |  |
+| `jam_most` | number | optional | The most of the homing weapons fired at one ship its jammers can turn aside, all together (an outfit's `jammer`). |
+| `muddle` | number | optional | A homing weapon flying among rocks or junk loses its target now and then: this likely, each second, for each piece within `muddle_reach` of it. Then it flies on wild, often into a rock. |
+| `muddle_reach` | number | optional |  |
 
 ### Raiders
 

@@ -4651,6 +4651,110 @@
       },
       "type": "object"
     },
+    "Gunnery": {
+      "additionalProperties": false,
+      "description": "How well ships shoot, and what turns shots and homing weapons aside. Bolts and beams stop at the first ship or rock they meet, whoever's it is, except their own side's.",
+      "properties": {
+        "aim_patrol": {
+          "default": 1.2000000476837158,
+          "description": "How far off the other ships aim, in degrees, by role: patrols and warships, raiders, and traders (about two shots in three land within this of where they meant). The error wanders as they fly, so misses come in runs. The player's turrets aim true.",
+          "format": "float",
+          "type": "number"
+        },
+        "aim_pirate": {
+          "default": 1.600000023841858,
+          "format": "float",
+          "type": "number"
+        },
+        "aim_trader": {
+          "default": 2.5,
+          "format": "float",
+          "type": "number"
+        },
+        "assist": {
+          "default": 5.0,
+          "description": "The player's fixed guns fire at their target's lead (where it will be when the shot gets there) whenever that's within this many degrees of the nose. 0: always straight ahead.",
+          "format": "float",
+          "type": "number"
+        },
+        "jam_most": {
+          "default": 0.5,
+          "description": "The most of the homing weapons fired at one ship its jammers can turn aside, all together (an outfit's `jammer`).",
+          "format": "float",
+          "type": "number"
+        },
+        "margin": {
+          "default": 0.3499999940395355,
+          "description": "The player's bolts and beams hit a ship they pass this share of its size further out than its hull reaches (0.3: within 1.3 times its size).",
+          "format": "float",
+          "type": "number"
+        },
+        "muddle": {
+          "default": 0.10000000149011612,
+          "description": "A homing weapon flying among rocks or junk loses its target now and then: this likely, each second, for each piece within `muddle_reach` of it. Then it flies on wild, often into a rock.",
+          "format": "float",
+          "type": "number"
+        },
+        "muddle_reach": {
+          "default": 180.0,
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "GunneryPatch": {
+      "additionalProperties": false,
+      "description": "How well ships shoot, and what turns shots and homing weapons aside. Bolts and beams stop at the first ship or rock they meet, whoever's it is, except their own side's.",
+      "properties": {
+        "aim_patrol": {
+          "default": 1.2000000476837158,
+          "description": "How far off the other ships aim, in degrees, by role: patrols and warships, raiders, and traders (about two shots in three land within this of where they meant). The error wanders as they fly, so misses come in runs. The player's turrets aim true.",
+          "format": "float",
+          "type": "number"
+        },
+        "aim_pirate": {
+          "default": 1.600000023841858,
+          "format": "float",
+          "type": "number"
+        },
+        "aim_trader": {
+          "default": 2.5,
+          "format": "float",
+          "type": "number"
+        },
+        "assist": {
+          "default": 5.0,
+          "description": "The player's fixed guns fire at their target's lead (where it will be when the shot gets there) whenever that's within this many degrees of the nose. 0: always straight ahead.",
+          "format": "float",
+          "type": "number"
+        },
+        "jam_most": {
+          "default": 0.5,
+          "description": "The most of the homing weapons fired at one ship its jammers can turn aside, all together (an outfit's `jammer`).",
+          "format": "float",
+          "type": "number"
+        },
+        "margin": {
+          "default": 0.3499999940395355,
+          "description": "The player's bolts and beams hit a ship they pass this share of its size further out than its hull reaches (0.3: within 1.3 times its size).",
+          "format": "float",
+          "type": "number"
+        },
+        "muddle": {
+          "default": 0.10000000149011612,
+          "description": "A homing weapon flying among rocks or junk loses its target now and then: this likely, each second, for each piece within `muddle_reach` of it. Then it flies on wild, often into a rock.",
+          "format": "float",
+          "type": "number"
+        },
+        "muddle_reach": {
+          "default": 180.0,
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
     "Habitats": {
       "additionalProperties": false,
       "description": "Habitats over a world. Spheres of every size sit on the bare ground, joined by walkways in a net, some with a lamp glowing on top; where a landing touches down (the daylit face turned to the viewer) stands the greatest of them, crowned with a dome. They're drawn with the world, lit as it is, and turn with it. Give the world no atmosphere and no clouds.",
@@ -7304,6 +7408,12 @@
           "format": "float",
           "type": "number"
         },
+        "jammer": {
+          "default": 0.0,
+          "description": "A homing jammer: the share of the homing weapons (missiles and torpedoes) fired at the ship that it turns aside, each rolled once as it's fired; a jammed one loses its target a moment later and flies on wild. Several jammers add up (each turning aside a share of what the others let by), to at most `rules.gunnery.jam_most`.",
+          "format": "float",
+          "type": "number"
+        },
         "jump_trail": {
           "$ref": "#/definitions/JumpTrail",
           "description": "Gives the ship a trail as it jumps out (and its burn), over the hull's own."
@@ -7497,6 +7607,12 @@
         "hull_regen": {
           "default": 0.0,
           "description": "Hull mended a second (repair drones). It works while the ship is disabled too, and gets it going again sooner.",
+          "format": "float",
+          "type": "number"
+        },
+        "jammer": {
+          "default": 0.0,
+          "description": "A homing jammer: the share of the homing weapons (missiles and torpedoes) fired at the ship that it turns aside, each rolled once as it's fired; a jammed one loses its target a moment later and flies on wild. Several jammers add up (each turning aside a share of what the others let by), to at most `rules.gunnery.jam_most`.",
           "format": "float",
           "type": "number"
         },
@@ -9329,6 +9445,10 @@
           "minimum": 0.0,
           "type": "integer"
         },
+        "gunnery": {
+          "$ref": "#/definitions/Gunnery",
+          "description": "How well ships shoot, and what turns shots and homing weapons aside."
+        },
         "hire_fee": {
           "default": 0.07999999821186066,
           "description": "A hired pilot's fee, up front, as a share of their hull's price (unless their `hire` names one).",
@@ -9437,6 +9557,10 @@
           "format": "uint32",
           "minimum": 0.0,
           "type": "integer"
+        },
+        "gunnery": {
+          "$ref": "#/definitions/GunneryPatch",
+          "description": "How well ships shoot, and what turns shots and homing weapons aside."
         },
         "hire_fee": {
           "default": 0.07999999821186066,

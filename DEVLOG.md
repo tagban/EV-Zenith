@@ -4,6 +4,39 @@ What went into the game, newest first: the same posts as the #devlog channel on 
 [Discord server](https://discord.gg/2QEsyj9SAu). A build's number counts every change made to the game so
 far; a download's is in its details (Get Info on a Mac, Properties on Windows).
 
+## Build 150 · 7 December 2026
+
+Eight updates since the last dev log. The first six went out in the 0.5.2 demo; the last two are in 0.5.3, out now.
+
+**1 · Sides you join, and mercenary companies** `5097669`
+- Rise through a government's ranks. An oath swears you to one side for good, and its enemies against you.
+- Three mercenary companies hire out to anyone, with contracts, rivalries and wings to fly with or against.
+
+**2 · Follow a fleeing ship into its jump** `d583164`
+- When a ship you're fighting jumps away, press P (or J) to follow it down its trail and hunt it before it drops out.
+
+**3 · A criminal record, and raiders you can join** `e295d52`
+- Every government keeps a record of your crimes against its ships. Enough, and its ports turn you away and its warships hunt you.
+- The Unlit raiders take on the bold: crews raiding in your name, raiders of note who team up with you or compete, and Pitch, their haven, where someone clears your record for a price.
+
+**4 · The frontier** `896c78a`
+- Star maps at the outfitter, three more systems in the Skerry, and two new galaxies: the Floe, of ice, and the Tarn, of water, where you dock under the sea. Worlds of fire glow from space.
+
+**5 · Outsiders not welcome** `01c3c17` `e28ab8c`
+- Some governments, systems and ports don't trust strangers: they turn you away, charge you more, keep their bars and yards shut, or warn you off and fire.
+
+**6 · Total conversions, and The Orchard** `43c8db9` `5a3f599` `0ec4b9f` `ea2e00b`
+- A plug-in can now replace the whole game, with its own logo and community link. The Orchard, a small game of its own, shows how, with a farm where you drive a tractor and shake apples off the trees.
+
+**7 · Graphics that load on Windows again** `b45bce1`
+- On many Windows PCs 0.5.2 stopped while getting its graphics ready. That's fixed, and the first start after an update takes about half as long on a Mac.
+
+**8 · Fairer fights** `b8722c3`
+- Asteroids stop bolts and beams, and missiles lose their lock among rocks. The Homing Jammer turns aside a third of the missiles fired at you.
+- Stray shots hit whoever they meet. Your forward guns help onto a target's lead, the dearer ships come with turrets, and other ships miss more.
+
+Also: notes, tests and tools.
+
 ## Build 123 · 6 December 2026
 
 Eight updates since the 0.5.1 demo. All of them will be in the 0.5.2 demo, coming soon.
