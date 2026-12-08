@@ -186,7 +186,9 @@ flying it); the game says what does.
 A plug-in can change one record, a whole corner of the galaxy, or everything. With
 `replaces_base = true` in its `mod.toml` it's a **total conversion**: a game of its own on the
 same engine. None of the base game's records load (no systems, ships, factions, missions,
-people, themes, music or tips), and it brings its own from scratch. The base game's *files*
+people, themes, music or tips), and it brings its own from scratch. (The builder's starting
+looks, `preset` records, are the one exception: they're the builder's, not the game's, so they
+stay on its palette under a conversion, beside the conversion's own.) The base game's *files*
 are still there underneath, so a conversion's records can name them (its sounds can be the base
 game's `sounds/effects/bolt.wav`) until it brings its own.
 
@@ -208,7 +210,9 @@ the title card show its own blossom and **THE ORCHARD** in place of the game's l
 landed on Medlar with a crate of cuttings for Sloe, one jump away. To go back to the base game,
 take the folder out again (see [Turning plug-ins on and off](#turning-plug-ins-on-and-off-and-switching-games)).
 
-**To start your own,** copy the `orchard` folder, give it a new `id` and `name` in `mod.toml`,
+**To start your own,** begin one in the builder (F2, **Start clean…**: see
+[the builder](#the-builder-f2)), which makes an empty galaxy with one system and a ship and saves
+it as a conversion; or copy the `orchard` folder, give it a new `id` and `name` in `mod.toml`,
 and change it a file at a time, running `--check-data` as you go: every reference is checked, so
 a ship that names an outfit you've taken out, or a system linked to one that isn't there, is
 reported with its file and record.
@@ -252,7 +256,9 @@ made in.
 of the base game; move it out (or start with `--no-plugins`) to play the base game again. If two
 are there, the one that loads last wins. Plug-ins can sit on top of a conversion, but one written
 for the base game that changes its records (`[patch.ship.tern]`) won't find them: a plug-in made
-for a conversion names it in `requires`.
+for a conversion names it in `requires`. (The builder's own `builder` folder is the one
+exception: it's left out while a conversion is there. Under a conversion, the builder saves into
+the conversion's own folder.)
 
 Some things are still the engine's own: the seven ways of drawing a people, the kinds of star
 and landing view, the interface's layout and words, and the keys.
@@ -407,9 +413,86 @@ and systems you made, whole, and your changes to everything else, as patches. It
 plug-in: open its `data/builder.toml` to see what you made, copy it into your own plug-in, or
 share the folder as it is.
 
+**Start clean, or start from ours.** The top of the panel says what you're working on: *the
+game's own data* (everything above: your changes are a plug-in laid over the base game), or a
+game of your own. **Start clean…** begins a [total conversion](#total-conversions): give it a
+name and pick its first system's look, and the game you're flying is swapped at once for a new
+one with an empty galaxy (named after it, marked `home`), that one system to stand in, a plain
+hull to fly (the *Pathfinder*) and a scenario that starts there. Nothing of the base game's
+records loads under it but its sounds, which it brings along as its own so landing and taking
+off are heard; the palette of starting looks is still there (a conversion keeps the starting
+looks beneath it, beside its own). Lay out its galaxy, design its systems, and **Save as
+plug-in**: it's written into a folder of its own in your plug-ins folder, named after it, with
+`replaces_base = true` in its `mod.toml`. While that folder is there, the game starts in your
+conversion, and the builder saves into its folder; take the folder out to play the base game
+again. **Back to the game's own** returns to the game you were flying before you started clean
+(a conversion not yet saved is let go). The builder's own `builder` folder (your changes to the
+base game) is left out while a conversion is in the plug-ins folder, since what it changes
+isn't there.
+
+**Generate…** makes things from a few inputs, rolled from a seed, in the game's own data or a
+game of your own alike. In the **galaxy layout** it generates systems: how many, how far they
+spread on the map and in what shape (a cluster, a ring, spiral arms or a chain), how many lanes
+beyond the fewest that join them all, the share with a port, how many worlds each has, a colour
+their skies lean toward and how far, which star, sky and world looks they're made from (click
+swatches to pick some; none picked means any) and who lives at their ports (peoples of the game,
+or new peoples drawn as one of the seven, named by the dice and made with the galaxy). The new
+systems are scattered round the system picked on the map (or the middle of the galaxy), clear of
+the systems and lanes already there, and joined to them by lanes that never cross another. In
+the **flying view** or the **system layout** it generates the system you're in: its star, its sky
+and its worlds, on orbits clear of the worlds it keeps (the worlds the builder made there go
+first; the game's own stay). **Generate** makes it as one step of undo; **Reroll** picks another
+seed and generates again, and while the last roll is still the last thing you did, a new roll
+replaces it rather than piling up. The same inputs and seed always make the same thing. What it
+makes is ordinary records, named and described as a start: rename them, move them, change any
+field afterwards, as with anything else.
+
+**Ships and stations** is a fourth view: a hull, or a station, turning beside what it's made
+from, with its record in the panel. Pick a hull or a station at the top (or click a station's
+chip), or **+ New hull** for one of your own, built the way the people beside it builds. A
+hull's **people** sets the whole way it's drawn; its **seed** picks the generator's choices
+(**Reroll** for another ship of the same kind); then its **length**, **paint** and **trim**; its
+**parts** (how many engines, pods and decks of lit windows, which wings, a fin, and the fittings
+outfits add, each drawn its people's way; *as built* leaves one to the generator); **lamps** that
+light what's round it in flight (how many, their colour, how bright, how far); and pieces
+**patched** on from other peoples' ships. A station's **plan** (a wheel, a spindle or a frame
+still being built), **people**, **seed**, **paint**, **trim** and **lights** (or its builders'
+own), and how it **spins** and **leans**. Drag the picture to turn it. Every change is an
+ordinary change to the record, undone like any other, and ships flying in the game are built
+again as you go. Price, speed, guns and every other field are in the panel beside it.
+
+A hull's **Pieces** are [placed by hand](reference.md#piece): **Add** a hull section, a
+pod, a block, a wing, a fin, an engine, a turret, a dish, a canopy or a lamp, pick one (it
+blinks in the picture), and slide where it is, how big, how it's turned; mirror it to the other
+side, finish it, give it sides or a taper, or draw it another people's way; **Copy** it or
+**Take away**. They go on top of the hull its people build, or tick **Only the pieces** to build
+the ship from them alone (it starts you with a body, a nose, engines and a canopy).
+
+**Outfits** are on the same page: pick one at the top, or **+ New outfit** for one of your own
+(sold at once at every outfitter up to its tech). It's shown fitted to a hull you choose. Beside
+it: its **name**, **price**, **space**, **mass**, **tech**, how many one ship may carry and its
+**description**, as the outfitter shows them; how it's **drawn on the hull** (one of the
+fittings each people draws its own way, **its own pieces**, or not at all: with its own, how it
+**attaches**, how long it is, and its pieces, added and changed as a hull's are); its **weapon**, and that weapon's
+numbers (kind, damage, reload, range, shot speed, energy, spread, a turret or not, the shot's
+colour and brightness): **A weapon of its own** copies the one it fits, so changing it changes
+no other outfit; **what it adds** (shields, hull, energy, thrust, cargo, fuel, berths, mining
+and the rest); and **where it's sold**, with the outfitters that list it now: only at certain
+ports, only by certain governments, only to captains with the standing.
+
+At the top of its controls, **Model file** draws the hull or station from a
+[model of your own](#models-from-a-3d-program) instead: pick any `.glb` or `.gltf` under a
+plug-in's `models` folder (or *its people's builders* to go back), and which way its nose and top
+face. **Export as a model file** writes the hull or station as the game builds it into a `.glb`
+in the builder's folder (`models/builder/<id>.glb`, never over a file that's there), to start
+from in Blender or any 3D program; **Draw the hull from it** then uses that file. While the
+builder is open, a model file in use that changes on disk is read again within a second, so
+exporting from your 3D program over the file shows the change at once.
+
 **Reload models** (there when a plug-in brings [models](#models-from-a-3d-program) or
 [world maps](#world-maps); it says **Reload maps** or **Reload models and maps** as fits) reads
-every model and map file again, so you can export from your 3D program or paint program and see
+every model and map file again (models in use are read again on their own as they change; maps
+want this), so you can export from your 3D program or paint program and see
 the change without starting the game again. If the new file has something wrong with it, the
 builder says what, and the last good one stays.
 
@@ -587,6 +670,28 @@ landscape = { style = "underwater", depth = 180.0, lamps = [0.35, 1.0, 0.85] }
 **Numbers.** The number keys pick a system's worlds, 1 to 9. A body's `order` gives its number
 (`order = 1` makes it the system's main world); without one, worlds with a port come first, then
 stations with a port, then the rest, the inner ones first.
+
+**Keys in words.** Players can change every key, and fly with a game controller, so a text that
+says "press L" may be wrong for them. Write `{key:<act>}` instead and the game names whatever
+they have for it now: `press {key:land}` reads "press L" on the keyboard as it came, "press B" with
+an Xbox controller in hand, and `press {key:autoland}` reads "hold B" there (a long press). It
+works in a hail's `text`, a mission's `offer`, `accept`, `done` and `fail`, and an outfit's
+`description`. The acts:
+
+| Act | On the keyboard as it came |
+|---|---|
+| `turn_left`, `turn_right`, `thrust`, `reverse` | the arrows (or A, D, W, S) |
+| `fire`, `fire_secondary` | Space, F |
+| `secondary_next`, `secondary_previous` | Z, Shift+Z |
+| `target_next`, `target_previous`, `target_hostile` | T, Shift+`` ` ``, R |
+| `target_action`, `target_take` | none: a controller's (fire, or board a disabled ship; take it over) |
+| `board`, `capture` | B, Shift+B |
+| `world_next`, `world_previous`, `world_1` … `world_9` | Tab, Shift+Tab, 1 … 9 |
+| `hail`, `orders`, `climb`, `mine`, `demand` | H, E, C, G, Y |
+| `land`, `autoland` | L, Shift+L |
+| `map`, `jump`, `autojump`, `follow` | M, J, Shift+J, P |
+| `zoom_in`, `zoom_out` | =, - |
+| `menu`, `report`, `builder` | Esc, F1, F2 |
 
 **Asteroids and junk.** A system's `fields` fill it with rocks and old satellite parts. A field is
 a belt round the star (`radius`, `width`, and a `span` of angles for an arc) or a cloud round one
@@ -931,6 +1036,58 @@ patchwork = ["human", "vey"]
 
 Its captain, when it hails, is any of the peoples its pieces came from.
 
+**Ships designed by hand.** A hull's `look.pieces` are pieces you place yourself, each a
+[Piece](reference.md#piece): a hull `section` (narrowing to a point with `taper = 0`, for a
+nose), a `pod`, a `block`, a `wing` or a `fin` (its tip shorter by `taper`), an `engine` (its
+people's nozzle and flame), a `turret`, a `dish`, a `canopy` and a `lamp`. Each has a place
+(`at`: right, up and back), a `size` (across, high and long), a `turn` (degrees about up, across
+and along), and may be `mirror`ed on the other side, finished in `paint`, `trim`, `dark`,
+`metal`, `glass` or `glow`, given a number of `sides`, and drawn another people's way. Places
+and sizes are in hull lengths, so the pieces grow and shrink with `length`. They're drawn on top
+of the generator's hull; with `generated = false`, they're all there is: the ship is all your
+own, lit, panel-lined and worn like the game's own, and the spray shop repaints its paint and
+trim. The builder's **Ships and stations** page places them with sliders, as you watch:
+
+```toml
+[ship.kite.look]
+style = "human"
+length = 26.0
+paint = [0.82, 0.82, 0.80]
+trim = [0.95, 0.62, 0.18]
+generated = false
+pieces = [
+  { kind = "section", at = [0.0, 0.0, 0.17], size = [0.14, 0.1, 0.66] },
+  { kind = "section", at = [0.0, 0.0, -0.33], size = [0.14, 0.1, 0.34], taper = 0.15 },
+  { kind = "canopy", at = [0.0, 0.05, -0.22], size = [0.07, 0.05, 0.14] },
+  { kind = "engine", at = [0.05, 0.0, 0.44], size = [0.07, 0.07, 0.12], mirror = true },
+  { kind = "wing", at = [0.06, -0.01, 0.16], size = [0.36, 0.02, 0.3], taper = 0.35, mirror = true },
+  { kind = "fin", at = [0.05, 0.04, 0.38], size = [0.015, 0.15, 0.16], turn = [0.0, 0.0, 22.0], mirror = true },
+  { kind = "pod", at = [0.41, -0.01, 0.2], size = [0.035, 0.035, 0.24], mirror = true, finish = "trim" },
+]
+```
+
+**Hardpoints: where outfits attach.** A hull's `look.hardpoints` say where its outfits go, each
+a [Hardpoint](reference.md#hardpoint): what it `takes` (outfits that attach `fixed`, as a
+`turret`, on a `pylon` or `flush`), where it is (`at`, in hull lengths, as pieces are), and
+whether it's a pair, `mirror`ed on the other side. Outfits fill them in turn, one each: first
+those drawn their own way (an outfit's `look`, at the first free hardpoint of the kind it
+attaches), then the fittings each people draws: a gun or a beam at a `fixed` one, a turret at a
+`turret` one, a launcher at a `pylon` one. On a generated hull, an outfit that finds none is
+drawn where its people puts it; on a hull of pieces alone (or a
+[model](#models-from-a-3d-program) without hardpoints) it isn't drawn. And the shots start there:
+fixed guns fire from the `fixed` and `flush` hardpoints, taking turns, turrets from the `turret`
+ones and missiles from the `pylon` ones. The builder's page adds them, moves them with sliders
+and draws what each takes, the one you pick blinking.
+
+```toml
+[ship.kite.look]
+# ...as above, then
+hardpoints = [
+  { takes = "fixed", at = [0.3, 0.0, 0.12], mirror = true },   # out on the wings
+  { takes = "turret", at = [0.0, 0.06, 0.05] },                 # on the back
+]
+```
+
 **Ship lamps.** A hull can carry lamps that shine in every direction and cast real light: on its
 own hull, on ships flying near it, on the dust it passes, and on a world below it (a pool of
 light on the ground, and the real thing as it dives in to land). Aura hulls always carry them;
@@ -1026,6 +1183,26 @@ drive = { reach = 2, fuel = 1.5, engage = "The {drive} spools up: two lanes in o
 
 **Sold in one place.** An outfit's `sold_at` names the ports that sell it (body ids), whatever their
 tech level, and nowhere else sells it: `sold_at = ["sorrel"]`.
+
+**Drawn its own way.** An outfit's `part` is one of ten fittings each people draws its own way.
+Its [`look`](reference.md#fittinglook) draws it with pieces of its own instead, the same
+[pieces](reference.md#piece) a hull is built from, in lengths of the fitting, its front toward
+the ship's nose. `attach` says how it sits, which says where it goes on each hull (at the hull's
+first free [hardpoint](reference.md#hardpoint) of that kind, if it has any): `fixed`
+(a pair along the sides, where fixed guns go), `turret` (on the hull's back), `pylon` (raised on
+a strut, where launchers go), `flush` (set into the sides) or `inside` (not drawn). On the left
+side it's mirrored; a second outfit that attaches the same way sits behind the first.
+
+```toml
+[outfit.sorrel_ice_plate]
+# ...as any outfit
+part = "armor"                    # still drawn so, where its look can't go
+look = { attach = "flush", length = 6.0, pieces = [
+    { kind = "block", at = [0.0, 0.0, 0.0], size = [0.2, 0.3, 0.95], finish = "glass" },
+    { kind = "block", at = [0.0, 0.16, 0.0], size = [0.22, 0.05, 1.0], finish = "trim" },
+    { kind = "block", at = [0.0, -0.16, 0.0], size = [0.22, 0.05, 1.0], finish = "trim" },
+] }
+```
 
 **Used up as it's bought: star maps.** An outfit with `on_buy` effects isn't fitted: buying it
 does what its effects say, once, and it's gone (it takes no space and can't be sold back). The
@@ -1146,6 +1323,18 @@ player's crew against its crew. A hull's `crew` is how many fight for it (absent
 true` means it can't be taken at all. A ship taken flies with the player as an escort, crewed by
 their own people and paid nothing; the repair yard mends it with the player's ship. Taking a
 ship angers its government, and a crew that has fought the player off once won't give up.
+
+**Escorts on jobs of their own.** Each mission computer marks at most one of the jobs it posts as
+one an escort of the player's can run for them. Only cargo and passenger runs can be; a mission's
+`contract` says whether its jobs may (absent: those posted on the mission computer that aren't
+`once`; `contract = false` keeps a mission for the player alone). At a port whose government
+thinks well enough of the player, an escort is sent on it: gone a day a jump each way, it falls in
+with the player at their next landing after that, bringing their share of the pay. The scenario's
+rules set the terms, `[scenario.<id>.rules.contracts]`: `share` (the player's profit, after the
+escort's fuel and expenses: 0.15) and `standing` (with the port's government, 20).
+
+Escorts' holds also carry the player's trade goods, bought into the player's own hold first; goods
+aboard an escort away on a job can't be sold until it's back.
 
 **A blinding star.** A star with `look = "blaze"` (Candor's) blinds: a white-hot disc, a great
 corona with long spikes, glare over the whole view, and worlds and ships lit hard with black
@@ -1288,7 +1477,8 @@ when = "standing.harbor_league >= 10 and not flag.lamp_run_done"
 ```
 
 - Names: `credits`, `day`, `standing.<faction>`, `flag.<name>` (1 if set, else 0),
-  `done.<mission>` (times done), `jobs` (missions under way), `cargo_free`, `berths_free`,
+  `done.<mission>` (times done), `jobs` (missions under way), `cargo_free`, `berths_free`
+  (room for a job's cargo and passengers across the player's fleet, escorts included),
   `species.<id>` (1 if the player is one), `code.<id>` (1 if the player carries that ID code),
   `wear` (how worn the player's ship is, 0 to 1), `job.<mission>` (1 if that mission's job is
   under way), `job_here.<mission>` (1 if it's under way and ends in the system the player is in),
@@ -1986,8 +2176,8 @@ chasers follow, goes round its `repeat` for as long as the chase lasts, and fade
 The game plays two sounds by their ids: `land`, as the ship comes down to a world, and
 `take_off`. Players set music, ambience and effects volumes in Settings.
 
-**What a plug-in can't do yet:** bring its own 3D models or pictures (everything is drawn by the
-game from the data), or change how things behave beyond what the fields allow.
+**What a plug-in can't do yet:** change how things behave beyond what the fields allow. (It can
+bring its own [3D models](#models-from-a-3d-program) and [world maps](#world-maps).)
 
 ## Galaxies and wormholes
 
@@ -2197,6 +2387,12 @@ says how many of them shine (up to 8), their colour and their reach (see
 [Lamps](reference.md#lamps)). Lit windows and running lights are materials with emission, not
 lamps.
 
+**Hardpoints.** Empties named `fixed…`, `turret…`, `pylon…` or `flush…` (`fixed.L`,
+`turret.1`) are the ship's [hardpoints](reference.md#hardpoint): where its outfits are drawn and
+its guns fire from. Two of a kind mirrored across the middle (`fixed.L` and `fixed.R`) are a
+pair, taking one outfit between them. A hull's `look.hardpoints`, if it lists any, are used
+instead. Without either, a model draws none of its outfits.
+
 **Shadows.** A model's parts don't cast shadows on each other (nor do the game's own ships'). A
 little ambient occlusion baked into its colour image (in Blender, with Cycles as the render
 engine: Render Properties → Bake → Ambient Occlusion) gives it depth.
@@ -2246,6 +2442,20 @@ Keep your models under `models/<your plug-in's id>/`. Files are looked for from 
 down, so another plug-in's `models/sorrel/cutter.glb` replaces Sorrel's: that's how to give a
 ship a new model on purpose, and why a folder of your own keeps it from happening by accident.
 
+### Starting from a ship the game builds
+
+You don't have to start from nothing. In the builder (F2), **Ships and stations**, pick a hull
+(roll one, give it parts, paint it) and press **Export as a model file**: the game writes it as
+it's built into `models/builder/<id>.glb` in the builder's folder (a total conversion begun in
+the builder writes into its own folder, under its own id). It's already set up the way this
+page asks: its nose along +Z and its top +Y, about its real size; faces that take the hull's
+paint in materials named `paint`, the trim's `trim` (each face's shade in its vertex colour), the
+nozzles `engine`, everything else in its own colours (`finish.N`, and `light.N` for what
+glows); an empty `engine.N` at each flame, scaled to its radius, and `lamp.N` at each lamp.
+Open it in Blender (File → Import → glTF 2.0), change it as you like, and export it back over
+itself with the settings in step 8 below. **Draw the hull from it** on the same page, and from
+then on every export shows in the game within a second.
+
 ### In Blender, step by step
 
 These are Blender 4's names; Blender 3 has the same settings in much the same places.
@@ -2259,8 +2469,9 @@ These are Blender 4's names; Blender 3 has the same settings in much the same pl
    Roughness, and Emission for parts that glow.
 4. **Engines.** Shift+A → Empty → Sphere. Name it `engine.1`, move it to the mouth of a nozzle,
    and scale it (S) to the nozzle's radius. One for each nozzle.
-5. **Lamps** (if it carries any): Shift+A → Empty → Plain Axes, named `lamp.1`, where the light
-   comes from.
+5. **Lamps and hardpoints** (if it carries any): Shift+A → Empty → Plain Axes, named `lamp.1`,
+   where the light comes from; and `fixed.L` and `fixed.R`, `turret.1` or `pylon.1` where its
+   guns, turrets and launchers attach.
 6. **Images** (if any): unwrap it (UV Editing), and plug an Image Texture into Base Color. Save
    the images as PNG or JPEG.
 7. **Check** the Face Orientation overlay (Viewport Overlays): every face you can see should be
@@ -2277,8 +2488,8 @@ These are Blender 4's names; Blender 3 has the same settings in much the same pl
 
    Save it in your plug-in as `models/<your plug-in's id>/<name>.glb`.
 9. **Use it**: add `model = { file = "models/<id>/<name>.glb" }` to the hull's `look`.
-10. **Try it**: check it (below), then play. With the builder (F2) open, **Reload models** after
-    each export shows the change at once.
+10. **Try it**: check it (below), then play. With the builder (F2) open, a model file in use is
+    read again as soon as you export over it (or pick it on the **Ships and stations** page).
 
 ### Checking a model
 

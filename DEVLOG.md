@@ -4,6 +4,72 @@ What went into the game, newest first: the same posts as the #devlog channel on 
 [Discord server](https://discord.gg/2QEsyj9SAu). A build's number counts every change made to the game so
 far; a download's is in its details (Get Info on a Mac, Properties on Windows).
 
+## Build 183 · 8 December 2026
+
+Six updates since the last dev log. None are in a download yet.
+
+**1 · Play with a controller, and change any key** `dc7750e` `59fc0d4` `0e7545e`
+- Fly with an Xbox or PlayStation controller: the left stick points the ship, and the controller works every screen (the menus, the spaceport, the map, hails). The game asks keyboard or controller when it starts.
+- Every key and button can be changed in Settings → Controls, with a warning when two clash.
+
+**2 · Smoother on slower computers** `92b856d` `72e77c1` `efdb627`
+- New graphics settings draw the scene at a share of the window's pixels, with the interface kept sharp, and turn the detail down.
+- Landing no longer stutters while the port's view is drawn, and the loading bar never stands still.
+
+**3 · What to do with a ship you've captured** `44e08ae` `f8172f6`
+- Sell it at a shipyard, repaint it at the spray shop, or fly it yourself while your old ship joins your escorts. You can change ships in flight too, out of a fight: the command menu's Change ships (7 to 9) takes you across by shuttle.
+- Your escorts' holds and berths count toward the jobs you can take.
+
+**4 · Send an escort on a job** `80d6e27` `340783d`
+- One job on each mission computer can go to an escort, where the port's government thinks well of you. She's gone a day a jump each way, then falls in with you at your next landing, bringing 15% of the pay: your profit after fuel and expenses.
+- Escorts carry your trade goods too, in your hold first and then theirs. Goods aboard an escort that's away can't be sold until she's back.
+
+**5 · Bounties left to you** `c118a69` `d4eb8b9`
+- Patrols leave a bounty's quarry and its wing alone unless they're fired on, so the bounty is yours to collect.
+- A ship turning to jump away can still be hit until it's gone, and one knocked out mid-jump drops out and drifts.
+
+**6 · Clearer screens** `d92a5a3` `59fc0d4`
+- When the map or a hail you made holds the game, it sits in the middle with the rest darkened and PAUSED at the top.
+- The spaceport's tabs scroll within the screen, so a long Missions tab no longer runs off it.
+
+Also: notes, tests and tools.
+
+## Build 162 · 8 December 2026
+
+Three updates since the last dev log, all for outfits in the builder (F2). None are in a download yet.
+
+**1 · Make your own outfits** `63bb69a`
+- Pick any outfit on the Ships and stations page, or make a new one, and see it fitted to the ship of your choice. Change its name, price, size and description, its weapon's damage, reload, range and shot colour, what it adds to a ship, and which outfitters sell it.
+
+**2 · Draw them your way** `12bbfba`
+- Build an outfit's look from pieces, then say how it sits on a ship: fixed guns along the sides, a turret on the back, a pod raised on a pylon, flush with the hull, or out of sight inside.
+
+**3 · Hardpoints** `698240d`
+- Place hardpoints on a hull, one or a mirrored pair, and say what each takes. Outfits fill them in turn, and your shots now fly from the guns where they're drawn, not from the nose. A ship made in Blender can mark its hardpoints too.
+
+Also: notes, tests and tools.
+
+## Build 157 · 8 December 2026
+
+Five updates since the last dev log, all for the builder (F2). None are in a download yet.
+
+**1 · Start clean** `07312f2`
+- Begin your own game from nothing: an empty galaxy with one system, saved as a total conversion of its own. One click takes you back to the game's own.
+
+**2 · Generate from a seed** `3c55cc9`
+- Give a few inputs (how many systems, the shape of the galaxy, which stars, skies and worlds) and the builder rolls a galaxy's systems, or a system's star, sky and worlds. Reroll until you like it.
+
+**3 · Ships and stations** `c3eb1dc`
+- A new page shows a hull or station turning while you change its people, size, colours, parts and lamps.
+
+**4 · Bring your ship to Blender and back** `cf54a43` `972f9e0`
+- Export any ship or station as a model file, change it in Blender or any 3D program, and fly it. The game picks up each save as you work.
+
+**5 · Design a ship piece by piece** `5d4b703`
+- Place sections, wings, fins, engines, turrets, dishes, canopies and lamps by hand, then move, size, turn, mirror and paint each one. Add them to a ship the game built, or build a whole ship from pieces alone.
+
+Also: notes, tests and tools.
+
 ## Build 150 · 7 December 2026
 
 Eight updates since the last dev log. The first six went out in the 0.5.2 demo; the last two are in 0.5.3, out now.

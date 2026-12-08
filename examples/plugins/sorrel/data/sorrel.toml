@@ -66,6 +66,13 @@ max = 2
 hull = 80.0
 turn = -6.0
 part = "armor"
+# Drawn its own way (`look`): blocks of ice in alloy cages, set into the hull's sides, in place
+# of the plating each people draws for "armor" (`part` still draws it where its look can't go).
+look = { attach = "flush", length = 6.0, pieces = [
+    { kind = "block", at = [0.0, 0.0, 0.0], size = [0.2, 0.3, 0.95], finish = "glass" },
+    { kind = "block", at = [0.0, 0.16, 0.0], size = [0.22, 0.05, 1.0], finish = "trim" },
+    { kind = "block", at = [0.0, -0.16, 0.0], size = [0.22, 0.05, 1.0], finish = "trim" },
+] }
 sold_by = ["harbor_league"]
 description = "Blocks of Sorrel's ice, packed in alloy cages along the hull. Cheap, heavy, and it does stop a bolt."
 

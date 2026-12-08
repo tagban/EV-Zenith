@@ -35,8 +35,11 @@ keys.
   boarding, and traders, patrols and raiders going about their business. Asteroids stop shots
   and lose missiles, stray fire hits whoever it meets, and a homing jammer turns missiles aside.
   Some hulls can climb above the plane, where raiders lurk.
+- **Play with a controller**, or the keyboard, and change any key or button.
 - **Escorts and fighters of your own**: hire pilots in the bar or take ships by boarding them,
-  launch fighters from a bay, and give your wing its orders.
+  launch fighters from a bay, and give your wing its orders. Sell a ship you've captured,
+  repaint her or fly her yourself, carry goods in your escorts' holds, and send an escort off
+  on a job of her own for a share of the pay.
 - **Make ports pay you tribute**: beat their defenders, wave after wave, and they pay you every
   day you're away. Demand it too soon and they arrest you instead.
 - **Fights that carry on into hyperspace**: raiders follow a pilot with a name into the jump,
@@ -65,8 +68,15 @@ keys.
   under the sea; and peoples who don't trust strangers until you earn it.
 - **Asteroid belts and mining**, and **wild creatures**.
 - **Sound**: the title music, and stand-ins for the rest until the real ones come.
-- **The builder** (F2): lay out galaxies, design systems by eye, make worlds, and save them as
-  a plug-in.
+- **The builder** (F2): lay out galaxies, design systems by eye, make worlds, or start clean
+  and generate a galaxy from a seed; design ships piece by piece or in Blender, make outfits
+  and place their hardpoints, and save it all as a plug-in.
+
+![Fighting with a controller: the hints name its buttons](docs/shots/109-controller-fight.jpg)
+
+![An escort job on Sela's mission computer, with two escorts to send](docs/shots/111-escort-job.jpg)
+
+![Hardpoints placed on a hull in the builder](docs/shots/110-builder-hardpoints.jpg)
 
 ![A turret firing sideways at its target while the forward gun fires straight ahead](docs/shots/108-turret-tracking.jpg)
 
@@ -125,9 +135,11 @@ game, change it, or replace it altogether, and they always beat the built-in con
 
 Press F2 in the game to build systems and worlds and save them as a plug-in. Editors that read a
 schema for TOML (VS Code's Even Better TOML, Zed, Neovim, Helix) check plug-in files as you
-type: see *Checked as you type* in the guide. The guide is for 0.5.3: an outfit's `jammer` and
-the scenario's `rules.gunnery` (how kind fights are) are new in it, so a plug-in using them
-needs 0.5.3 or later (models made in a 3D program (glTF), pictures wrapped round worlds,
+type: see *Checked as you type* in the guide. The guide is for 0.5.4: a hull's hand-placed
+`pieces` and `hardpoints`, an outfit's own `look`, a mission's `contract`, the scenario's
+`rules.contracts` and keys named in texts (`{key:<act>}`) are new in it, so a plug-in using them
+needs 0.5.4 or later (an outfit's `jammer` and the scenario's `rules.gunnery` need 0.5.3;
+models made in a 3D program (glTF), pictures wrapped round worlds,
 hyperspace chases and pursuits, arrests, storylines and scenes, ranks, oaths and companies,
 records, raiders, havens and raiders of note, wary governments, star maps, the builder's
 starting looks, farmland and orchards, and a total conversion's own logo and community link need

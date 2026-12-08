@@ -118,7 +118,7 @@ delay = 2.0
 title = "Dispatcher"
 captain = "Hazel Rootham"
 people = "grower"
-text = "{ship}, Medlar dispatch. Your cuttings are wanted at {dest}, in {dest_system}: press M for the map and click {dest_system}, then J once you're clear of the star. Mind the Bramble lane."
+text = "{ship}, Medlar dispatch. Your cuttings are wanted at {dest}, in {dest_system}: press {key:map} for the map and click {dest_system}, then {key:jump} once you're clear of the star. Mind the Bramble lane."
 
 # ----- The bar -----------------------------------------------------------------------------------
 

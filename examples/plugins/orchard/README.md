@@ -13,7 +13,8 @@ It's also the example to start your own conversion from: see *Total conversions*
 
 1. Get the `orchard` folder: each release on the
    [releases page](https://github.com/tagban/EV-Zenith/releases) has it as
-   `The-Orchard-<version>.zip`. Unzip it.
+   `The-Orchard-<version>.zip`. Unzip it. The Orchard 1.0.1 needs EV: Zenith 0.5.4 or later
+   (its hints name the keys you've chosen); 1.0.0 is for 0.5.2 and 0.5.3.
 2. Put the `orchard` folder in your plug-ins folder:
 
    | System | Plug-ins folder |

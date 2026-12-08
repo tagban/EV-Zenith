@@ -522,6 +522,46 @@
       },
       "type": "object"
     },
+    "Attach": {
+      "description": "How an outfit attaches to a hull (`FittingLook.attach`), and what a hardpoint takes.",
+      "oneOf": [
+        {
+          "description": "Facing forward, a pair along the hull's sides.",
+          "enum": [
+            "fixed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "On the hull's back.",
+          "enum": [
+            "turret"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Raised on a strut, where launchers go.",
+          "enum": [
+            "pylon"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Set into the hull's sides.",
+          "enum": [
+            "flush"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Not drawn.",
+          "enum": [
+            "inside"
+          ],
+          "type": "string"
+        }
+      ]
+    },
     "Band": {
       "additionalProperties": false,
       "description": "The galaxy seen edge-on from inside it: a band of light across the sky, thick with stars and cut by dark lanes of dust. With `light`, it lights the system too, faintly and coldly, from the side where it's brightest: where the star is dying, it's all there is to see by.",
@@ -1606,6 +1646,44 @@
     "Condition": {
       "description": "A condition, such as `standing.harbor_league >= 10 and not flag.met_oddby`: names (credits, day, jobs, cargo_free, berths_free, standing.<id>, flag.<id>, done.<id>, species.<id>, code.<id>, wear, job.<id>, job_here.<id>, kills, kills.<government>, port.<id>, dominated.<id>, story.<id>, arcs.<id>, arrested, arrested.<port>, impounded, impounded.<port>, rank.<id>, joined, joined.<faction>, record, record.<faction>, outlaw, plunder, plunder.<faction>, notoriety, notoriety.<faction>, crews, crews.<faction>) and numbers compared with < <= > >= == !=, joined with and, or, not and brackets; true, false; a name on its own holds when it isn't 0.",
       "type": "string"
+    },
+    "Contracts": {
+      "additionalProperties": false,
+      "description": "Escorts sent off on a job of their own: each mission computer marks at most one of its jobs as one an escort can run (a mission's `contract`). At a port whose government thinks well enough of the captain, an escort is sent on it: gone for the days out and back (a day a jump each way), it falls in with the captain again at their next landing after that, bringing their share of the job's pay.",
+      "properties": {
+        "share": {
+          "default": 0.15000000596046448,
+          "description": "The captain's share of what the job pays: their profit, after the escort's fuel and expenses (a hired pilot draws no wage while away).",
+          "format": "float",
+          "type": "number"
+        },
+        "standing": {
+          "default": 20.0,
+          "description": "The standing with the port's government an escort needs to be sent on its job.",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "ContractsPatch": {
+      "additionalProperties": false,
+      "description": "Escorts sent off on a job of their own: each mission computer marks at most one of its jobs as one an escort can run (a mission's `contract`). At a port whose government thinks well enough of the captain, an escort is sent on it: gone for the days out and back (a day a jump each way), it falls in with the captain again at their next landing after that, bringing their share of the job's pay.",
+      "properties": {
+        "share": {
+          "default": 0.15000000596046448,
+          "description": "The captain's share of what the job pays: their profit, after the escort's fuel and expenses (a hired pilot draws no wage while away).",
+          "format": "float",
+          "type": "number"
+        },
+        "standing": {
+          "default": 20.0,
+          "description": "The standing with the port's government an escort needs to be sent on its job.",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "type": "object"
     },
     "Creature": {
       "additionalProperties": false,
@@ -4148,6 +4226,115 @@
       },
       "type": "object"
     },
+    "Finish": {
+      "description": "What a hand-placed piece is finished in (`Piece.finish`).",
+      "oneOf": [
+        {
+          "description": "The hull's paint (the spray shop repaints it).",
+          "enum": [
+            "paint"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The hull's trim.",
+          "enum": [
+            "trim"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Its people's dark metal.",
+          "enum": [
+            "dark"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Bright bare metal.",
+          "enum": [
+            "metal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Its people's glass.",
+          "enum": [
+            "glass"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A glow in its people's colour.",
+          "enum": [
+            "glow"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "FittingLook": {
+      "additionalProperties": false,
+      "description": "How an outfit is drawn on a ship, its own way (`Outfit.look`): pieces of its own, placed wherever its kind of fitting goes on the hull it's fitted to.",
+      "properties": {
+        "attach": {
+          "$ref": "#/definitions/Attach",
+          "description": "How it attaches, which says where it goes: `fixed` (facing forward, a pair along the hull's sides, where fixed guns go), `turret` (on the hull's back, where turrets go), `pylon` (raised on a strut, where launchers go), `flush` (set into the hull's sides, only its face showing) or `inside` (not drawn at all). Each people's hulls put these places their own way; a hull's `hardpoints` put them where you say."
+        },
+        "length": {
+          "default": 3.0,
+          "description": "How long it is, in metres: its pieces' places and sizes are in lengths of it. 3 if not given.",
+          "format": "float",
+          "type": "number"
+        },
+        "pieces": {
+          "description": "What it's made of: pieces as a hull's own (`look.pieces`), in lengths of the fitting, its front toward the ship's nose (−z), placed from the point where it attaches. Fitted on the ship's left side, it's mirrored. Painted in the ship's paint and trim.",
+          "items": {
+            "$ref": "#/definitions/Piece"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "FittingLookPatch": {
+      "additionalProperties": false,
+      "description": "How an outfit is drawn on a ship, its own way (`Outfit.look`): pieces of its own, placed wherever its kind of fitting goes on the hull it's fitted to.",
+      "properties": {
+        "append": {
+          "additionalProperties": false,
+          "description": "Lists to add to, rather than replace: each entry here is added to the end of the field's list.",
+          "properties": {
+            "pieces": {
+              "description": "What it's made of: pieces as a hull's own (`look.pieces`), in lengths of the fitting, its front toward the ship's nose (−z), placed from the point where it attaches. Fitted on the ship's left side, it's mirrored. Painted in the ship's paint and trim.",
+              "items": {
+                "$ref": "#/definitions/Piece"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "attach": {
+          "$ref": "#/definitions/Attach",
+          "description": "How it attaches, which says where it goes: `fixed` (facing forward, a pair along the hull's sides, where fixed guns go), `turret` (on the hull's back, where turrets go), `pylon` (raised on a strut, where launchers go), `flush` (set into the hull's sides, only its face showing) or `inside` (not drawn at all). Each people's hulls put these places their own way; a hull's `hardpoints` put them where you say."
+        },
+        "length": {
+          "default": 3.0,
+          "description": "How long it is, in metres: its pieces' places and sizes are in lengths of it. 3 if not given.",
+          "format": "float",
+          "type": "number"
+        },
+        "pieces": {
+          "description": "What it's made of: pieces as a hull's own (`look.pieces`), in lengths of the fitting, its front toward the ship's nose (−z), placed from the point where it attaches. Fitted on the ship's left side, it's mirrored. Painted in the ship's paint and trim.",
+          "items": {
+            "$ref": "#/definitions/Piece"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
     "Flare": {
       "additionalProperties": false,
       "description": "A flare star. Now and then the star swells and throws out a pulse, a wave of light that sweeps out across the system. Every ship it passes goes dark, unless it's hardened (an outfit with `hardened`): shields down, engines dead, its computers rebooting. A ship on a pad, or in hyperspace, is safe.",
@@ -4981,7 +5168,7 @@
           "type": "array"
         },
         "text": {
-          "description": "What the captain says. Blanks: `{pilot}`, `{ship}` (the player's ship), `{here}` (the system), `{captain}` and `{their_ship}` (who hails, and their ship's name); for a hail with `past`, `{old_name}`, `{years}` (in words) and `{old_captain}`.",
+          "description": "What the captain says. Blanks: `{pilot}`, `{ship}` (the player's ship), `{here}` (the system), `{captain}` and `{their_ship}` (who hails, and their ship's name); for a hail with `past`, `{old_name}`, `{years}` (in words) and `{old_captain}`. `{key:<act>}` names the key or button the player has for an act (`press {key:map}` reads \"press M\").",
           "type": "string"
         },
         "title": {
@@ -5198,7 +5385,7 @@
           "type": "array"
         },
         "text": {
-          "description": "What the captain says. Blanks: `{pilot}`, `{ship}` (the player's ship), `{here}` (the system), `{captain}` and `{their_ship}` (who hails, and their ship's name); for a hail with `past`, `{old_name}`, `{years}` (in words) and `{old_captain}`.",
+          "description": "What the captain says. Blanks: `{pilot}`, `{ship}` (the player's ship), `{here}` (the system), `{captain}` and `{their_ship}` (who hails, and their ship's name); for a hail with `past`, `{old_name}`, `{years}` (in words) and `{old_captain}`. `{key:<act>}` names the key or button the player has for an act (`press {key:map}` reads \"press M\").",
           "type": "string"
         },
         "title": {
@@ -5208,6 +5395,37 @@
         "when": {
           "$ref": "#/definitions/Condition",
           "description": "Only while this holds (a condition)."
+        }
+      },
+      "type": "object"
+    },
+    "Hardpoint": {
+      "additionalProperties": false,
+      "description": "A place on a hull where an outfit attaches (`look.hardpoints`), placed by hand.",
+      "properties": {
+        "at": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "description": "Where, in hull lengths from the hull's middle: right, up, back (`[0.1, 0.0, -0.3]` is a tenth of its length right of the middle line and three tenths forward).",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "mirror": {
+          "default": false,
+          "description": "A pair: another just like it on the other side, mirrored (true); the two take one outfit, drawn at both, and its shots alternate between them.",
+          "type": "boolean"
+        },
+        "takes": {
+          "$ref": "#/definitions/Attach",
+          "description": "What attaches here: `fixed` (the default), `turret`, `pylon` or `flush`."
         }
       },
       "type": "object"
@@ -6508,6 +6726,10 @@
           "format": "float",
           "type": "number"
         },
+        "contract": {
+          "description": "Whether one of the player's escorts may be sent to run it for them, for a share of its pay (`rules.contracts`; a mission computer marks at most one job on its board so). Only cargo and passenger runs can be. Absent: those posted on the mission computer that aren't `once`.",
+          "type": "boolean"
+        },
         "crosses_galaxies": {
           "default": false,
           "description": "It may lead into another galaxy, through a wormhole (the crossing counts as one jump). Off, a job stays in the galaxy it's offered in, wherever `to` or `jumps` would send it: nobody is sent through a wormhole by an everyday job. For story missions.",
@@ -6563,7 +6785,7 @@
           "type": "string"
         },
         "offer": {
-          "description": "The texts. They can use {cargo}, {tons}, {passengers}, {dest}, {dest_system}, {system}, {pay}, {days}, {deadline}, {target}, {escort}, {here}.",
+          "description": "The texts. They can use {cargo}, {tons}, {passengers}, {dest}, {dest_system}, {system}, {pay}, {days}, {deadline}, {target}, {escort}, {here}, and `{key:<act>}`: the key or controller button the player has for an act, as they have it set (`press {key:land}` reads \"press L\"; the acts are listed under *Keys in words* in the guide).",
           "type": "string"
         },
         "offered": {
@@ -6801,6 +7023,10 @@
           "format": "float",
           "type": "number"
         },
+        "contract": {
+          "description": "Whether one of the player's escorts may be sent to run it for them, for a share of its pay (`rules.contracts`; a mission computer marks at most one job on its board so). Only cargo and passenger runs can be. Absent: those posted on the mission computer that aren't `once`.",
+          "type": "boolean"
+        },
         "crosses_galaxies": {
           "default": false,
           "description": "It may lead into another galaxy, through a wormhole (the crossing counts as one jump). Off, a job stays in the galaxy it's offered in, wherever `to` or `jumps` would send it: nobody is sent through a wormhole by an everyday job. For story missions.",
@@ -6856,7 +7082,7 @@
           "type": "string"
         },
         "offer": {
-          "description": "The texts. They can use {cargo}, {tons}, {passengers}, {dest}, {dest_system}, {system}, {pay}, {days}, {deadline}, {target}, {escort}, {here}.",
+          "description": "The texts. They can use {cargo}, {tons}, {passengers}, {dest}, {dest_system}, {system}, {pay}, {days}, {deadline}, {target}, {escort}, {here}, and `{key:<act>}`: the key or controller button the player has for an act, as they have it set (`press {key:land}` reads \"press L\"; the acts are listed under *Keys in words* in the guide).",
           "type": "string"
         },
         "offered": {
@@ -7365,6 +7591,7 @@
         },
         "description": {
           "default": "",
+          "description": "What the outfitter says of it. `{key:<act>}` names the key or button the player has for an act (`press {key:mine}` reads \"press G\").",
           "type": "string"
         },
         "drive": {
@@ -7418,6 +7645,10 @@
           "$ref": "#/definitions/JumpTrail",
           "description": "Gives the ship a trail as it jumps out (and its burn), over the hull's own."
         },
+        "look": {
+          "$ref": "#/definitions/FittingLook",
+          "description": "How it's drawn on a ship, its own way: pieces of its own, and how it attaches (which says where it goes on each hull). Without one (or with no pieces), `part` draws it."
+        },
         "mass": {
           "default": 0.0,
           "format": "float",
@@ -7459,7 +7690,7 @@
           "description": "Used up as it's bought, never fitted or carried: buying one makes these effects happen there and then (see `Effects`), one at a time. A star map is one, `on_buy = { chart_within = 3 }`: it charts the systems round the port it's bought at. It takes no outfit space and can't be sold back; while it would change nothing (every system it charts is on the map already) the outfitter won't sell it."
         },
         "part": {
-          "description": "A visible part it adds to the hull, drawn in the style of the ship's people: \"gun\", \"beam\", \"turret\", \"launcher\", \"scoop\", \"armor\", \"repair\", \"shield\", \"cargo\" or \"tank\".",
+          "description": "A visible part it adds to the hull, drawn in the style of the ship's people: \"gun\", \"beam\", \"turret\", \"launcher\", \"scoop\", \"armor\", \"repair\", \"shield\", \"cargo\" or \"tank\". A `look` of its own is drawn instead.",
           "type": "string"
         },
         "price": {
@@ -7567,6 +7798,7 @@
         },
         "description": {
           "default": "",
+          "description": "What the outfitter says of it. `{key:<act>}` names the key or button the player has for an act (`press {key:mine}` reads \"press G\").",
           "type": "string"
         },
         "drive": {
@@ -7620,6 +7852,10 @@
           "$ref": "#/definitions/JumpTrailPatch",
           "description": "Gives the ship a trail as it jumps out (and its burn), over the hull's own."
         },
+        "look": {
+          "$ref": "#/definitions/FittingLookPatch",
+          "description": "How it's drawn on a ship, its own way: pieces of its own, and how it attaches (which says where it goes on each hull). Without one (or with no pieces), `part` draws it."
+        },
         "mass": {
           "default": 0.0,
           "format": "float",
@@ -7661,7 +7897,7 @@
           "description": "Used up as it's bought, never fitted or carried: buying one makes these effects happen there and then (see `Effects`), one at a time. A star map is one, `on_buy = { chart_within = 3 }`: it charts the systems round the port it's bought at. It takes no outfit space and can't be sold back; while it would change nothing (every system it charts is on the map already) the outfitter won't sell it."
         },
         "part": {
-          "description": "A visible part it adds to the hull, drawn in the style of the ship's people: \"gun\", \"beam\", \"turret\", \"launcher\", \"scoop\", \"armor\", \"repair\", \"shield\", \"cargo\" or \"tank\".",
+          "description": "A visible part it adds to the hull, drawn in the style of the ship's people: \"gun\", \"beam\", \"turret\", \"launcher\", \"scoop\", \"armor\", \"repair\", \"shield\", \"cargo\" or \"tank\". A `look` of its own is drawn instead.",
           "type": "string"
         },
         "price": {
@@ -8034,6 +8270,166 @@
         }
       },
       "type": "object"
+    },
+    "Piece": {
+      "additionalProperties": false,
+      "description": "A piece of a hull placed by hand (`look.pieces`). Places and sizes are in hull lengths, so a piece grows and shrinks with the hull's `length`: `at = [0.0, 0.0, -0.4]` is on the centre line, four tenths of the hull's length ahead of its middle (its nose is about −0.5). The hull's axes: x to the right, y up, z toward the tail.",
+      "properties": {
+        "at": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "description": "Where its middle is: right, up and back, in hull lengths. A wing's or fin's root is here, and it reaches out to the right (a wing) or up (a fin).",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "finish": {
+          "$ref": "#/definitions/Finish",
+          "description": "What it's finished in; absent: the kind's own (paint for most, glass for a canopy, metal for a dish, a glow for a lamp)."
+        },
+        "kind": {
+          "$ref": "#/definitions/PieceKind",
+          "description": "What it is."
+        },
+        "mirror": {
+          "default": false,
+          "description": "A second one mirrored on the other side of the centre line.",
+          "type": "boolean"
+        },
+        "people": {
+          "description": "Whose way it's drawn: an engine's nozzle and flame, a turret's guns, the colours of a glow, the finish of its paint (a species id). Absent: the hull's own people.",
+          "type": "string"
+        },
+        "sides": {
+          "default": 0,
+          "description": "How many sides its cross-section has (3 to 24; a section, a pod, a turret and a canopy); 0, the default: its people's way (a chamfered box for humans, round for the Ossuin…).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "size": {
+          "default": [
+            0.10000000149011612,
+            0.10000000149011612,
+            0.30000001192092896
+          ],
+          "description": "How big it is: across, high and long, in hull lengths (a wing's span, thickness and the length of its root; a fin's thickness, height and root).",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "taper": {
+          "default": 1.0,
+          "description": "How its front end compares with its back: 1 (the default) as wide, 0 to a point. For a wing or a fin, the tip's length against the root's.",
+          "format": "float",
+          "type": "number"
+        },
+        "turn": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "description": "How it's turned, in degrees: about the up axis (positive turns its front to the right), across (positive raises its front) and along (positive rolls it to the right). An engine always points back, its flame behind it: only its place counts.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "PieceKind": {
+      "description": "What a hand-placed piece is (`Piece.kind`).",
+      "oneOf": [
+        {
+          "description": "A length of hull: its cross-section along it, narrowing to the front by `taper` (0 makes a nose cone).",
+          "enum": [
+            "section"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A rounded pod, closed at both ends.",
+          "enum": [
+            "pod"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A box.",
+          "enum": [
+            "block"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A wing reaching out to the right from its root (`mirror` for a pair), swept back so its trailing edge runs straight.",
+          "enum": [
+            "wing"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A fin standing up from its root.",
+          "enum": [
+            "fin"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "An engine in its people's way, its nozzle at the back, with its flame.",
+          "enum": [
+            "engine"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A gun turret on a round base, its barrels forward.",
+          "enum": [
+            "turret"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A dish on a stalk, facing forward.",
+          "enum": [
+            "dish"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A canopy or a blister: an egg, glass unless finished otherwise. Set it into the hull so only its top shows.",
+          "enum": [
+            "canopy"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A lamp: a glowing globe. With the hull's `lamps`, it lights what's round it.",
+          "enum": [
+            "lamp"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "Population": {
       "additionalProperties": false,
@@ -9419,6 +9815,10 @@
           "format": "float",
           "type": "number"
         },
+        "contracts": {
+          "$ref": "#/definitions/Contracts",
+          "description": "Escorts sent off on a job of their own, bringing the captain a share."
+        },
         "disable_at": {
           "default": 0.25,
           "description": "A ship is disabled (drifting, helpless, ready to board) when its hull falls to this fraction of full.",
@@ -9531,6 +9931,10 @@
           "description": "The most a rock or a piece of junk takes off your shields when you fly into it (shield points; it never touches the hull). Bigger, faster blows take more, up to this.",
           "format": "float",
           "type": "number"
+        },
+        "contracts": {
+          "$ref": "#/definitions/ContractsPatch",
+          "description": "Escorts sent off on a job of their own, bringing the captain a share."
         },
         "disable_at": {
           "default": 0.25,
@@ -10822,6 +11226,18 @@
       "additionalProperties": false,
       "description": "How the ship generator builds this hull.",
       "properties": {
+        "generated": {
+          "default": true,
+          "description": "Whether the generator builds the hull under its `pieces` (true, the default). False: only its pieces are drawn, so the ship is all your own; `seed`, `parts` and `patchwork` do nothing then, and outfits are drawn only at its `hardpoints`.",
+          "type": "boolean"
+        },
+        "hardpoints": {
+          "description": "Where outfits attach, placed by hand, each taking one outfit (a mirrored pair, one between them), in turn: first outfits with a `look` of their own, each at the first free one of the kind it attaches; then what the hull's people draws: a gun or a beam at a `fixed` one, a turret at a `turret` one, a launcher at a `pylon` one. An outfit that finds none is drawn where the hull's people puts it, or, on a hull of `pieces` alone, not at all. Fixed guns fire from the `fixed` and `flush` ones in turn, turrets from the `turret` ones, missiles from the `pylon` ones. A hull drawn from a model file takes its empties named `fixed.…`, `turret.…`, `pylon.…` or `flush.…` as its hardpoints (two of a kind mirrored across its middle make a pair) unless it lists some here.",
+          "items": {
+            "$ref": "#/definitions/Hardpoint"
+          },
+          "type": "array"
+        },
         "lamps": {
           "$ref": "#/definitions/Lamps",
           "description": "Lamps that shine in every direction and light what's round the ship: its own hull, other ships near it, the dust it passes, and a world it flies over or dives into. Aura hulls carry them whether this is given or not; any other hull carries them only if it is."
@@ -10867,6 +11283,13 @@
           },
           "type": "array"
         },
+        "pieces": {
+          "description": "Pieces placed by hand, each a [Piece](#piece): hull sections, pods, wings, fins, engines, turrets, dishes, canopies, lamps and blocks, moved, sized, turned, mirrored and painted one by one (the builder's *Ships and stations* page places them). Drawn on top of what the generator builds, or alone with `generated = false`.",
+          "items": {
+            "$ref": "#/definitions/Piece"
+          },
+          "type": "array"
+        },
         "seed": {
           "default": 0,
           "format": "uint32",
@@ -10904,6 +11327,13 @@
           "additionalProperties": false,
           "description": "Lists to add to, rather than replace: each entry here is added to the end of the field's list.",
           "properties": {
+            "hardpoints": {
+              "description": "Where outfits attach, placed by hand, each taking one outfit (a mirrored pair, one between them), in turn: first outfits with a `look` of their own, each at the first free one of the kind it attaches; then what the hull's people draws: a gun or a beam at a `fixed` one, a turret at a `turret` one, a launcher at a `pylon` one. An outfit that finds none is drawn where the hull's people puts it, or, on a hull of `pieces` alone, not at all. Fixed guns fire from the `fixed` and `flush` ones in turn, turrets from the `turret` ones, missiles from the `pylon` ones. A hull drawn from a model file takes its empties named `fixed.…`, `turret.…`, `pylon.…` or `flush.…` as its hardpoints (two of a kind mirrored across its middle make a pair) unless it lists some here.",
+              "items": {
+                "$ref": "#/definitions/Hardpoint"
+              },
+              "type": "array"
+            },
             "paint": {
               "description": "Main paint, linear RGB.",
               "items": {
@@ -10930,6 +11360,13 @@
               },
               "type": "array"
             },
+            "pieces": {
+              "description": "Pieces placed by hand, each a [Piece](#piece): hull sections, pods, wings, fins, engines, turrets, dishes, canopies, lamps and blocks, moved, sized, turned, mirrored and painted one by one (the builder's *Ships and stations* page places them). Drawn on top of what the generator builds, or alone with `generated = false`.",
+              "items": {
+                "$ref": "#/definitions/Piece"
+              },
+              "type": "array"
+            },
             "trim": {
               "description": "Stripe and trim colour.",
               "items": {
@@ -10942,6 +11379,18 @@
             }
           },
           "type": "object"
+        },
+        "generated": {
+          "default": true,
+          "description": "Whether the generator builds the hull under its `pieces` (true, the default). False: only its pieces are drawn, so the ship is all your own; `seed`, `parts` and `patchwork` do nothing then, and outfits are drawn only at its `hardpoints`.",
+          "type": "boolean"
+        },
+        "hardpoints": {
+          "description": "Where outfits attach, placed by hand, each taking one outfit (a mirrored pair, one between them), in turn: first outfits with a `look` of their own, each at the first free one of the kind it attaches; then what the hull's people draws: a gun or a beam at a `fixed` one, a turret at a `turret` one, a launcher at a `pylon` one. An outfit that finds none is drawn where the hull's people puts it, or, on a hull of `pieces` alone, not at all. Fixed guns fire from the `fixed` and `flush` ones in turn, turrets from the `turret` ones, missiles from the `pylon` ones. A hull drawn from a model file takes its empties named `fixed.…`, `turret.…`, `pylon.…` or `flush.…` as its hardpoints (two of a kind mirrored across its middle make a pair) unless it lists some here.",
+          "items": {
+            "$ref": "#/definitions/Hardpoint"
+          },
+          "type": "array"
         },
         "lamps": {
           "$ref": "#/definitions/LampsPatch",
@@ -10985,6 +11434,13 @@
           "description": "Pieces cut from other peoples' ships (species ids) and bolted on: a pirate's hull, thrown together from the ships it took. Each brings a piece of its builders' work (half a hull on a flank, an engine block, a prow), and the whole ship is patched in mismatched colours: primer, red oxide, bare metal and other ships' paint.",
           "items": {
             "type": "string"
+          },
+          "type": "array"
+        },
+        "pieces": {
+          "description": "Pieces placed by hand, each a [Piece](#piece): hull sections, pods, wings, fins, engines, turrets, dishes, canopies, lamps and blocks, moved, sized, turned, mirrored and painted one by one (the builder's *Ships and stations* page places them). Drawn on top of what the generator builds, or alone with `generated = false`.",
+          "items": {
+            "$ref": "#/definitions/Piece"
           },
           "type": "array"
         },

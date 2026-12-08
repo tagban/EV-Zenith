@@ -10,7 +10,7 @@
 [mod]
 id = "orchard"
 name = "The Orchard"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["Your name here"]
 description = "A total conversion: five systems of orchard worlds, a farm inside a shell, the Grafters' Guild, and a courier's first season."
 replaces_base = true

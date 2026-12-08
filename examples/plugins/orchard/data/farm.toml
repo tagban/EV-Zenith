@@ -181,7 +181,7 @@ max = 1
 mining = 1.4
 sold_at = ["hayrick", "windrow"]
 part = "scoop"
-description = "A padded clamp on two arms: drive up to a tree, grip the trunk (G) and shake, and the apples come down into the hopper. It works on rocks too, slowly, and nobody recommends it."
+description = "A padded clamp on two arms: drive up to a tree, grip the trunk ({key:mine}) and shake, and the apples come down into the hopper. It works on rocks too, slowly, and nobody recommends it."
 
 [population.farmhands]
 name = "Farmhands"
@@ -204,4 +204,4 @@ delay = 1.0
 title = "Yard boss"
 captain = "Bramley Thatcher"
 people = "grower"
-text = "Welcome to Hayrick. Want to pick? A Tiller's in the shipyard, shaker fitted. Drive up to a tree nose first and press G to shake it; sell the apples here, or haul them to Medlar for more."
+text = "Welcome to Hayrick. Want to pick? A Tiller's in the shipyard, shaker fitted. Drive up to a tree nose first and press {key:mine} to shake it; sell the apples here, or haul them to Medlar for more."

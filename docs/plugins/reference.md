@@ -1051,6 +1051,87 @@ How the ship generator builds this hull.
 | `patchwork` | list of text | optional | Pieces cut from other peoples' ships (species ids) and bolted on: a pirate's hull, thrown together from the ships it took. Each brings a piece of its builders' work (half a hull on a flank, an engine block, a prow), and the whole ship is patched in mismatched colours: primer, red oxide, bare metal and other ships' paint. |
 | `model` | [ModelFile](#modelfile) | optional | A model made in a 3D program, drawn instead of the generator's ship: see [ModelFile](#modelfile) and the plug-in guide's part on models. `length` still sets its size, `paint` and `trim` colour the materials named for them (and the spray shop repaints them), and `style` its engines' flames and its lamps' colour; `seed`, `parts` and `patchwork` are the generator's, so they do nothing here (an outfit adds no parts to it either). |
 | `lean` | number | default 1.0 | How far it leans into its turns: 1 (the default) banks as a ship does, 0 not at all (a ground vehicle, a tractor), up to 2. |
+| `pieces` | list of [Piece](#piece) | optional | Pieces placed by hand, each a [Piece](#piece): hull sections, pods, wings, fins, engines, turrets, dishes, canopies, lamps and blocks, moved, sized, turned, mirrored and painted one by one (the builder's *Ships and stations* page places them). Drawn on top of what the generator builds, or alone with `generated = false`. |
+| `generated` | true or false | default true | Whether the generator builds the hull under its `pieces` (true, the default). False: only its pieces are drawn, so the ship is all your own; `seed`, `parts` and `patchwork` do nothing then, and outfits are drawn only at its `hardpoints`. |
+| `hardpoints` | list of [Hardpoint](#hardpoint) | optional | Where outfits attach, placed by hand, each taking one outfit (a mirrored pair, one between them), in turn: first outfits with a `look` of their own, each at the first free one of the kind it attaches; then what the hull's people draws: a gun or a beam at a `fixed` one, a turret at a `turret` one, a launcher at a `pylon` one. An outfit that finds none is drawn where the hull's people puts it, or, on a hull of `pieces` alone, not at all. Fixed guns fire from the `fixed` and `flush` ones in turn, turrets from the `turret` ones, missiles from the `pylon` ones. A hull drawn from a model file takes its empties named `fixed.…`, `turret.…`, `pylon.…` or `flush.…` as its hardpoints (two of a kind mirrored across its middle make a pair) unless it lists some here. |
+
+### Piece
+
+A piece of a hull placed by hand (`look.pieces`). Places and sizes are in hull lengths, so a piece grows and shrinks with the hull's `length`: `at = [0.0, 0.0, -0.4]` is on the centre line, four tenths of the hull's length ahead of its middle (its nose is about −0.5). The hull's axes: x to the right, y up, z toward the tail.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `kind` | [PieceKind](#piecekind) | **required** | What it is. |
+| `at` | [3 numbers] | optional | Where its middle is: right, up and back, in hull lengths. A wing's or fin's root is here, and it reaches out to the right (a wing) or up (a fin). |
+| `size` | [3 numbers] | optional | How big it is: across, high and long, in hull lengths (a wing's span, thickness and the length of its root; a fin's thickness, height and root). |
+| `turn` | [3 numbers] | optional | How it's turned, in degrees: about the up axis (positive turns its front to the right), across (positive raises its front) and along (positive rolls it to the right). An engine always points back, its flame behind it: only its place counts. |
+| `mirror` | true or false | optional | A second one mirrored on the other side of the centre line. |
+| `finish` | [Finish](#finish) | optional | What it's finished in; absent: the kind's own (paint for most, glass for a canopy, metal for a dish, a glow for a lamp). |
+| `sides` | whole number | optional | How many sides its cross-section has (3 to 24; a section, a pod, a turret and a canopy); 0, the default: its people's way (a chamfered box for humans, round for the Ossuin…). |
+| `taper` | number | default 1.0 | How its front end compares with its back: 1 (the default) as wide, 0 to a point. For a wing or a fin, the tip's length against the root's. |
+| `people` | text | optional | Whose way it's drawn: an engine's nozzle and flame, a turret's guns, the colours of a glow, the finish of its paint (a species id). Absent: the hull's own people. |
+
+### Hardpoint
+
+A place on a hull where an outfit attaches (`look.hardpoints`), placed by hand.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `takes` | [Attach](#attach) | optional | What attaches here: `fixed` (the default), `turret`, `pylon` or `flush`. |
+| `at` | [3 numbers] | optional | Where, in hull lengths from the hull's middle: right, up, back (`[0.1, 0.0, -0.3]` is a tenth of its length right of the middle line and three tenths forward). |
+| `mirror` | true or false | optional | A pair: another just like it on the other side, mirrored (true); the two take one outfit, drawn at both, and its shots alternate between them. |
+
+### FittingLook
+
+How an outfit is drawn on a ship, its own way (`Outfit.look`): pieces of its own, placed wherever its kind of fitting goes on the hull it's fitted to.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `attach` | [Attach](#attach) | optional | How it attaches, which says where it goes: `fixed` (facing forward, a pair along the hull's sides, where fixed guns go), `turret` (on the hull's back, where turrets go), `pylon` (raised on a strut, where launchers go), `flush` (set into the hull's sides, only its face showing) or `inside` (not drawn at all). Each people's hulls put these places their own way; a hull's `hardpoints` put them where you say. |
+| `length` | number | optional | How long it is, in metres: its pieces' places and sizes are in lengths of it. 3 if not given. |
+| `pieces` | list of [Piece](#piece) | optional | What it's made of: pieces as a hull's own (`look.pieces`), in lengths of the fitting, its front toward the ship's nose (−z), placed from the point where it attaches. Fitted on the ship's left side, it's mirrored. Painted in the ship's paint and trim. |
+
+### Attach
+
+How an outfit attaches to a hull (`FittingLook.attach`), and what a hardpoint takes.
+
+One of:
+
+- `fixed` (the default): Facing forward, a pair along the hull's sides.
+- `turret`: On the hull's back.
+- `pylon`: Raised on a strut, where launchers go.
+- `flush`: Set into the hull's sides.
+- `inside`: Not drawn.
+
+### PieceKind
+
+What a hand-placed piece is (`Piece.kind`).
+
+One of:
+
+- `section`: A length of hull: its cross-section along it, narrowing to the front by `taper` (0 makes a nose cone).
+- `pod`: A rounded pod, closed at both ends.
+- `block`: A box.
+- `wing`: A wing reaching out to the right from its root (`mirror` for a pair), swept back so its trailing edge runs straight.
+- `fin`: A fin standing up from its root.
+- `engine`: An engine in its people's way, its nozzle at the back, with its flame.
+- `turret`: A gun turret on a round base, its barrels forward.
+- `dish`: A dish on a stalk, facing forward.
+- `canopy`: A canopy or a blister: an egg, glass unless finished otherwise. Set it into the hull so only its top shows.
+- `lamp`: A lamp: a glowing globe. With the hull's `lamps`, it lights what's round it.
+
+### Finish
+
+What a hand-placed piece is finished in (`Piece.finish`).
+
+One of:
+
+- `paint`: The hull's paint (the spray shop repaints it).
+- `trim`: The hull's trim.
+- `dark`: Its people's dark metal.
+- `metal`: Bright bare metal.
+- `glass`: Its people's glass.
+- `glow`: A glow in its people's colour.
 
 ### ModelFile
 
@@ -1248,7 +1329,8 @@ Equipment for a ship. Numbers add to the hull's for each one fitted.
 | `mass` | number | optional |  |
 | `tech` | whole number | optional | Tech level. A port sells outfits and ships up to its own tech level. |
 | `weapon` | text | optional | The weapon it fits (a weapon id). |
-| `part` | text | optional | A visible part it adds to the hull, drawn in the style of the ship's people: "gun", "beam", "turret", "launcher", "scoop", "armor", "repair", "shield", "cargo" or "tank". |
+| `part` | text | optional | A visible part it adds to the hull, drawn in the style of the ship's people: "gun", "beam", "turret", "launcher", "scoop", "armor", "repair", "shield", "cargo" or "tank". A `look` of its own is drawn instead. |
+| `look` | [FittingLook](#fittinglook) | optional | How it's drawn on a ship, its own way: pieces of its own, and how it attaches (which says where it goes on each hull). Without one (or with no pieces), `part` draws it. |
 | `shields` | number | optional |  |
 | `hull` | number | optional |  |
 | `energy` | number | optional |  |
@@ -1273,7 +1355,7 @@ Equipment for a ship. Numbers add to the hull's for each one fitted.
 | `min_rank` | whole number | optional | Sold only to pilots who hold at least this many of the port's government's ranks (`faction.ranks`; 1 is its first rank). |
 | `drive` | [Drive](#drive) | optional | A jump drive: jumps past the next system, or anywhere the captain has been (see `Drive`). |
 | `on_buy` | [Effects](#effects) | optional | Used up as it's bought, never fitted or carried: buying one makes these effects happen there and then (see `Effects`), one at a time. A star map is one, `on_buy = { chart_within = 3 }`: it charts the systems round the port it's bought at. It takes no outfit space and can't be sold back; while it would change nothing (every system it charts is on the map already) the outfitter won't sell it. |
-| `description` | text | optional | What players read about it. |
+| `description` | text | optional | What the outfitter says of it. `{key:<act>}` names the key or button the player has for an act (`press {key:mine}` reads "press G"). |
 
 ### Drive
 
@@ -1481,6 +1563,16 @@ The scenario's own rules of play, so a total conversion can change them.
 | `hire_wage` | number | default 0.004 | A hired pilot's wage, a day, as a share of their hull's price (unless their `hire` names one). |
 | `raiders` | [Raiders](#raiders) | optional | How raiders measure up against the pilot: fewer and weaker for a pilot still learning, more and stronger as they make a name for themselves. |
 | `gunnery` | [Gunnery](#gunnery) | optional | How well ships shoot, and what turns shots and homing weapons aside. |
+| `contracts` | [Contracts](#contracts) | optional | Escorts sent off on a job of their own, bringing the captain a share. |
+
+### Contracts
+
+Escorts sent off on a job of their own: each mission computer marks at most one of its jobs as one an escort can run (a mission's `contract`). At a port whose government thinks well enough of the captain, an escort is sent on it: gone for the days out and back (a day a jump each way), it falls in with the captain again at their next landing after that, bringing their share of the job's pay.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `share` | number | optional | The captain's share of what the job pays: their profit, after the escort's fuel and expenses (a hired pilot draws no wage while away). |
+| `standing` | number | optional | The standing with the port's government an escort needs to be sent on its job. |
 
 ### Gunnery
 
@@ -1638,7 +1730,8 @@ A record: `[mission.<id>]`.
 | `governments` | list of text | optional | Offered only at the ports of these governments (empty: anywhere). |
 | `at` | list of text | optional | Offered only at these bodies (empty: anywhere). |
 | `once` | true or false | optional | Never offered again once done. |
-| `offer` | text | **required** | The texts. They can use {cargo}, {tons}, {passengers}, {dest}, {dest_system}, {system}, {pay}, {days}, {deadline}, {target}, {escort}, {here}. |
+| `contract` | true or false | optional | Whether one of the player's escorts may be sent to run it for them, for a share of its pay (`rules.contracts`; a mission computer marks at most one job on its board so). Only cargo and passenger runs can be. Absent: those posted on the mission computer that aren't `once`. |
+| `offer` | text | **required** | The texts. They can use {cargo}, {tons}, {passengers}, {dest}, {dest_system}, {system}, {pay}, {days}, {deadline}, {target}, {escort}, {here}, and `{key:<act>}`: the key or controller button the player has for an act, as they have it set (`press {key:land}` reads "press L"; the acts are listed under *Keys in words* in the guide). |
 | `accept` | text | optional |  |
 | `done` | text | **required** |  |
 | `fail` | text | optional |  |
@@ -1965,7 +2058,7 @@ A message from another ship's captain, shown in flight with who sent it and from
 
 | Field | Type | | What it is |
 |---|---|---|---|
-| `text` | text | **required** | What the captain says. Blanks: `{pilot}`, `{ship}` (the player's ship), `{here}` (the system), `{captain}` and `{their_ship}` (who hails, and their ship's name); for a hail with `past`, `{old_name}`, `{years}` (in words) and `{old_captain}`. |
+| `text` | text | **required** | What the captain says. Blanks: `{pilot}`, `{ship}` (the player's ship), `{here}` (the system), `{captain}` and `{their_ship}` (who hails, and their ship's name); for a hail with `past`, `{old_name}`, `{years}` (in words) and `{old_captain}`. `{key:<act>}` names the key or button the player has for an act (`press {key:map}` reads "press M"). |
 | `on` | [HailOn](#hailon) | optional | When it comes in by itself: "arrive", "takeoff", or (the default) "sent", only when something sends it. |
 | `systems` | list of text | optional | Only in these systems; empty: anywhere. |
 | `at` | list of text | optional | Only while the player is landed at one of these ports (body ids), as for `on = "land"`; empty: anywhere. |
