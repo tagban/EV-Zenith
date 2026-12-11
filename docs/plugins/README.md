@@ -49,40 +49,51 @@ You can also name plug-ins when starting the game from a terminal, `--plugin <fo
 times as you like), skip the plug-ins folder with `--no-plugins`, or point the game at another
 plug-ins folder with the `EVZ_PLUGINS` environment variable.
 
-**Order.** The base game loads first, then a total conversion if there is one, then the plug-ins
-folder's plug-ins in name order, then any `--plugin` ones in the order given. A later layer
-beats an earlier one. If two plug-ins change the same thing, the one that loads later wins. A
-plug-in that builds on another names it in `requires`; the game stops with a message if that one
-isn't loaded before it (plug-ins in the folder load in name order, so name yours to sort after
-the one it needs).
+**Order.** The base game loads first, then the total conversion being played if there is one,
+then the plug-ins folder's plug-ins for that game in name order, then any `--plugin` ones in the
+order given. A later layer beats an earlier one. If two plug-ins change the same thing, the one
+that loads later wins. A plug-in that builds on another names it in `requires`, and loads after
+it; if that one isn't there (or is switched off), it's left out, and Settings → Plug-ins says
+why. (In 0.5.4 and earlier, the game stops with a message instead, and loads the folder in name
+order only: name yours to sort after the one it needs.)
 
 ### Turning plug-ins on and off, and switching games
 
-A plug-in is on while its folder is in the plug-ins folder, and off when it isn't. There's no
-switch in the game yet, so to turn one off, move its folder out: anywhere else will do, such as
-a folder named `plugins-off` beside the plug-ins folder, ready to move back. Start the game again
-after moving anything; plug-ins are read as it starts.
+**Settings → Plug-ins** lists the plug-ins for the game you're playing, each with a switch, its
+version, what it does and who made it, and whether it's loaded. Switch one off or on at the main
+menu and the change is made as Settings closes; in flight, it waits until you're next at the
+main menu (your pilot is saved first). *Open the plug-ins folder* shows the folder, made if it
+isn't there yet. The game remembers your switches.
 
-**Playing a total conversion** (a whole game of its own, such as [The Orchard](#total-conversions)):
+**Each plug-in is for one game.** A total conversion (a whole game of its own, such as
+[The Orchard](#total-conversions)) is a game; a plug-in that names a conversion in `requires` is
+for that conversion; every other plug-in is for EV: Zenith itself. Only the game being played
+loads, with its own plug-ins, so a plug-in made for the base game never gets in a conversion's
+way, or the other way round.
+
+**Playing a total conversion:**
 
 1. Put its folder in the plug-ins folder (the folder that holds its `mod.toml`, not a zip of it).
-2. Start the game. The conversion's own logo and name are on the loading screen and the title
-   card, so you can tell it's on.
+2. Start the game. The main menu lists it under **Games**, beside EV: Zenith: click it. Its own
+   logo, name and colours come up, and the game remembers it: it starts in it next time.
 3. Its pilots are kept apart from the base game's (in a folder of their own, inside the pilots
    folder, named by the conversion's id), so your own pilots are safe while you play it.
 
-**Going back to the base game:** move the conversion's folder out of the plug-ins folder and
-start the game again. Your base-game pilots are all there.
+**Going back to the base game:** click EV: Zenith under Games. Your base-game pilots are all
+there.
 
-**One game at a time.** Keep only one total conversion in the plug-ins folder, and only the
-plug-ins made for the game you're playing. A plug-in made for the base game (like the
-[Sorrel](../../examples/plugins/sorrel) example) changes records the base game has, and under a
-conversion they aren't there: the game stops as it starts and lists what it couldn't find. When
-you switch to a conversion, move the base game's plug-ins out with the same trip, and back in
-when you switch back. A plug-in made for a conversion names it in `requires`.
+**A plug-in with problems** doesn't stop the game: it starts without the plug-ins folder's
+plug-ins, and the main menu and Settings → Plug-ins show the problems, so you can switch that
+one off and carry on. A plug-in that needs another that isn't there, or is switched off, is left
+out and says so.
 
-**From a terminal**, nothing needs moving: `--no-plugins` leaves the plug-ins folder alone, and
-`--plugin <folder>` loads just the ones you name, so
+**In 0.5.4 and earlier** there's no switch in the game: a plug-in is on while its folder is in
+the plug-ins folder, so move a folder out (to a `plugins-off` folder beside it, say) to turn it
+off, and start the game again. A total conversion in the plug-ins folder is played instead of
+the base game, so keep only one game's plug-ins in at a time.
+
+**From a terminal:** `--no-plugins` leaves the plug-ins folder alone, and `--plugin <folder>`
+loads the ones you name whatever the switches say (a conversion named so is the game played), so
 
 ```bash
 # macOS; on Windows and Linux, run EV Zenith.exe or ev-zenith the same way
@@ -207,8 +218,8 @@ where you buy a tractor and shake the apples off the trees (`data/farm.toml`, an
 or copy its folder into your plug-ins folder and start the game (each release has it as a zip,
 `The-Orchard-<version>.zip`: unzip it and put the `orchard` folder in). The loading screen and
 the title card show its own blossom and **THE ORCHARD** in place of the game's logo; you start
-landed on Medlar with a crate of cuttings for Sloe, one jump away. To go back to the base game,
-take the folder out again (see [Turning plug-ins on and off](#turning-plug-ins-on-and-off-and-switching-games)).
+landed on Medlar with a crate of cuttings for Sloe, one jump away. Pick it, or the base game
+again, under Games in the main menu (see [Turning plug-ins on and off](#turning-plug-ins-on-and-off-and-switching-games)).
 
 **To start your own,** begin one in the builder (F2, **Start clean…**: see
 [the builder](#the-builder-f2)), which makes an empty galaxy with one system and a ship and saves
@@ -252,13 +263,12 @@ reported with its file and record.
 the conversion's `id` inside the pilots folder, since a pilot can only fly in the game it was
 made in.
 
-**One at a time.** While a total conversion is in the plug-ins folder, the game plays it instead
-of the base game; move it out (or start with `--no-plugins`) to play the base game again. If two
-are there, the one that loads last wins. Plug-ins can sit on top of a conversion, but one written
-for the base game that changes its records (`[patch.ship.tern]`) won't find them: a plug-in made
-for a conversion names it in `requires`. (The builder's own `builder` folder is the one
-exception: it's left out while a conversion is there. Under a conversion, the builder saves into
-the conversion's own folder.)
+**One at a time.** The game plays one game at a time: the base game or one conversion, picked
+under Games in the main menu. Plug-ins can sit on top of a conversion: a plug-in made for one
+names it in `requires`, and loads only while that conversion is played (one written for the base
+game, which changes its records, `[patch.ship.tern]`, wouldn't find them). The builder's own
+`builder` folder is for the base game; under a conversion, the builder saves into the
+conversion's own folder.
 
 Some things are still the engine's own: the seven ways of drawing a people, the kinds of star
 and landing view, the interface's layout and words, and the keys.

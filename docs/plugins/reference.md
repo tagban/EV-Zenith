@@ -1580,8 +1580,9 @@ How well ships shoot, and what turns shots and homing weapons aside. Bolts and b
 
 | Field | Type | | What it is |
 |---|---|---|---|
-| `assist` | number | optional | The player's fixed guns fire at their target's lead (where it will be when the shot gets there) whenever that's within this many degrees of the nose. 0: always straight ahead. |
+| `assist` | number | optional | The player's fixed guns fire at a ship's lead (where it will be when the shot gets there) whenever the ship or its lead is within this many degrees of the nose: their target, else the ship fighting them nearest the nose. The guns swivel at most twice this off the nose. 0: always straight ahead. |
 | `margin` | number | optional | The player's bolts and beams hit a ship they pass this share of its size further out than its hull reaches (0.3: within 1.3 times its size). |
+| `reach` | number | optional | However small a ship is, the player's bolts and beams hit it within this many units of its centre, targeted or not (20: as easy to hit as a hull 35 long, about 40 pixels across at the widest view on a 1080p screen). 0: only `margin`. |
 | `aim_patrol` | number | optional | How far off the other ships aim, in degrees, by role: patrols and warships, raiders, and traders (about two shots in three land within this of where they meant). The error wanders as they fly, so misses come in runs. The player's turrets aim true. |
 | `aim_pirate` | number | optional |  |
 | `aim_trader` | number | optional |  |

@@ -4,6 +4,36 @@ What went into the game, newest first: the same posts as the #devlog channel on 
 [Discord server](https://discord.gg/2QEsyj9SAu). A build's number counts every change made to the game so
 far; a download's is in its details (Get Info on a Mac, Properties on Windows).
 
+## Build 198 · 9 December 2026
+
+One update since the last dev log, not in a download yet.
+
+**1 · Small, fast ships can be fought** `3a98824` `28c7de6`
+- Light fighters were nearly impossible to hit, and their shots hardly ever missed. Now your bolts and beams hit anywhere within 20 units of a ship's centre, however small it is, so a fighter is as easy to hit as a mid-sized ship, at every zoom.
+- Your fixed guns help you onto a ship: when it, or where it's heading, is within 15° of your nose, they fire where it will be when the shot gets there. It works without a target too, going for the ship fighting you nearest your nose.
+- Raiders aim worse, so their shots no longer land so cleanly.
+- In our test fights, the starting ship with its one gun lost to two raider fighters 11 times in 12. Now it's a fight you can win. Plug-ins can tune all of this in the rules' gunnery settings.
+
+Also: notes, tests and tools.
+
+## Build 193 · 9 December 2026
+
+Three updates since the last dev log. 0.5.4 came out in between; these aren't in a download yet.
+
+**1 · Sleeker ships, smoother asteroids** `ddad44b`
+- Hulls curve smoothly from nose to stern instead of bending at every section. Human and Orrun hulls have rounded corners where they had flat cut ones, Kethra bodies swell smoothly along their ribs, and wings and fins have bevelled edges.
+- Asteroids are finer and smooth, with proper craters, and the space junk's dishes, tanks and struts are rounder. The frame rate held steady in our tests.
+
+**2 · Save backups** `d37d967` `6a7e0f1`
+- Every save keeps the one before it: the last five ports you saved at, one for each stop. Backups… beside Delete in the main menu lists them, and Go back to this makes one your save again. The save it replaces is kept too, so you can change your mind.
+- A pilot whose save goes missing or can't be read stays in the list while it has backups.
+
+**3 · Plug-ins and games, switched in the game** `e71fc00`
+- The main menu lists your games: EV: Zenith itself and each total conversion in your plug-ins folder. Pick one and play it, no restart needed.
+- Settings → Plug-ins has a switch for each plug-in, remembered between runs, and a button that opens the plug-ins folder. A plug-in that won't load no longer stops the game: it's left off, and Settings says why.
+
+Also: notes, tests and tools.
+
 ## Build 183 · 8 December 2026
 
 Six updates since the last dev log. None are in a download yet.

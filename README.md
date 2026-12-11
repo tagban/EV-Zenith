@@ -26,7 +26,8 @@ keys.
 - **Seven peoples to play**, each with its own home port, ships and friends. Name your captain
   and your ship, and read how they came by it: every start is a second-hand ship with a past,
   and its old captain has your first job.
-- **Your pilot is saved** at every port, and the main menu keeps them all.
+- **Your pilot is saved** at every port, and the main menu keeps them all, with backups from
+  their last five ports to go back to.
 - **The spaceport**: trade, outfit and repaint your ship, buy a new one, repair an old one, take
   jobs from the mission computer or from people in the bar, and hear the news.
 - **Landing views** with a real sky, terrain, clouds and water around the pad. Things happen at
@@ -37,7 +38,8 @@ keys.
   Some hulls can climb above the plane, where raiders lurk.
 - **Play with a controller**, or the keyboard, and change any key or button.
 - **Escorts and fighters of your own**: hire pilots in the bar or take ships by boarding them,
-  launch fighters from a bay, and give your wing its orders. Sell a ship you've captured,
+  launch fighters from a bay, and give your wing its orders, or launch in one of your fighters
+  yourself while your carrier fights on. Sell a ship you've captured,
   repaint her or fly her yourself, carry goods in your escorts' holds, and send an escort off
   on a job of her own for a share of the pay.
 - **Make ports pay you tribute**: beat their defenders, wave after wave, and they pay you every
@@ -71,6 +73,8 @@ keys.
 - **The builder** (F2): lay out galaxies, design systems by eye, make worlds, or start clean
   and generate a galaxy from a seed; design ships piece by piece or in Blender, make outfits
   and place their hardpoints, and save it all as a plug-in.
+
+![A fighter rising out of the open bay on its carrier's back](docs/shots/112-fighter-launch.jpg)
 
 ![Fighting with a controller: the hints name its buttons](docs/shots/109-controller-fight.jpg)
 
@@ -128,17 +132,17 @@ game, change it, or replace it altogether, and they always beat the built-in con
   sold there, and two changes to the base game.
 - **[The Orchard](examples/plugins/orchard)**: a whole game of its own, made as a plug-in (a
   total conversion), with its own logo and community link, and a farm inside a shell where you
-  drive a tractor and shake apples off the trees. Each release has it as a zip; its read-me says
-  how to play it and how to switch back to the base game.
+  drive a tractor and shake apples off the trees. Each release has it as a zip: put it in the
+  plug-ins folder and pick it under Games in the main menu (its read-me says more).
 
 ![The Orchard's farm](docs/shots/107-orchard-farm.jpg)
 
 Press F2 in the game to build systems and worlds and save them as a plug-in. Editors that read a
 schema for TOML (VS Code's Even Better TOML, Zed, Neovim, Helix) check plug-in files as you
-type: see *Checked as you type* in the guide. The guide is for 0.5.4: a hull's hand-placed
-`pieces` and `hardpoints`, an outfit's own `look`, a mission's `contract`, the scenario's
-`rules.contracts` and keys named in texts (`{key:<act>}`) are new in it, so a plug-in using them
-needs 0.5.4 or later (an outfit's `jammer` and the scenario's `rules.gunnery` need 0.5.3;
+type: see *Checked as you type* in the guide. The guide is for 0.5.5: the scenario's
+`rules.gunnery.reach` is new in it, so a plug-in using it needs 0.5.5 or later (a hull's
+hand-placed `pieces` and `hardpoints`, an outfit's own `look`, a mission's `contract`, the
+scenario's `rules.contracts` and keys named in texts (`{key:<act>}`) need 0.5.4; an outfit's `jammer` and the scenario's `rules.gunnery` need 0.5.3;
 models made in a 3D program (glTF), pictures wrapped round worlds,
 hyperspace chases and pursuits, arrests, storylines and scenes, ranks, oaths and companies,
 records, raiders, havens and raiders of note, wary governments, star maps, the builder's

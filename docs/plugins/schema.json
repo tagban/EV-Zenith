@@ -4849,7 +4849,7 @@
           "type": "number"
         },
         "aim_pirate": {
-          "default": 1.600000023841858,
+          "default": 3.0,
           "format": "float",
           "type": "number"
         },
@@ -4859,8 +4859,8 @@
           "type": "number"
         },
         "assist": {
-          "default": 5.0,
-          "description": "The player's fixed guns fire at their target's lead (where it will be when the shot gets there) whenever that's within this many degrees of the nose. 0: always straight ahead.",
+          "default": 15.0,
+          "description": "The player's fixed guns fire at a ship's lead (where it will be when the shot gets there) whenever the ship or its lead is within this many degrees of the nose: their target, else the ship fighting them nearest the nose. The guns swivel at most twice this off the nose. 0: always straight ahead.",
           "format": "float",
           "type": "number"
         },
@@ -4884,6 +4884,12 @@
         },
         "muddle_reach": {
           "default": 180.0,
+          "format": "float",
+          "type": "number"
+        },
+        "reach": {
+          "default": 20.0,
+          "description": "However small a ship is, the player's bolts and beams hit it within this many units of its centre, targeted or not (20: as easy to hit as a hull 35 long, about 40 pixels across at the widest view on a 1080p screen). 0: only `margin`.",
           "format": "float",
           "type": "number"
         }
@@ -4901,7 +4907,7 @@
           "type": "number"
         },
         "aim_pirate": {
-          "default": 1.600000023841858,
+          "default": 3.0,
           "format": "float",
           "type": "number"
         },
@@ -4911,8 +4917,8 @@
           "type": "number"
         },
         "assist": {
-          "default": 5.0,
-          "description": "The player's fixed guns fire at their target's lead (where it will be when the shot gets there) whenever that's within this many degrees of the nose. 0: always straight ahead.",
+          "default": 15.0,
+          "description": "The player's fixed guns fire at a ship's lead (where it will be when the shot gets there) whenever the ship or its lead is within this many degrees of the nose: their target, else the ship fighting them nearest the nose. The guns swivel at most twice this off the nose. 0: always straight ahead.",
           "format": "float",
           "type": "number"
         },
@@ -4936,6 +4942,12 @@
         },
         "muddle_reach": {
           "default": 180.0,
+          "format": "float",
+          "type": "number"
+        },
+        "reach": {
+          "default": 20.0,
+          "description": "However small a ship is, the player's bolts and beams hit it within this many units of its centre, targeted or not (20: as easy to hit as a hull 35 long, about 40 pixels across at the widest view on a 1080p screen). 0: only `margin`.",
           "format": "float",
           "type": "number"
         }

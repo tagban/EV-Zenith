@@ -23,8 +23,10 @@ It's also the example to start your own conversion from: see *Total conversions*
    | Windows | `plugins`, inside the `EV Zenith` folder beside `EV Zenith.exe` (make it if it isn't there) |
    | Linux | `plugins`, inside the `ev-zenith` folder beside the `ev-zenith` program (make it if it isn't there) |
 
-3. Start the game. The blossom and **THE ORCHARD** on the title card mean it's on. Start a new
-   pilot: you begin landed on Medlar with a crate of cuttings for Sloe, one jump away.
+3. Start the game, and click **The Orchard** under Games in the main menu. (In 0.5.4 and
+   earlier there's no such list: the game starts in it while its folder is there.) The blossom
+   and **THE ORCHARD** at the top mean it's on. Start a new pilot: you begin landed on Medlar
+   with a crate of cuttings for Sloe, one jump away.
 
 Your pilots from the base game are kept apart and left alone while you play it.
 
@@ -34,9 +36,10 @@ at Hayrick, or carry them to Medlar for more.
 
 ## Going back to the base game
 
-Move the `orchard` folder out of the plug-ins folder (anywhere else will do) and start the game
-again. Your base-game pilots are all there.
+Click **EV: Zenith** under Games in the main menu. Your base-game pilots are all there, and
+plug-ins made for the base game load with it, never with The Orchard.
 
-Keep only one game's plug-ins in the plug-ins folder at a time: a plug-in made for the base game
-can't load under The Orchard, and the game stops as it starts, listing what it couldn't find.
-More in the guide: *Turning plug-ins on and off, and switching games*.
+In 0.5.4 and earlier: move the `orchard` folder out of the plug-ins folder (anywhere else will
+do) and start the game again, and keep only one game's plug-ins in the folder at a time (a
+plug-in made for the base game can't load under The Orchard). More in the guide: *Turning
+plug-ins on and off, and switching games*.
