@@ -1055,6 +1055,14 @@
           "description": "How far out it stands, against the body's own radius (a stretched world needs more than its stretch).",
           "format": "float",
           "type": "number"
+        },
+        "refused": {
+          "description": "While it's up, nobody lands, and the player is told this. Absent: it doesn't keep ships out.",
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/definitions/Condition",
+          "description": "It's up only while this holds (a condition; a switch's flag can bring it down). Absent: always."
         }
       },
       "type": "object"
@@ -1111,6 +1119,14 @@
           "description": "How far out it stands, against the body's own radius (a stretched world needs more than its stretch).",
           "format": "float",
           "type": "number"
+        },
+        "refused": {
+          "description": "While it's up, nobody lands, and the player is told this. Absent: it doesn't keep ships out.",
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/definitions/Condition",
+          "description": "It's up only while this holds (a condition; a switch's flag can bring it down). Absent: always."
         }
       },
       "type": "object"
@@ -1446,6 +1462,68 @@
         "when": {
           "$ref": "#/definitions/Condition",
           "description": "It happens only while this holds (a condition): a name to be chased for, say `kills >= 10`. Absent: any pilot, even a new one."
+        }
+      },
+      "type": "object"
+    },
+    "Cloak": {
+      "additionalProperties": false,
+      "description": "A cloaking device (an outfit's `cloak`): while it's on, other ships can't see the ship unless they come within `reveal` of it. It drains energy, the shields don't recharge, and firing, being hit or running out of energy drops it.",
+      "properties": {
+        "drain": {
+          "default": 3.0,
+          "description": "Energy it uses a second while it's on. While it's on, neither the energy nor the shields recharge, so a ship's energy over this is how long it can stay hidden.",
+          "format": "float",
+          "type": "number"
+        },
+        "fade": {
+          "default": 1.2000000476837158,
+          "description": "Seconds the ship takes to fade out of sight, and back (0.2 to 5).",
+          "format": "float",
+          "type": "number"
+        },
+        "rest": {
+          "default": 4.0,
+          "description": "Seconds after it drops before it can be switched on again (0 to 30).",
+          "format": "float",
+          "type": "number"
+        },
+        "reveal": {
+          "default": 300.0,
+          "description": "How close another ship must come to see the ship anyway, in world units (50 to 2000).",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "CloakPatch": {
+      "additionalProperties": false,
+      "description": "A cloaking device (an outfit's `cloak`): while it's on, other ships can't see the ship unless they come within `reveal` of it. It drains energy, the shields don't recharge, and firing, being hit or running out of energy drops it.",
+      "properties": {
+        "drain": {
+          "default": 3.0,
+          "description": "Energy it uses a second while it's on. While it's on, neither the energy nor the shields recharge, so a ship's energy over this is how long it can stay hidden.",
+          "format": "float",
+          "type": "number"
+        },
+        "fade": {
+          "default": 1.2000000476837158,
+          "description": "Seconds the ship takes to fade out of sight, and back (0.2 to 5).",
+          "format": "float",
+          "type": "number"
+        },
+        "rest": {
+          "default": 4.0,
+          "description": "Seconds after it drops before it can be switched on again (0 to 30).",
+          "format": "float",
+          "type": "number"
+        },
+        "reveal": {
+          "default": 300.0,
+          "description": "How close another ship must come to see the ship anyway, in world units (50 to 2000).",
+          "format": "float",
+          "type": "number"
         }
       },
       "type": "object"
@@ -2705,6 +2783,56 @@
       },
       "type": "object"
     },
+    "Defenders": {
+      "additionalProperties": false,
+      "description": "Who comes to fight what comes through a fissure (`fissure.defenders`), once the player starts sealing it: a population's ships, or fleets, in from hyperspace.",
+      "properties": {
+        "count": {
+          "default": 3,
+          "description": "How many ships of the population (or fleets) come.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "fleet": {
+          "type": "string"
+        },
+        "population": {
+          "type": "string"
+        },
+        "said": {
+          "default": "",
+          "description": "Said as they come.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "DefendersPatch": {
+      "additionalProperties": false,
+      "description": "Who comes to fight what comes through a fissure (`fissure.defenders`), once the player starts sealing it: a population's ships, or fleets, in from hyperspace.",
+      "properties": {
+        "count": {
+          "default": 3,
+          "description": "How many ships of the population (or fleets) come.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "fleet": {
+          "type": "string"
+        },
+        "population": {
+          "type": "string"
+        },
+        "said": {
+          "default": "",
+          "description": "Said as they come.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "Dominion": {
       "additionalProperties": false,
       "description": "A port the player can dominate: demand tribute (Y, with it targeted), beat off the defenders it launches, demand again, and it pays you every day, collected when you land.",
@@ -3085,6 +3213,15 @@
           "description": "Changes to the player's notoriety with factions (`notoriety.<faction>`): how well known a raider they are among them.",
           "type": "object"
         },
+        "outfits": {
+          "additionalProperties": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "default": {},
+          "description": "Outfits given to the player (outfit ids → how many; negative: taken away), fitted to the ship they fly. A job whose `on_accept` gives outfits the ship hasn't the room for can't be taken on until it has.",
+          "type": "object"
+        },
         "ports": {
           "additionalProperties": {
             "format": "float",
@@ -3295,6 +3432,15 @@
           },
           "default": {},
           "description": "Changes to the player's notoriety with factions (`notoriety.<faction>`): how well known a raider they are among them.",
+          "type": "object"
+        },
+        "outfits": {
+          "additionalProperties": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "default": {},
+          "description": "Outfits given to the player (outfit ids → how many; negative: taken away), fitted to the ship they fly. A job whose `on_accept` gives outfits the ship hasn't the room for can't be taken on until it has.",
           "type": "object"
         },
         "ports": {
@@ -4273,6 +4419,254 @@
         }
       ]
     },
+    "Fissure": {
+      "additionalProperties": false,
+      "description": "A fissure: a crack in space, on no map, that a pilot finds only by flying close (`reveal`). Fly into it and it throws the ship out of the fissure it opens onto (`to`), in another system, at once: no jump, no fuel, no day gone. Found once, it's remembered; crossed once, the star map draws the crack between the two systems. A pair names each other in `to`.",
+      "properties": {
+        "angle": {
+          "default": 0.0,
+          "description": "Which way it runs: degrees clockwise from the top of the map.",
+          "format": "float",
+          "type": "number"
+        },
+        "charted": {
+          "default": false,
+          "description": "Known from the start: on the map and in sight, as if found.",
+          "type": "boolean"
+        },
+        "color": {
+          "default": [
+            0.75,
+            0.550000011920929,
+            1.0
+          ],
+          "description": "The colour of the light through the crack, linear RGB.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "defenders": {
+          "$ref": "#/definitions/Defenders",
+          "description": "Warships that come to fight off what comes through, once the player starts sealing it."
+        },
+        "description": {
+          "default": "",
+          "description": "What the ship's computer says when it's found, and the map's words for it.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "What kind of fissure it is (\"crimson\", say): a beam whose weapon `seals` this kind can close it. Absent: nothing seals it.",
+          "type": "string"
+        },
+        "length": {
+          "default": 320.0,
+          "description": "Its length end to end, world units (60 to 3,000; the view at its usual zoom is about 850 across).",
+          "format": "float",
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "on_found": {
+          "$ref": "#/definitions/Effects",
+          "description": "What finding it does (as a mission's effects; set a flag here for a task's `goal`). Found by coming near, or by coming out of it."
+        },
+        "on_sealed": {
+          "$ref": "#/definitions/Effects",
+          "description": "What sealing it does (as a mission's effects; set a flag here for a task's `goal`), and what's said. Both ends close."
+        },
+        "position": {
+          "description": "Its middle, on the flight plane, [x, y] (y down the map).",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "reveal": {
+          "default": 500.0,
+          "description": "How near a ship must come before it shows (and is found), world units; 0: it always shows. It shimmers faintly from a third farther out.",
+          "format": "float",
+          "type": "number"
+        },
+        "seal_time": {
+          "default": 8.0,
+          "description": "Seconds a sealing beam must be held on it to close it.",
+          "format": "float",
+          "type": "number"
+        },
+        "sealed": {
+          "default": "",
+          "type": "string"
+        },
+        "spill": {
+          "$ref": "#/definitions/Spill",
+          "description": "Ships that come through it while it's open and the player is in its system: an enemy pouring out of somewhere else."
+        },
+        "system": {
+          "description": "The system it's in.",
+          "type": "string"
+        },
+        "to": {
+          "description": "The fissure it opens onto (a fissure id, in another system): where the ship comes out.",
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/definitions/Condition",
+          "description": "It's only there while this holds (a condition)."
+        }
+      },
+      "required": [
+        "name",
+        "position",
+        "system",
+        "to"
+      ],
+      "type": "object"
+    },
+    "FissurePatch": {
+      "additionalProperties": false,
+      "description": "A fissure: a crack in space, on no map, that a pilot finds only by flying close (`reveal`). Fly into it and it throws the ship out of the fissure it opens onto (`to`), in another system, at once: no jump, no fuel, no day gone. Found once, it's remembered; crossed once, the star map draws the crack between the two systems. A pair names each other in `to`.",
+      "properties": {
+        "angle": {
+          "default": 0.0,
+          "description": "Which way it runs: degrees clockwise from the top of the map.",
+          "format": "float",
+          "type": "number"
+        },
+        "append": {
+          "additionalProperties": false,
+          "description": "Lists to add to, rather than replace: each entry here is added to the end of the field's list.",
+          "properties": {
+            "color": {
+              "default": [
+                0.75,
+                0.550000011920929,
+                1.0
+              ],
+              "description": "The colour of the light through the crack, linear RGB.",
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "position": {
+              "description": "Its middle, on the flight plane, [x, y] (y down the map).",
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "charted": {
+          "default": false,
+          "description": "Known from the start: on the map and in sight, as if found.",
+          "type": "boolean"
+        },
+        "color": {
+          "default": [
+            0.75,
+            0.550000011920929,
+            1.0
+          ],
+          "description": "The colour of the light through the crack, linear RGB.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "defenders": {
+          "$ref": "#/definitions/DefendersPatch",
+          "description": "Warships that come to fight off what comes through, once the player starts sealing it."
+        },
+        "description": {
+          "default": "",
+          "description": "What the ship's computer says when it's found, and the map's words for it.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "What kind of fissure it is (\"crimson\", say): a beam whose weapon `seals` this kind can close it. Absent: nothing seals it.",
+          "type": "string"
+        },
+        "length": {
+          "default": 320.0,
+          "description": "Its length end to end, world units (60 to 3,000; the view at its usual zoom is about 850 across).",
+          "format": "float",
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "on_found": {
+          "$ref": "#/definitions/EffectsPatch",
+          "description": "What finding it does (as a mission's effects; set a flag here for a task's `goal`). Found by coming near, or by coming out of it."
+        },
+        "on_sealed": {
+          "$ref": "#/definitions/EffectsPatch",
+          "description": "What sealing it does (as a mission's effects; set a flag here for a task's `goal`), and what's said. Both ends close."
+        },
+        "position": {
+          "description": "Its middle, on the flight plane, [x, y] (y down the map).",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "reveal": {
+          "default": 500.0,
+          "description": "How near a ship must come before it shows (and is found), world units; 0: it always shows. It shimmers faintly from a third farther out.",
+          "format": "float",
+          "type": "number"
+        },
+        "seal_time": {
+          "default": 8.0,
+          "description": "Seconds a sealing beam must be held on it to close it.",
+          "format": "float",
+          "type": "number"
+        },
+        "sealed": {
+          "default": "",
+          "type": "string"
+        },
+        "spill": {
+          "$ref": "#/definitions/SpillPatch",
+          "description": "Ships that come through it while it's open and the player is in its system: an enemy pouring out of somewhere else."
+        },
+        "system": {
+          "description": "The system it's in.",
+          "type": "string"
+        },
+        "to": {
+          "description": "The fissure it opens onto (a fissure id, in another system): where the ship comes out.",
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/definitions/Condition",
+          "description": "It's only there while this holds (a condition)."
+        }
+      },
+      "type": "object"
+    },
     "FittingLook": {
       "additionalProperties": false,
       "description": "How an outfit is drawn on a ship, its own way (`Outfit.look`): pieces of its own, placed wherever its kind of fitting goes on the hull it's fitted to.",
@@ -4613,6 +5007,21 @@
           },
           "type": "array"
         },
+        "picture": {
+          "$ref": "#/definitions/MapPicture",
+          "description": "A picture the map shows behind its systems, faintly, in place of its `shape` (see `MapPicture`)."
+        },
+        "place": {
+          "$ref": "#/definitions/GalaxyPlace",
+          "description": "Where it lies on the map of all the galaxies you know, and how big it's drawn there (see `GalaxyPlace`). Absent: set round a circle with the others, all the same size."
+        },
+        "sectors": {
+          "description": "Its named regions (`[[galaxy.<id>.sectors]]`): the map shades each round its systems and names it, and a system's facts say which it's in.",
+          "items": {
+            "$ref": "#/definitions/Sector"
+          },
+          "type": "array"
+        },
         "shape": {
           "$ref": "#/definitions/GalaxyShape",
           "description": "How the map draws it, faintly, behind its systems."
@@ -4650,6 +5059,13 @@
               "description": "Clouds of gas or dust the map draws round some of its systems (`[[galaxy.<id>.nebulae]]`).",
               "items": {
                 "$ref": "#/definitions/Nebula"
+              },
+              "type": "array"
+            },
+            "sectors": {
+              "description": "Its named regions (`[[galaxy.<id>.sectors]]`): the map shades each round its systems and names it, and a system's facts say which it's in.",
+              "items": {
+                "$ref": "#/definitions/Sector"
               },
               "type": "array"
             }
@@ -4700,9 +5116,90 @@
           },
           "type": "array"
         },
+        "picture": {
+          "$ref": "#/definitions/MapPicturePatch",
+          "description": "A picture the map shows behind its systems, faintly, in place of its `shape` (see `MapPicture`)."
+        },
+        "place": {
+          "$ref": "#/definitions/GalaxyPlacePatch",
+          "description": "Where it lies on the map of all the galaxies you know, and how big it's drawn there (see `GalaxyPlace`). Absent: set round a circle with the others, all the same size."
+        },
+        "sectors": {
+          "description": "Its named regions (`[[galaxy.<id>.sectors]]`): the map shades each round its systems and names it, and a system's facts say which it's in.",
+          "items": {
+            "$ref": "#/definitions/Sector"
+          },
+          "type": "array"
+        },
         "shape": {
           "$ref": "#/definitions/GalaxyShape",
           "description": "How the map draws it, faintly, behind its systems."
+        }
+      },
+      "type": "object"
+    },
+    "GalaxyPlace": {
+      "additionalProperties": false,
+      "description": "Where a galaxy lies on the map of all the galaxies you know, where each is drawn as its `shape` and the wormholes you know of join them.",
+      "properties": {
+        "at": {
+          "description": "Where, `[across, down]`, in any units you like: the map fits them all in.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "size": {
+          "default": 1.0,
+          "description": "How big it's drawn against the others, from 0.25 to 3: 1 is the usual size.",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "type": "object"
+    },
+    "GalaxyPlacePatch": {
+      "additionalProperties": false,
+      "description": "Where a galaxy lies on the map of all the galaxies you know, where each is drawn as its `shape` and the wormholes you know of join them.",
+      "properties": {
+        "append": {
+          "additionalProperties": false,
+          "description": "Lists to add to, rather than replace: each entry here is added to the end of the field's list.",
+          "properties": {
+            "at": {
+              "description": "Where, `[across, down]`, in any units you like: the map fits them all in.",
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "at": {
+          "description": "Where, `[across, down]`, in any units you like: the map fits them all in.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "size": {
+          "default": 1.0,
+          "description": "How big it's drawn against the others, from 0.25 to 3: 1 is the usual size.",
+          "format": "float",
+          "type": "number"
         }
       },
       "type": "object"
@@ -4834,6 +5331,204 @@
           "description": "How worn it is, from 0 (as good as new) to 1 (worn right out).",
           "format": "float",
           "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "GuardShip": {
+      "additionalProperties": false,
+      "description": "The ship a guard mission protects, where it waits, and the raiders who come for it in waves.",
+      "properties": {
+        "against": {
+          "description": "Who the raiders fly for, with `raiders` (a fleet has its own). Absent: `unlit`, if there's such a faction.",
+          "type": "string"
+        },
+        "faction": {
+          "description": "Who it flies for (a faction). Absent: the government of the port that offers the job.",
+          "type": "string"
+        },
+        "fleet": {
+          "description": "The raiders of each wave: a fleet (`fleet` id), or these hulls.",
+          "type": "string"
+        },
+        "grow": {
+          "default": 0,
+          "description": "Each wave after the first brings this many more of `raiders` (taken round the list).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "hulls": {
+          "description": "Its hull: one of these, picked when the job is offered.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "names": {
+          "default": [],
+          "description": "One is picked as the ship's name. Absent: the ship names the game gives.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "near": {
+          "default": [],
+          "description": "The world or station it waits by, in the job's system (a body id): one of these, the first that's in the system. Absent: the system's first port, else its centre.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pause": {
+          "default": 12.0,
+          "description": "Seconds from the player's coming into the system to the first wave, and between a wave beaten and the next (4 to 60).",
+          "format": "float",
+          "type": "number"
+        },
+        "raiders": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "text": {
+          "default": "",
+          "description": "What the player is told as each wave comes (`{ward}`, `{wave}`, `{waves}`).",
+          "type": "string"
+        },
+        "waiting": {
+          "default": "",
+          "description": "What the player is told as they come into the system (`{ward}`: the ship's name; `{near}`: where it waits).",
+          "type": "string"
+        },
+        "waves": {
+          "default": 3,
+          "description": "How many waves (1 to 8).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hulls"
+      ],
+      "type": "object"
+    },
+    "GuardShipPatch": {
+      "additionalProperties": false,
+      "description": "The ship a guard mission protects, where it waits, and the raiders who come for it in waves.",
+      "properties": {
+        "against": {
+          "description": "Who the raiders fly for, with `raiders` (a fleet has its own). Absent: `unlit`, if there's such a faction.",
+          "type": "string"
+        },
+        "append": {
+          "additionalProperties": false,
+          "description": "Lists to add to, rather than replace: each entry here is added to the end of the field's list.",
+          "properties": {
+            "hulls": {
+              "description": "Its hull: one of these, picked when the job is offered.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "names": {
+              "default": [],
+              "description": "One is picked as the ship's name. Absent: the ship names the game gives.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "near": {
+              "default": [],
+              "description": "The world or station it waits by, in the job's system (a body id): one of these, the first that's in the system. Absent: the system's first port, else its centre.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "raiders": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "faction": {
+          "description": "Who it flies for (a faction). Absent: the government of the port that offers the job.",
+          "type": "string"
+        },
+        "fleet": {
+          "description": "The raiders of each wave: a fleet (`fleet` id), or these hulls.",
+          "type": "string"
+        },
+        "grow": {
+          "default": 0,
+          "description": "Each wave after the first brings this many more of `raiders` (taken round the list).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "hulls": {
+          "description": "Its hull: one of these, picked when the job is offered.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "names": {
+          "default": [],
+          "description": "One is picked as the ship's name. Absent: the ship names the game gives.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "near": {
+          "default": [],
+          "description": "The world or station it waits by, in the job's system (a body id): one of these, the first that's in the system. Absent: the system's first port, else its centre.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pause": {
+          "default": 12.0,
+          "description": "Seconds from the player's coming into the system to the first wave, and between a wave beaten and the next (4 to 60).",
+          "format": "float",
+          "type": "number"
+        },
+        "raiders": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "text": {
+          "default": "",
+          "description": "What the player is told as each wave comes (`{ward}`, `{wave}`, `{waves}`).",
+          "type": "string"
+        },
+        "waiting": {
+          "default": "",
+          "description": "What the player is told as they come into the system (`{ward}`: the ship's name; `{near}`: where it waits).",
+          "type": "string"
+        },
+        "waves": {
+          "default": 3,
+          "description": "How many waves (1 to 8).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
         }
       },
       "type": "object"
@@ -6575,6 +7270,116 @@
         }
       ]
     },
+    "MapPicture": {
+      "additionalProperties": false,
+      "description": "A picture behind a galaxy's map: a photograph of a galaxy or a nebula, say. It fills the map, fading out at its edges, under the systems and lanes.",
+      "properties": {
+        "at": {
+          "default": [
+            0.5,
+            0.5
+          ],
+          "description": "Which point of the picture sits at the map's middle, `[across, down]` from 0 to 1: `[0.5, 0.5]` its own middle.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "file": {
+          "description": "The picture, a PNG or a JPEG from the plug-in's own folder: `pictures/reach.jpg`. Files are looked for from the top plug-in down. At most 8192 pixels on a side.",
+          "type": "string"
+        },
+        "glow": {
+          "default": 0.5,
+          "description": "How strongly it shows, 0 to 1.",
+          "format": "float",
+          "type": "number"
+        },
+        "soft": {
+          "default": 0.0,
+          "description": "How much of the picture's own detail is smoothed away, 0 to 1: 0 shows it as it is; 1 keeps only its colours and glow, its bright clouds and dark lanes, blurred to about a sixtieth of its width. The map's faint stars take their colours from it.",
+          "format": "float",
+          "type": "number"
+        },
+        "zoom": {
+          "default": 1.0,
+          "description": "How far it's enlarged: 1 just covers the map; 2 shows half of it across.",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "type": "object"
+    },
+    "MapPicturePatch": {
+      "additionalProperties": false,
+      "description": "A picture behind a galaxy's map: a photograph of a galaxy or a nebula, say. It fills the map, fading out at its edges, under the systems and lanes.",
+      "properties": {
+        "append": {
+          "additionalProperties": false,
+          "description": "Lists to add to, rather than replace: each entry here is added to the end of the field's list.",
+          "properties": {
+            "at": {
+              "default": [
+                0.5,
+                0.5
+              ],
+              "description": "Which point of the picture sits at the map's middle, `[across, down]` from 0 to 1: `[0.5, 0.5]` its own middle.",
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "at": {
+          "default": [
+            0.5,
+            0.5
+          ],
+          "description": "Which point of the picture sits at the map's middle, `[across, down]` from 0 to 1: `[0.5, 0.5]` its own middle.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "file": {
+          "description": "The picture, a PNG or a JPEG from the plug-in's own folder: `pictures/reach.jpg`. Files are looked for from the top plug-in down. At most 8192 pixels on a side.",
+          "type": "string"
+        },
+        "glow": {
+          "default": 0.5,
+          "description": "How strongly it shows, 0 to 1.",
+          "format": "float",
+          "type": "number"
+        },
+        "soft": {
+          "default": 0.0,
+          "description": "How much of the picture's own detail is smoothed away, 0 to 1: 0 shows it as it is; 1 keeps only its colours and glow, its bright clouds and dark lanes, blurred to about a sixtieth of its width. The map's faint stars take their colours from it.",
+          "format": "float",
+          "type": "number"
+        },
+        "zoom": {
+          "default": 1.0,
+          "description": "How far it's enlarged: 1 just covers the map; 2 shows half of it across.",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
     "Mirror": {
       "additionalProperties": false,
       "description": "A mirror in space beside a world, past it from the star, that catches the star's light and throws it back onto the night side: a soft, cool light there, brightest in a pool where its beam lands, with the mirror hanging beside the world, glinting. Nacre's is a statite: a sail-thin reflector of many petals held where it hangs by the push of the light it catches, not in orbit.",
@@ -6766,6 +7571,10 @@
           "description": "Who offers it in the bar (a person id).",
           "type": "string"
         },
+        "goal": {
+          "$ref": "#/definitions/Condition",
+          "description": "What has to hold for the job to be done (task): a condition, checked as the game goes."
+        },
         "governments": {
           "default": [],
           "description": "Offered only at the ports of these governments (empty: anywhere).",
@@ -6773,6 +7582,10 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "guard": {
+          "$ref": "#/definitions/GuardShip",
+          "description": "The ship to guard, and who comes for it (guard)."
         },
         "jumps": {
           "default": [
@@ -6910,6 +7723,20 @@
           "description": "Shake a port down (`to`, a port with a `dominion`): demand tribute there (Y) and it sends up one wave of its defenders; beat them, demand again, and it pays (`pay`) and the job's done. The port isn't taken, and it doesn't have to fear the player first.",
           "enum": [
             "shakedown"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Guard a ship (`guard`) where it waits in another system (`to`, systems, or `jumps` away): raiders come for it in waves once the player is there. Done, and paid on the spot, when the last wave is beaten; failed if it's destroyed, or if the player leaves it once the fighting has started.",
+          "enum": [
+            "guard"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Done the moment its `goal` holds (a condition: a flag a switch sets, kills, anything), and paid on the spot. Its `to` (bodies or systems) is only where the map points.",
+          "enum": [
+            "task"
           ],
           "type": "string"
         }
@@ -7063,6 +7890,10 @@
           "description": "Who offers it in the bar (a person id).",
           "type": "string"
         },
+        "goal": {
+          "$ref": "#/definitions/Condition",
+          "description": "What has to hold for the job to be done (task): a condition, checked as the game goes."
+        },
         "governments": {
           "default": [],
           "description": "Offered only at the ports of these governments (empty: anywhere).",
@@ -7070,6 +7901,10 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "guard": {
+          "$ref": "#/definitions/GuardShipPatch",
+          "description": "The ship to guard, and who comes for it (guard)."
         },
         "jumps": {
           "default": [
@@ -7601,6 +8436,10 @@
           "format": "int32",
           "type": "integer"
         },
+        "cloak": {
+          "$ref": "#/definitions/Cloak",
+          "description": "A cloaking device, switched on and off with its key (see `Cloak`)."
+        },
         "description": {
           "default": "",
           "description": "What the outfitter says of it. `{key:<act>}` names the key or button the player has for an act (`press {key:mine}` reads \"press G\").",
@@ -7807,6 +8646,10 @@
           "default": 0,
           "format": "int32",
           "type": "integer"
+        },
+        "cloak": {
+          "$ref": "#/definitions/CloakPatch",
+          "description": "A cloaking device, switched on and off with its key (see `Cloak`)."
         },
         "description": {
           "default": "",
@@ -9183,6 +10026,11 @@
           "description": "Its captain's name, shown when it's targeted and when they hail.",
           "type": "string"
         },
+        "everyday": {
+          "default": false,
+          "description": "One of the everyday ships, not a ship with a part to play: it's there only while the system has its traffic, and it keeps to its round, fighting only what fires on it (one without fights of its own, a patrol of the governments', hunts raiders).",
+          "type": "boolean"
+        },
         "faction": {
           "description": "The faction it flies for (absent: none).",
           "type": "string"
@@ -9216,6 +10064,14 @@
           "description": "Goes round the other way.",
           "type": "boolean"
         },
+        "says": {
+          "default": [],
+          "description": "What its captain says when the player hails it: one line, picked each time. Absent: what any captain says.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "weave": {
           "default": 0.0,
           "description": "How far it weaves in and out as it goes, in the body's radii (0 to 2): 0 keeps a perfect circle.",
@@ -9238,6 +10094,21 @@
       "additionalProperties": false,
       "description": "A ship that lives in one system: always the same ship, with its own name and captain, keeping near one world or station there, circling it. Knocked out, it drifts like any hulk; gone, it's back on its round the next time the player comes. With a `feud`, it now and then picks a fight with certain other ships there, until one of them, either, jumps away.",
       "properties": {
+        "append": {
+          "additionalProperties": false,
+          "description": "Lists to add to, rather than replace: each entry here is added to the end of the field's list.",
+          "properties": {
+            "says": {
+              "default": [],
+              "description": "What its captain says when the player hails it: one line, picked each time. Absent: what any captain says.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
         "at": {
           "default": 0.0,
           "description": "Where round it starts: degrees clockwise from the top of the map.",
@@ -9252,6 +10123,11 @@
           "default": "",
           "description": "Its captain's name, shown when it's targeted and when they hail.",
           "type": "string"
+        },
+        "everyday": {
+          "default": false,
+          "description": "One of the everyday ships, not a ship with a part to play: it's there only while the system has its traffic, and it keeps to its round, fighting only what fires on it (one without fights of its own, a patrol of the governments', hunts raiders).",
+          "type": "boolean"
         },
         "faction": {
           "description": "The faction it flies for (absent: none).",
@@ -9285,6 +10161,14 @@
           "default": false,
           "description": "Goes round the other way.",
           "type": "boolean"
+        },
+        "says": {
+          "default": [],
+          "description": "What its captain says when the player hails it: one line, picked each time. Absent: what any captain says.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "weave": {
           "default": 0.0,
@@ -10253,6 +11137,51 @@
           "type": "array"
         }
       },
+      "type": "object"
+    },
+    "Sector": {
+      "additionalProperties": false,
+      "description": "A named region of a galaxy: a government's heartland, a frontier, a stretch of lawless space. The map shades it faintly round its systems and writes its name across them, once any of them is on the map; a system's facts say which sector it's in and who holds it.",
+      "properties": {
+        "about": {
+          "default": "",
+          "description": "A line about it, for the map's facts.",
+          "type": "string"
+        },
+        "color": {
+          "default": [
+            0.550000011920929,
+            0.6200000047683716,
+            0.8500000238418579
+          ],
+          "description": "Its colour on the map, linear RGB: its holder's colour, say.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "government": {
+          "description": "Who holds it, if anyone does (a faction id), for the map's facts.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "systems": {
+          "description": "The systems in it (system ids, in this galaxy). A system is in one sector at most.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "systems"
+      ],
       "type": "object"
     },
     "Secured": {
@@ -11932,6 +12861,10 @@
           "minItems": 3,
           "type": "array"
         },
+        "picture": {
+          "$ref": "#/definitions/SkyPicture",
+          "description": "A picture hung far off in the sky, behind everything (see `SkyPicture`). Absent: none."
+        },
         "seed": {
           "default": 0,
           "format": "uint32",
@@ -12030,11 +12963,161 @@
           "minItems": 3,
           "type": "array"
         },
+        "picture": {
+          "$ref": "#/definitions/SkyPicturePatch",
+          "description": "A picture hung far off in the sky, behind everything (see `SkyPicture`). Absent: none."
+        },
         "seed": {
           "default": 0,
           "format": "uint32",
           "minimum": 0.0,
           "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SkyPicture": {
+      "additionalProperties": false,
+      "description": "A picture hung in a system's sky: a nebula, a galaxy or a field of stars, far behind everything, so it stays put as you fly, like the stars. It fades out toward its edges into the game's own sky. A photograph's own stars take the place of the game's where it shows (`cover`).",
+      "properties": {
+        "at": {
+          "default": [
+            0.0,
+            0.0
+          ],
+          "description": "Where its middle hangs: degrees right and up from the middle of the view as you fly. `[0, 0]` is straight behind your ship.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "cover": {
+          "default": 1.0,
+          "description": "How much it hides the game's own stars and nebula behind it, 0 to 1: 1 the picture alone, 0 laid over them.",
+          "format": "float",
+          "type": "number"
+        },
+        "fade": {
+          "default": 0.30000001192092896,
+          "description": "How much of each edge fades into the sky, as a share of its half-width: 0 a hard edge, 1 fading from the middle.",
+          "format": "float",
+          "type": "number"
+        },
+        "file": {
+          "description": "The picture, a PNG or a JPEG from the plug-in's own folder: `pictures/veil.jpg`. Files are looked for from the top plug-in down. At most 8192 pixels on a side; the game keeps it at most 4096 wide.",
+          "type": "string"
+        },
+        "glow": {
+          "default": 0.3499999940395355,
+          "description": "How bright it shows: 1 as the picture is.",
+          "format": "float",
+          "type": "number"
+        },
+        "size": {
+          "default": 70.0,
+          "description": "How wide it is across the sky, in degrees (its height follows from the picture's shape). The view as you fly is about 42 degrees tall and 75 wide, more zoomed out.",
+          "format": "float",
+          "type": "number"
+        },
+        "soft": {
+          "default": 0.0,
+          "description": "How much of the picture's own detail is smoothed away, 0 to 1: 0 shows it as it is; 1 keeps only its colours and glow, its bright clouds and dark lanes, blurred to about a sixtieth of its width.",
+          "format": "float",
+          "type": "number"
+        },
+        "turn": {
+          "default": 0.0,
+          "description": "Turned this many degrees clockwise.",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "type": "object"
+    },
+    "SkyPicturePatch": {
+      "additionalProperties": false,
+      "description": "A picture hung in a system's sky: a nebula, a galaxy or a field of stars, far behind everything, so it stays put as you fly, like the stars. It fades out toward its edges into the game's own sky. A photograph's own stars take the place of the game's where it shows (`cover`).",
+      "properties": {
+        "append": {
+          "additionalProperties": false,
+          "description": "Lists to add to, rather than replace: each entry here is added to the end of the field's list.",
+          "properties": {
+            "at": {
+              "default": [
+                0.0,
+                0.0
+              ],
+              "description": "Where its middle hangs: degrees right and up from the middle of the view as you fly. `[0, 0]` is straight behind your ship.",
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "at": {
+          "default": [
+            0.0,
+            0.0
+          ],
+          "description": "Where its middle hangs: degrees right and up from the middle of the view as you fly. `[0, 0]` is straight behind your ship.",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "cover": {
+          "default": 1.0,
+          "description": "How much it hides the game's own stars and nebula behind it, 0 to 1: 1 the picture alone, 0 laid over them.",
+          "format": "float",
+          "type": "number"
+        },
+        "fade": {
+          "default": 0.30000001192092896,
+          "description": "How much of each edge fades into the sky, as a share of its half-width: 0 a hard edge, 1 fading from the middle.",
+          "format": "float",
+          "type": "number"
+        },
+        "file": {
+          "description": "The picture, a PNG or a JPEG from the plug-in's own folder: `pictures/veil.jpg`. Files are looked for from the top plug-in down. At most 8192 pixels on a side; the game keeps it at most 4096 wide.",
+          "type": "string"
+        },
+        "glow": {
+          "default": 0.3499999940395355,
+          "description": "How bright it shows: 1 as the picture is.",
+          "format": "float",
+          "type": "number"
+        },
+        "size": {
+          "default": 70.0,
+          "description": "How wide it is across the sky, in degrees (its height follows from the picture's shape). The view as you fly is about 42 degrees tall and 75 wide, more zoomed out.",
+          "format": "float",
+          "type": "number"
+        },
+        "soft": {
+          "default": 0.0,
+          "description": "How much of the picture's own detail is smoothed away, 0 to 1: 0 shows it as it is; 1 keeps only its colours and glow, its bright clouds and dark lanes, blurred to about a sixtieth of its width.",
+          "format": "float",
+          "type": "number"
+        },
+        "turn": {
+          "default": 0.0,
+          "description": "Turned this many degrees clockwise.",
+          "format": "float",
+          "type": "number"
         }
       },
       "type": "object"
@@ -12270,6 +13353,68 @@
           "default": {},
           "description": "How a captain of this people starts with each government: added to the faction's own starting standing.",
           "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "Spill": {
+      "additionalProperties": false,
+      "description": "What comes through a fissure (`fissure.spill`): a population's ship, or a fleet, every so often, faster while it's being sealed.",
+      "properties": {
+        "every": {
+          "default": 40.0,
+          "description": "Seconds between them; while it is being sealed, half that.",
+          "format": "float",
+          "type": "number"
+        },
+        "fleet": {
+          "type": "string"
+        },
+        "most": {
+          "default": 4,
+          "description": "At most this many of its ships in the system at once.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "population": {
+          "type": "string"
+        },
+        "said": {
+          "default": "",
+          "description": "Said as the first come through.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SpillPatch": {
+      "additionalProperties": false,
+      "description": "What comes through a fissure (`fissure.spill`): a population's ship, or a fleet, every so often, faster while it's being sealed.",
+      "properties": {
+        "every": {
+          "default": 40.0,
+          "description": "Seconds between them; while it is being sealed, half that.",
+          "format": "float",
+          "type": "number"
+        },
+        "fleet": {
+          "type": "string"
+        },
+        "most": {
+          "default": 4,
+          "description": "At most this many of its ships in the system at once.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "population": {
+          "type": "string"
+        },
+        "said": {
+          "default": "",
+          "description": "Said as the first come through.",
+          "type": "string"
         }
       },
       "type": "object"
@@ -13744,6 +14889,11 @@
           "format": "float",
           "type": "number"
         },
+        "reveals": {
+          "default": false,
+          "description": "Throwing it gives the thrower away: a cloak drops, and the warships of the body's government in the system come for them.",
+          "type": "boolean"
+        },
         "said": {
           "default": "",
           "description": "What's said as it's thrown.",
@@ -13806,6 +14956,11 @@
           "description": "How far out from the body's centre, in its radii as it looks (its shield's, if it has one), 1 to 6.",
           "format": "float",
           "type": "number"
+        },
+        "reveals": {
+          "default": false,
+          "description": "Throwing it gives the thrower away: a cloak drops, and the warships of the body's government in the system come for them.",
+          "type": "boolean"
         },
         "said": {
           "default": "",
@@ -15109,6 +16264,14 @@
           "format": "float",
           "type": "number"
         },
+        "seals": {
+          "default": [],
+          "description": "A beam that seals fissures of these kinds (a fissure's `kind`): held on the crack for its `seal_time`, it closes it. On a fissure of any other kind it does nothing.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "secondary": {
           "description": "Fires on the secondary trigger (F), one secondary weapon at a time (Z picks which). Absent: missiles and bays are secondary, bolts and beams primary (Space).",
           "type": "boolean"
@@ -15218,6 +16381,14 @@
               "maxItems": 3,
               "minItems": 3,
               "type": "array"
+            },
+            "seals": {
+              "default": [],
+              "description": "A beam that seals fissures of these kinds (a fissure's `kind`): held on the crack for its `seal_time`, it closes it. On a fissure of any other kind it does nothing.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           "type": "object"
@@ -15281,6 +16452,14 @@
           "description": "Seconds between shots, per weapon fitted.",
           "format": "float",
           "type": "number"
+        },
+        "seals": {
+          "default": [],
+          "description": "A beam that seals fissures of these kinds (a fissure's `kind`): held on the crack for its `seal_time`, it closes it. On a fissure of any other kind it does nothing.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "secondary": {
           "description": "Fires on the secondary trigger (F), one secondary weapon at a time (Z picks which). Absent: missiles and bays are secondary, bolts and beams primary (Space).",
@@ -16298,6 +17477,13 @@
       "description": "`[faction.<id>]` records.",
       "type": "object"
     },
+    "fissure": {
+      "additionalProperties": {
+        "$ref": "#/definitions/Fissure"
+      },
+      "description": "`[fissure.<id>]` records. A fissure: a crack in space, on no map, that a pilot finds only by flying close (`reveal`). Fly into it and it throws the ship out of the fissure it opens onto (`to`), in another system, at once: no jump, no fuel, no day gone. Found once, it's remembered; crossed once, the star map draws the crack between the two systems. A pair names each other in `to`.",
+      "type": "object"
+    },
     "fleet": {
       "additionalProperties": {
         "$ref": "#/definitions/Fleet"
@@ -16426,6 +17612,13 @@
             "$ref": "#/definitions/FactionPatch"
           },
           "description": "`[patch.faction.<id>]`: changes to a `faction` record from the base game or a layer below. Only the fields given change; tables merge, lists are replaced (or added to, under `append`).",
+          "type": "object"
+        },
+        "fissure": {
+          "additionalProperties": {
+            "$ref": "#/definitions/FissurePatch"
+          },
+          "description": "`[patch.fissure.<id>]`: changes to a `fissure` record from the base game or a layer below. Only the fields given change; tables merge, lists are replaced (or added to, under `append`).",
           "type": "object"
         },
         "fleet": {
@@ -16710,6 +17903,13 @@
         },
         "faction": {
           "description": "The ids of `faction` records to take away.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "fissure": {
+          "description": "The ids of `fissure` records to take away.",
           "items": {
             "type": "string"
           },

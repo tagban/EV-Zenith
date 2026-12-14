@@ -57,22 +57,34 @@ keys.
 - **A war to take sides in**: the Harbor League and the Directorate fight over the lanes, and
   patrols hunt raiders through every system they hold.
 - **A star map that fills in as you go**, coloured by what to expect: friendly, wanted,
-  dangerous or closed. Star maps from the outfitter chart three jumps round.
-- **Sixteen systems in the Vesper Spiral**: Undertow, a gravity well; Nightglass, an
-  ultraviolet star; Candor, a blinding one; Tocsin, a flare star whose pulse knocks your ship
-  dark; dying stars lit only by the galaxy's glow; ringed worlds and stations each people builds
-  its own way; and Athanor, a Dyson sphere you can fly inside, all the way round, with another,
-  Gloam, long abandoned.
+  dangerous or closed, with each galaxy's sectors and a map of all the galaxies. Star maps from
+  the outfitter chart three jumps round; some regions aren't on any map until a trader you've
+  worked with shows you the way, and they have better ships and gear.
+- **Thirty-six systems in the Vesper Spiral**: Undertow, a black hole that bends light as a real
+  one does; Nightglass, an ultraviolet star; Candor, a blinding one; Tocsin, a flare star whose
+  pulse knocks your ship dark; dying stars lit only by the galaxy's glow; black holes in empty
+  systems; ringed worlds and stations each people builds its own way; two great trading posts
+  and an exotic market; and Athanor, a Dyson sphere you can fly inside, all the way round, with
+  another, Gloam, long abandoned.
 - **A second galaxy, the Skerry**, through the Needle, a wormhole: a minute's run down the
-  bridge, dodging junk and plasma, to twelve more systems and the Pall, a dark nebula where
+  bridge, dodging junk and plasma, to thirty-six more systems and the Pall, a dark nebula where
   pirates fly ships patched together from other peoples'.
-- **Two more galaxies past the Skerry**: the Floe, of ice, and the Tarn, of water, where you dock
-  under the sea; and peoples who don't trust strangers until you earn it.
+- **Two more galaxies past the Skerry**, each past thirty systems: the Floe, of ice, and the
+  Tarn, of water, where you dock under the sea; great powers ruling many peoples, and peoples
+  who don't trust strangers until you earn it.
+- **Fissures**: cracks in space on no map, that take you at once to a system far away. Some
+  are a threat: seal one with a beam made for its colour while a government's warships keep off
+  what comes through.
+- **Guard a ship** through waves of raiders, or slip past a blockade under a **cloak**.
+- **Real space photographs** from NASA's Roman Space Telescope in some skies and behind the
+  maps.
 - **Asteroid belts and mining**, and **wild creatures**.
 - **Sound**: the title music, and stand-ins for the rest until the real ones come.
 - **The builder** (F2): lay out galaxies, design systems by eye, make worlds, or start clean
   and generate a galaxy from a seed; design ships piece by piece or in Blender, make outfits
   and place their hardpoints, and save it all as a plug-in.
+
+![Sealing the Crimson Rift: a red beam held on a burning crack in space at 92% sealed, while an Assembly squadron fights off Wreckers coming through](docs/shots/113-sealing-a-rift.jpg)
 
 ![A fighter rising out of the open bay on its carrier's back](docs/shots/112-fighter-launch.jpg)
 
@@ -139,8 +151,12 @@ game, change it, or replace it altogether, and they always beat the built-in con
 
 Press F2 in the game to build systems and worlds and save them as a plug-in. Editors that read a
 schema for TOML (VS Code's Even Better TOML, Zed, Neovim, Helix) check plug-in files as you
-type: see *Checked as you type* in the guide. The guide is for 0.5.5: the scenario's
-`rules.gunnery.reach` is new in it, so a plug-in using it needs 0.5.5 or later (a hull's
+type: see *Checked as you type* in the guide. The guide is for 0.5.6: fissures (and sealing them:
+a weapon's `seals`), a galaxy's `sectors`, `picture` and `place`, a sky's `picture`, an outfit's
+`cloak`, guard and task jobs, outfits in a mission's effects, a shield's `when` and `refused`, a
+switch's `reveals`, a resident's `says` and `everyday`, and the bare `done` condition are new in
+it, so a plug-in using them needs 0.5.6 or later (the scenario's `rules.gunnery.reach` needs
+0.5.5; a hull's
 hand-placed `pieces` and `hardpoints`, an outfit's own `look`, a mission's `contract`, the
 scenario's `rules.contracts` and keys named in texts (`{key:<act>}`) need 0.5.4; an outfit's `jammer` and the scenario's `rules.gunnery` need 0.5.3;
 models made in a 3D program (glTF), pictures wrapped round worlds,

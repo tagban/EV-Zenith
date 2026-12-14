@@ -41,6 +41,7 @@ Unknown fields are errors, so a misspelt field never goes unnoticed.
 | hail | `[hail.<id>]` | [Hail](#hail) |
 | galaxy | `[galaxy.<id>]` | [Galaxy](#galaxy) |
 | wormhole | `[wormhole.<id>]` | [Wormhole](#wormhole) |
+| fissure | `[fissure.<id>]` | [Fissure](#fissure) |
 | switch | `[switch.<id>]` | [Switch](#switch) |
 | resident | `[resident.<id>]` | [Resident](#resident) |
 | arrest | `[arrest.<id>]` | [Arrest](#arrest) |
@@ -247,7 +248,31 @@ A galaxy: a star map of its own. Every system is in one (its `galaxy`, or the ho
 | `shape` | [GalaxyShape](#galaxyshape) | optional | How the map draws it, faintly, behind its systems. |
 | `color` | [3 numbers] | default [0.55, 0.62, 0.85] | Its colour on the map, linear RGB. |
 | `description` | text | optional | What players read about it. |
+| `sectors` | list of [Sector](#sector) | optional | Its named regions (`[[galaxy.<id>.sectors]]`): the map shades each round its systems and names it, and a system's facts say which it's in. |
 | `nebulae` | list of [Nebula](#nebula) | optional | Clouds of gas or dust the map draws round some of its systems (`[[galaxy.<id>.nebulae]]`). |
+| `picture` | [MapPicture](#mappicture) | optional | A picture the map shows behind its systems, faintly, in place of its `shape` (see `MapPicture`). |
+| `place` | [GalaxyPlace](#galaxyplace) | optional | Where it lies on the map of all the galaxies you know, and how big it's drawn there (see `GalaxyPlace`). Absent: set round a circle with the others, all the same size. |
+
+### GalaxyPlace
+
+Where a galaxy lies on the map of all the galaxies you know, where each is drawn as its `shape` and the wormholes you know of join them.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `at` | [2 numbers] | **required** | Where, `[across, down]`, in any units you like: the map fits them all in. |
+| `size` | number | default 1.0 | How big it's drawn against the others, from 0.25 to 3: 1 is the usual size. |
+
+### MapPicture
+
+A picture behind a galaxy's map: a photograph of a galaxy or a nebula, say. It fills the map, fading out at its edges, under the systems and lanes.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `file` | text | **required** | The picture, a PNG or a JPEG from the plug-in's own folder: `pictures/reach.jpg`. Files are looked for from the top plug-in down. At most 8192 pixels on a side. |
+| `glow` | number | default 0.5 | How strongly it shows, 0 to 1. |
+| `zoom` | number | default 1.0 | How far it's enlarged: 1 just covers the map; 2 shows half of it across. |
+| `at` | [2 numbers] | default [0.5, 0.5] | Which point of the picture sits at the map's middle, `[across, down]` from 0 to 1: `[0.5, 0.5]` its own middle. |
+| `soft` | number | optional | How much of the picture's own detail is smoothed away, 0 to 1: 0 shows it as it is; 1 keeps only its colours and glow, its bright clouds and dark lanes, blurred to about a sixtieth of its width. The map's faint stars take their colours from it. |
 
 ### Nebula
 
@@ -261,6 +286,18 @@ A nebula on a galaxy's map: a cloud round some of its systems, drawn whether or 
 | `color` | [3 numbers] | default [0.55, 0.62, 0.85] | Its colour on the map, linear RGB. |
 | `dark` | true or false | optional | A dark nebula, of dust that hides the stars behind it: drawn as a shadow with a faint edge of its colour, where a bright one glows. |
 | `description` | text | optional | What players read about it. |
+
+### Sector
+
+A named region of a galaxy: a government's heartland, a frontier, a stretch of lawless space. The map shades it faintly round its systems and writes its name across them, once any of them is on the map; a system's facts say which sector it's in and who holds it.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `name` | text | **required** | The name players see. |
+| `systems` | list of text | **required** | The systems in it (system ids, in this galaxy). A system is in one sector at most. |
+| `color` | [3 numbers] | default [0.55, 0.62, 0.85] | Its colour on the map, linear RGB: its holder's colour, say. |
+| `government` | text | optional | Who holds it, if anyone does (a faction id), for the map's facts. |
+| `about` | text | optional | A line about it, for the map's facts. |
 
 ### GalaxyShape
 
@@ -462,6 +499,22 @@ A world or star that isn't a plain ball: stretched (pulled toward something, or 
 | `dust` | number | default 0.3 | The foreground layer (negative z, between the ships and the viewer): how much dust and nebula gas drifts past in front of the ships, 0 to 1. |
 | `gas` | number | default 0.3 |  |
 | `band` | [Band](#band) | optional | The galaxy's own bright band across the sky (see `Band`). Absent: none drawn. |
+| `picture` | [SkyPicture](#skypicture) | optional | A picture hung far off in the sky, behind everything (see `SkyPicture`). Absent: none. |
+
+### SkyPicture
+
+A picture hung in a system's sky: a nebula, a galaxy or a field of stars, far behind everything, so it stays put as you fly, like the stars. It fades out toward its edges into the game's own sky. A photograph's own stars take the place of the game's where it shows (`cover`).
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `file` | text | **required** | The picture, a PNG or a JPEG from the plug-in's own folder: `pictures/veil.jpg`. Files are looked for from the top plug-in down. At most 8192 pixels on a side; the game keeps it at most 4096 wide. |
+| `at` | [2 numbers] | optional | Where its middle hangs: degrees right and up from the middle of the view as you fly. `[0, 0]` is straight behind your ship. |
+| `size` | number | default 70.0 | How wide it is across the sky, in degrees (its height follows from the picture's shape). The view as you fly is about 42 degrees tall and 75 wide, more zoomed out. |
+| `turn` | number | optional | Turned this many degrees clockwise. |
+| `glow` | number | default 0.35 | How bright it shows: 1 as the picture is. |
+| `fade` | number | default 0.3 | How much of each edge fades into the sky, as a share of its half-width: 0 a hard edge, 1 fading from the middle. |
+| `cover` | number | default 1.0 | How much it hides the game's own stars and nebula behind it, 0 to 1: 1 the picture alone, 0 laid over them. |
+| `soft` | number | optional | How much of the picture's own detail is smoothed away, 0 to 1: 0 shows it as it is; 1 keeps only its colours and glow, its bright clouds and dark lanes, blurred to about a sixtieth of its width. |
 
 ### Band
 
@@ -615,6 +668,56 @@ One of:
 - `stripes`
 - `rainbow`: The colours of the rainbow across its width, red at one edge to violet at the other (its own colours aren't used).
 
+### Fissure
+
+A record: `[fissure.<id>]`.
+
+A fissure: a crack in space, on no map, that a pilot finds only by flying close (`reveal`). Fly into it and it throws the ship out of the fissure it opens onto (`to`), in another system, at once: no jump, no fuel, no day gone. Found once, it's remembered; crossed once, the star map draws the crack between the two systems. A pair names each other in `to`.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `name` | text | **required** | The name players see. |
+| `system` | text | **required** | The system it's in. |
+| `position` | [2 numbers] | **required** | Its middle, on the flight plane, [x, y] (y down the map). |
+| `angle` | number | optional | Which way it runs: degrees clockwise from the top of the map. |
+| `length` | number | default 320.0 | Its length end to end, world units (60 to 3,000; the view at its usual zoom is about 850 across). |
+| `to` | text | **required** | The fissure it opens onto (a fissure id, in another system): where the ship comes out. |
+| `reveal` | number | default 500.0 | How near a ship must come before it shows (and is found), world units; 0: it always shows. It shimmers faintly from a third farther out. |
+| `color` | [3 numbers] | default [0.75, 0.55, 1.0] | The colour of the light through the crack, linear RGB. |
+| `charted` | true or false | optional | Known from the start: on the map and in sight, as if found. |
+| `when` | condition | optional | It's only there while this holds (a condition). |
+| `description` | text | optional | What the ship's computer says when it's found, and the map's words for it. |
+| `kind` | text | optional | What kind of fissure it is ("crimson", say): a beam whose weapon `seals` this kind can close it. Absent: nothing seals it. |
+| `seal_time` | number | default 8.0 | Seconds a sealing beam must be held on it to close it. |
+| `on_found` | [Effects](#effects) | optional | What finding it does (as a mission's effects; set a flag here for a task's `goal`). Found by coming near, or by coming out of it. |
+| `on_sealed` | [Effects](#effects) | optional | What sealing it does (as a mission's effects; set a flag here for a task's `goal`), and what's said. Both ends close. |
+| `sealed` | text | optional |  |
+| `spill` | [Spill](#spill) | optional | Ships that come through it while it's open and the player is in its system: an enemy pouring out of somewhere else. |
+| `defenders` | [Defenders](#defenders) | optional | Warships that come to fight off what comes through, once the player starts sealing it. |
+
+### Spill
+
+What comes through a fissure (`fissure.spill`): a population's ship, or a fleet, every so often, faster while it's being sealed.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `population` | text | optional |  |
+| `fleet` | text | optional |  |
+| `every` | number | default 40.0 | Seconds between them; while it is being sealed, half that. |
+| `most` | whole number | default 4 | At most this many of its ships in the system at once. |
+| `said` | text | optional | Said as the first come through. |
+
+### Defenders
+
+Who comes to fight what comes through a fissure (`fissure.defenders`), once the player starts sealing it: a population's ships, or fleets, in from hyperspace.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `population` | text | optional |  |
+| `fleet` | text | optional |  |
+| `count` | whole number | default 3 | How many ships of the population (or fleets) come. |
+| `said` | text | optional | Said as they come. |
+
 ### Switch
 
 A record: `[switch.<id>]`.
@@ -634,6 +737,7 @@ A switch out in space that a pilot throws by nudging it with their ship: a plate
 | `hail` | text | optional | A hail heard as it's thrown (a hail id). |
 | `effects` | [Effects](#effects) | optional | What throwing it changes, as well as setting `flag` (as a mission's effects). |
 | `when` | condition | optional | It's only there while this holds (a condition). |
+| `reveals` | true or false | optional | Throwing it gives the thrower away: a cloak drops, and the warships of the body's government in the system come for them. |
 
 ### Resident
 
@@ -655,6 +759,8 @@ A ship that lives in one system: always the same ship, with its own name and cap
 | `weave` | number | optional | How far it weaves in and out as it goes, in the body's radii (0 to 2): 0 keeps a perfect circle. |
 | `when` | condition | optional | It's only there while this holds (a condition). |
 | `feud` | [Feud](#feud) | optional | Fights it picks now and then. |
+| `says` | list of text | optional | What its captain says when the player hails it: one line, picked each time. Absent: what any captain says. |
+| `everyday` | true or false | optional | One of the everyday ships, not a ship with a part to play: it's there only while the system has its traffic, and it keeps to its round, fighting only what fires on it (one without fights of its own, a patrol of the governments', hunts raiders). |
 
 ### Feud
 
@@ -678,6 +784,8 @@ A shield over a world or station, seen as a faint bubble that flares where rocks
 | `color` | [3 numbers] | default [0.45, 0.85, 1.6] | Its colour, linear RGB (above 1 glows). |
 | `reach` | number | default 1.3 | How far out it stands, against the body's own radius (a stretched world needs more than its stretch). |
 | `pull` | number | default 3.0 | How fast the rocks of a field round it sink toward it as they circle it (they circle six times as fast); it draws in strays that drift near, harder the closer they come. |
+| `when` | condition | optional | It's up only while this holds (a condition; a switch's flag can bring it down). Absent: always. |
+| `refused` | text | optional | While it's up, nobody lands, and the player is told this. Absent: it doesn't keep ships out. |
 
 ### Dominion
 
@@ -1305,6 +1413,7 @@ A record: `[weapon.<id>]`.
 | `spread` | number | optional | Random spread, degrees. |
 | `turret` | true or false | optional | A turret aims itself at the target, all round, and fires only when there's a target in its reach; a fixed gun always fires where the ship points. |
 | `secondary` | true or false | optional | Fires on the secondary trigger (F), one secondary weapon at a time (Z picks which). Absent: missiles and bays are secondary, bolts and beams primary (Space). |
+| `seals` | list of text | optional | A beam that seals fissures of these kinds (a fissure's `kind`): held on the crack for its `seal_time`, it closes it. On a fissure of any other kind it does nothing. |
 | `launches` | text | optional | A bay's fighter: the hull it launches (a ship id). |
 | `holds` | whole number | optional | How many rounds of its `ammo` each one fitted holds: a bay's fighters, a rack's missiles. Absent: as many as the ammunition's own `max` allows. |
 | `turn` | number | optional | Missiles: how fast they turn toward the target, degrees a second. |
@@ -1314,6 +1423,17 @@ A record: `[weapon.<id>]`.
 | `explosion` | text | optional | What it looks like where it hits (an explosion id). |
 | `sound` | text | optional | What it sounds like when it fires (a sound id). |
 | `description` | text | optional | What players read about it. |
+
+### Cloak
+
+A cloaking device (an outfit's `cloak`): while it's on, other ships can't see the ship unless they come within `reveal` of it. It drains energy, the shields don't recharge, and firing, being hit or running out of energy drops it.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `drain` | number | default 3.0 | Energy it uses a second while it's on. While it's on, neither the energy nor the shields recharge, so a ship's energy over this is how long it can stay hidden. |
+| `reveal` | number | default 300.0 | How close another ship must come to see the ship anyway, in world units (50 to 2000). |
+| `fade` | number | default 1.2 | Seconds the ship takes to fade out of sight, and back (0.2 to 5). |
+| `rest` | number | default 4.0 | Seconds after it drops before it can be switched on again (0 to 30). |
 
 ### Outfit
 
@@ -1354,6 +1474,7 @@ Equipment for a ship. Numbers add to the hull's for each one fitted.
 | `min_standing` | number | optional | Sold only to pilots with at least this standing with the port's government. |
 | `min_rank` | whole number | optional | Sold only to pilots who hold at least this many of the port's government's ranks (`faction.ranks`; 1 is its first rank). |
 | `drive` | [Drive](#drive) | optional | A jump drive: jumps past the next system, or anywhere the captain has been (see `Drive`). |
+| `cloak` | [Cloak](#cloak) | optional | A cloaking device, switched on and off with its key (see `Cloak`). |
 | `on_buy` | [Effects](#effects) | optional | Used up as it's bought, never fitted or carried: buying one makes these effects happen there and then (see `Effects`), one at a time. A star map is one, `on_buy = { chart_within = 3 }`: it charts the systems round the port it's bought at. It takes no outfit space and can't be sold back; while it would change nothing (every system it charts is on the map already) the outfitter won't sell it. |
 | `description` | text | optional | What the outfitter says of it. `{key:<act>}` names the key or button the player has for an act (`press {key:mine}` reads "press G"). |
 
@@ -1707,6 +1828,8 @@ One of:
 - `bounty`: Find a ship in a system and destroy it (or disable it, with `target.disable`).
 - `escort`: See a ship (`escort`) safely to a port: it follows the player, jumps and lands with them, and the job fails if it's destroyed or left behind. Raiders may lie in wait (`ambush`).
 - `shakedown`: Shake a port down (`to`, a port with a `dominion`): demand tribute there (Y) and it sends up one wave of its defenders; beat them, demand again, and it pays (`pay`) and the job's done. The port isn't taken, and it doesn't have to fear the player first.
+- `guard`: Guard a ship (`guard`) where it waits in another system (`to`, systems, or `jumps` away): raiders come for it in waves once the player is there. Done, and paid on the spot, when the last wave is beaten; failed if it's destroyed, or if the player leaves it once the fighting has started.
+- `task`: Done the moment its `goal` holds (a condition: a flag a switch sets, kills, anything), and paid on the spot. Its `to` (bodies or systems) is only where the map points.
 
 ### Offered
 
@@ -1748,6 +1871,8 @@ A record: `[mission.<id>]`.
 | `target` | [BountyTarget](#bountytarget) | optional | The ship to hunt (bounty). |
 | `escort` | [EscortShip](#escortship) | optional | The ship to see safely there (escort). |
 | `ambush` | [Ambush](#ambush) | optional | Raiders who come for the ship you're escorting, on the way. |
+| `guard` | [GuardShip](#guardship) | optional | The ship to guard, and who comes for it (guard). |
+| `goal` | condition | optional | What has to hold for the job to be done (task): a condition, checked as the game goes. |
 | `on_accept` | [Effects](#effects) | optional | What happens when the player takes it on (a hail of advice, a flag). |
 | `on_done` | [Effects](#effects) | optional |  |
 | `on_fail` | [Effects](#effects) | optional | Also what happens when the player gives it up. |
@@ -1793,6 +1918,25 @@ The ship an escort mission sees safely to its port.
 | `faction` | text | optional | Who it flies for (a faction). Absent: the government of the port that offers the job. |
 | `names` | list of text | optional | One is picked as the ship's name. Absent: the ship names the game gives. |
 
+### GuardShip
+
+The ship a guard mission protects, where it waits, and the raiders who come for it in waves.
+
+| Field | Type | | What it is |
+|---|---|---|---|
+| `hulls` | list of text | **required** | Its hull: one of these, picked when the job is offered. |
+| `faction` | text | optional | Who it flies for (a faction). Absent: the government of the port that offers the job. |
+| `names` | list of text | optional | One is picked as the ship's name. Absent: the ship names the game gives. |
+| `near` | list of text | optional | The world or station it waits by, in the job's system (a body id): one of these, the first that's in the system. Absent: the system's first port, else its centre. |
+| `fleet` | text | optional | The raiders of each wave: a fleet (`fleet` id), or these hulls. |
+| `raiders` | list of text | optional |  |
+| `against` | text | optional | Who the raiders fly for, with `raiders` (a fleet has its own). Absent: `unlit`, if there's such a faction. |
+| `waves` | whole number | default 3 | How many waves (1 to 8). |
+| `grow` | whole number | optional | Each wave after the first brings this many more of `raiders` (taken round the list). |
+| `pause` | number | default 12.0 | Seconds from the player's coming into the system to the first wave, and between a wave beaten and the next (4 to 60). |
+| `waiting` | text | optional | What the player is told as they come into the system (`{ward}`: the ship's name; `{near}`: where it waits). |
+| `text` | text | optional | What the player is told as each wave comes (`{ward}`, `{wave}`, `{waves}`). |
+
 ### Ambush
 
 Raiders who come for an escorted ship.
@@ -1834,6 +1978,7 @@ What happens when a mission is done (or failed).
 | `redeem` | true or false | optional | Pays off the impound on every ship of the player's held at a port: they can fly it out again for nothing. |
 | `arrest` | text | optional | Arrests the player (an `arrest` id): at the port they're landed at, or, in flight, towed in to the nearest port in the system that has one. |
 | `scene` | text | optional | A cutscene played over what's on the screen (a `scene` id). |
+| `outfits` | table: name → whole number | optional | Outfits given to the player (outfit ids → how many; negative: taken away), fitted to the ship they fly. A job whose `on_accept` gives outfits the ship hasn't the room for can't be taken on until it has. |
 
 ### GivenShip
 

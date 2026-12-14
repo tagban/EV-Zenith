@@ -4,6 +4,32 @@ What went into the game, newest first: the same posts as the #devlog channel on 
 [Discord server](https://discord.gg/2QEsyj9SAu). A build's number counts every change made to the game so
 far; a download's is in its details (Get Info on a Mac, Properties on Windows).
 
+## Build 216 · 14 December 2026
+
+Five updates since the last dev log. 0.5.5 came out in between; these aren't in a download yet.
+
+**1 · Two bugs from your reports, fixed** `22855be`
+- Jumping into Kiln from Murmur or Spindrift could drop you so close to the Needle that it pulled you in before you could turn. Every ship coming out of hyperspace now turns aside just enough to arrive outside a wormhole's pull. The same is fixed for lanes into Fallow, Haar, Calve and Freshet.
+- On some graphics cards a straight line showed through a star's glow. The same flaw was in Candor's glare and a flare star's pulse; all three are fixed.
+
+**2 · Bug reports stay anonymous** `a10bb4c`
+- A report sent with F1 no longer includes the name you gave your ship. It still sends your hull, credits and species, your computer's details (which help us find a bug), and the picture, which you can untick before sending.
+
+**3 · Real space photographs** `0053496` `5a16a2f`
+- NASA's Roman Space Telescope released its first images on 7 December. Three skies now hang one, softened to its colours and glow so ships stand out against it: the Orion Nebula over Kiln, the Carina Nebula over Lanthorn, and the galaxy cluster Abell 3128 over Fallow.
+- Each galaxy's star map has one behind it, softened right down: the Milky Way's core behind the Vesper Spiral, the Large Magellanic Cloud behind the Skerry, the galaxy Fornax A behind the Floe and the Carina Nebula behind the Tarn.
+- Plug-ins can hang their own pictures in any sky or behind any map, and choose how soft. NASA's pictures are credited in the game's credits.
+
+**4 · A more realistic black hole** `5a16a2f`
+- Undertow's black hole now bends light the way a real one does: a black shadow inside a thin, bright ring, the far side of its disc bent up over the top and under the bottom, the side turning toward you brighter and bluer, and the stars behind bent round it.
+- At medium and low graphics it costs no more than before.
+
+**5 · A map of all the galaxies** `5a16a2f`
+- Once you know of more than one galaxy, the star map has an All galaxies tab: each galaxy drawn as its kind, in its own colours, joined by the wormholes you've crossed. Click one to open its map.
+- Each galaxy's map has a sprinkle of faint background stars, there only for the look: you can't jump to them.
+
+Also: notes, tests and tools.
+
 ## Build 198 · 9 December 2026
 
 One update since the last dev log, not in a download yet.

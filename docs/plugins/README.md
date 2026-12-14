@@ -766,6 +766,19 @@ reach = 1.55                # how far out, against the body's radius; a stretche
 pull = 3.5                  # how fast its own field's rocks sink toward it
 ```
 
+A shield can also **keep ships out**. With `refused`, nobody lands through it while it's up, and
+the player is told those words; with `when`, it's up only while that holds, so a switch's flag
+(see **Switches**) or a mission can bring it down:
+
+```toml
+[body.my_rock.shield]
+color = [0.85, 0.40, 1.30]
+reach = 1.35
+pull = 0.0
+when = "not flag.my_rock_shield_down"   # up until the flag is set
+refused = "My Rock's shield is up: nothing lands through it."
+```
+
 **A port the player can dominate** has a `dominion`. With the port targeted, the player demands
 tribute (Y); it refuses and its defenders lift off, wave after wave; when every wave is beaten,
 the next demand is met and the port pays its `tribute` every day after, collected as the player
@@ -842,6 +855,11 @@ said = "The cutters' beacon flickers on. Somewhere below, somebody cheers."
 effects = { ports = { sorrel = 3.0 }, news = "Sorrel's beacon is lit again: a passing pilot threw the switch." }
 when = "done.sorrel_beacon_job"   # optional
 ```
+
+A switch with `reveals = true` gives the player away as they throw it: a cloak (see **Cloaking
+devices**) drops, and the warships of the body's government (else the system's) that are in the
+system turn on the player for as long as they're there. In a closed (`secured`) system the
+warnings are over, too.
 
 **Megastructures: shells round stars.** A body of `kind = "shell"` is a shell built round its
 system's star, a Dyson sphere: so vast it lies behind the plane under the star, its curve filling
@@ -1233,6 +1251,26 @@ along the lanes, goes on their map, named, with its lanes. It never reaches past
 into a hidden system. Charted isn't visited: a system's belts and its fuel wait until they've
 been. While the map already shows everything an `on_buy` outfit would chart (and it does nothing
 else), the outfitter won't sell it.
+
+**Cloaking devices.** An outfit with a `cloak` lets the player fade their ship out of sight with a
+key (V by default). Other ships can't see or target it unless they come within `reveal`; a
+closed (`secured`) or wary system's warships give no warning and open no fire on what they can't
+see, until one of them comes that close. While it's on, the energy drains by `drain` a second and
+neither energy nor shields recharge, so a ship's energy over `drain` is how long it can stay
+hidden. Firing, being hit or running out of energy drops it, and then it rests for `rest`
+seconds. It stays on through a jump, so a ship can arrive already hidden; landing turns it off.
+
+```toml
+[outfit.sorrel_mantle]
+name = "Sorrel Mantle"
+price = 60000
+space = 4
+max = 1
+cloak = { drain = 4.0, reveal = 320.0, fade = 1.2, rest = 6.0 }   # all optional
+```
+
+`reveal` goes from 50 to 2000, `fade` (seconds to fade out and back) from 0.2 to 5, `rest` from 0
+to 30.
 
 **Ships full of something.** An explosion's `spray` throws out what the hull was full of: drops
 flung every way, slowing as they spread, and clouds of fine spray round the blast. The base
@@ -1639,7 +1677,17 @@ reverse = true                # round the other way
 at = 40.0                     # where round it starts, degrees clockwise from the top
 weave = 0.3                   # how far it weaves in and out, in radii, 0 to 2
 when = "done.sorrel_ferry_job"   # optional
+says = ["Ferry Patience, on the Sorrel round.", "Cold out today. It's always cold out."]   # optional
+everyday = true               # one of the everyday ships (below)
 ```
+
+Hailed, a resident's captain answers with one of its `says` lines, picked each time (`{system}`
+is the system's name); without them, they answer as any captain would. A resident with no guns
+picks no fights of its own.
+
+A resident with `everyday = true` is one of the everyday ships rather than one with a part to
+play: it's there only while the system has its traffic, and it keeps to its round, fighting only
+what fires on it. The base game's named freighters, couriers and pickets are all everyday ships.
 
 A resident can have a **feud** with certain hulls. Now and then (a `chance` each minute the
 player is flying in the system) it and the nearest ship of those hulls go at each other: shields
@@ -1694,6 +1742,54 @@ pay = { base = 5000, per_jump = 4000 }
 ambush = { hulls = ["rasp", "rasp"], faction = "unlit", chance = 0.35, most = 1, text = "Raiders drop in after the {escort}!" }
 offer = "The {escort} wants an escort to {dest}. {pay} cr."
 ```
+
+**Guard jobs** (`kind = "guard"`) protect a named ship where it waits, in another system (or this
+one). `to` lists systems, as a bounty's does (or leave it out for any within `jumps`). Once the
+player is there, the ship waits by the first of `near` in that system (else the system's first
+port), holding its ground; raiders come for it in `waves`, the first once the player comes close
+(or a while after they arrive), each next one `pause` seconds after the last is beaten, `grow`
+more ships each time. Beat the last wave and the job is done and paid on the spot. It fails if the
+ship is destroyed, or if the player jumps out or lands once the fighting has started (leaving
+before then is fine: it waits). The raiders are `raiders` (hulls) flown for `against` (a faction;
+the Unlit if it's left out), or a `fleet`. Blanks: `{ward}` is the ship's name, `{near}` where it
+waits, `{system}` its system; in `text`, `{wave}` and `{waves}` too.
+
+```toml
+[mission.guard_the_ferry]
+name = "Guard the {ward}"
+kind = "guard"
+when = "kills >= 2"
+to = ["sorrel_reach"]
+guard = { hulls = ["dray"], names = ["Patience"], near = ["sorrel"], raiders = ["rasp", "rasp"], against = "unlit", waves = 3, grow = 1, pause = 12.0, waiting = "The {ward} is waiting off {near}.", text = "Raiders come for the {ward}! (wave {wave} of {waves})" }
+pay = { base = 12000 }
+offer = "The {ward} is waiting off {near} in {system}, and raiders are coming. Keep them off it. {pay} cr, paid on the spot."
+```
+
+`waves` goes from 1 to 8, `grow` up to 6, `pause` from 4 to 60 seconds; `faction` (the ship's
+own) is the offering port's government unless it's given.
+
+**Task jobs** (`kind = "task"`) are done the moment their `goal` (a condition) holds, wherever the
+player is: a switch thrown, a flag set, a kill count reached. `to` (a system or a body) is only
+where the map points. A task never clears the player into a closed system: they have to get in
+some other way.
+
+```toml
+[mission.bring_down_the_shield]
+name = "Bring down the shield"
+kind = "task"
+offered = "bar"
+giver = "sorrel_wren"
+once = true
+to = ["sorrel_reach"]
+goal = "flag.my_rock_shield_down"
+pay = { base = 30000 }
+on_accept = { outfits = { sorrel_mantle = 1 } }   # lend the player a cloak for it
+offer = "Throw the switch that holds My Rock's shield up. {pay} cr."
+```
+
+**Giving outfits.** Any effects can fit outfits to the player's ship, or take them off:
+`outfits = { sorrel_mantle = 1 }` gives one, `-1` takes one back. A job whose `on_accept` gives
+outfits the ship hasn't the outfit space for can't be taken on.
 
 **Pilots for hire.** A bar's `[person.<id>]` or `[crowd.<id>]` with a `hire` flies their own ship
 and will fly it with the player for a fee, then a wage every day. A player with escorts sees them
@@ -2220,6 +2316,18 @@ links = ["wren_two"]      # lanes only to systems in the same galaxy
 
 A lane to a system in another galaxy is an error, and `--check-data` says so.
 
+**The map of all the galaxies.** Once the player knows of more than one galaxy, the star map's
+tabs start with *All galaxies*: every galaxy they know of, each drawn as its `shape`, joined by
+the wormholes they've crossed. A galaxy's `place` says where it lies there and how big it's
+drawn against the others (from 0.25 to 3); positions are in any units you like, and the map fits
+them all in. Without a `place`, galaxies are set round a circle, all one size.
+
+```toml
+[galaxy.wren]
+# ...
+place = { at = [300.0, -150.0], size = 0.7 }
+```
+
 **Jobs stay in their galaxy.** A mission's destination is counted in jumps along lanes, so a job
 offered in one galaxy always goes somewhere in the same one: nobody is sent through a wormhole
 by an everyday job. A story mission that should lead into another galaxy says so with
@@ -2251,6 +2359,22 @@ reach = 60.0
 color = [0.62, 0.26, 0.40]
 dark = true
 description = "A dark cloud that hides the stars behind it."
+```
+
+**Sectors.** A galaxy's `sectors` are its named regions: a government's heartland, a frontier,
+a lawless stretch, an unknown beyond. The star map shades each as a faint territory round its
+systems, with a soft line where two sectors meet, and writes its name across it. A system's facts
+name its sector, who holds it (`government`) and what `about` says. Each system is in one sector
+at most; a system in none keeps its own patch of the map clear. Only systems the map is
+showing are shaded, so a sector never gives away a system the player hasn't found.
+
+```toml
+[[galaxy.wren.sectors]]
+name = "The Ember Reach"
+systems = ["wren_one", "wren_two", "wren_three"]
+color = [0.95, 0.55, 0.3]
+government = "wren_lords"      # a faction id: who holds it
+about = "The Ember Lords' home worlds, and their yards."
 ```
 
 **Wormholes** are `[wormhole.<id>]` records. Each record is one mouth: it sits in a system and
@@ -2314,6 +2438,102 @@ charted = true               # on the map from the start
 
 The far mouth can be in the same galaxy, as a shortcut. Put a world that sells fuel near the
 far mouth: players come out with one jump's fuel.
+
+**Fissures** are cracks in space that no map shows. A player finds one only by flying close to
+it, within its `reveal`: then it shows, the ship's computer says what's in its `description`,
+and it's remembered from then on (on the radar, and beside its system on the star map). Flying
+into it throws the ship out of the fissure it opens onto (`to`), in another system, at once: no
+jump, no fuel and no day gone. Once a player has been through, the star map draws a jagged line
+between the two systems. A two-way fissure is a pair of records, each opening onto the other.
+
+```toml
+[fissure.wren_seam]
+name = "The Seam"
+system = "amaranth"
+position = [2400.0, 1900.0]  # its middle, on the flight plane
+angle = 70.0                 # which way it runs: degrees clockwise from the top of the map
+length = 320.0               # end to end; the view at its usual zoom is about 850 across
+to = "wren_seam_far"
+reveal = 500.0               # how near before it shows (0: always); it shimmers a third farther out
+color = [0.72, 0.5, 1.0]
+description = "A crack in space, with light pouring through it from somewhere else."
+
+[fissure.wren_seam_far]
+name = "The Seam"
+system = "wren_three"
+position = [-2200.0, 1500.0]
+to = "wren_seam"
+```
+
+- **Where to put one.** Somewhere a curious pilot might wander, but not on the way to anywhere:
+  past a belt, off behind a gas giant, out beyond the worlds. Keep it clear of worlds.
+- **Where it leads.** Anywhere: a system far off by the lanes, a `hidden` system that no lane
+  reaches (going through puts it on the player's map), another galaxy.
+- **What it takes.** Only a ship flying level with it: one that has climbed passes over. A
+  fighter launched from its carrier can't go through.
+- `charted = true` shows it from the start, as if found. `when` keeps it shut until a condition
+  holds.
+- `on_found` is what finding it does, as a mission's effects: set a flag there, and a job of
+  `kind = "task"` whose `goal` is that flag is done when the player finds it. Coming out of a
+  fissure finds it too.
+
+**Sealing a fissure.** A fissure with a `kind` ("crimson", say) can be sealed by a beam made
+for that kind: a weapon whose `seals` lists it. The player holds the beam on the crack, and a
+bar shows how much is sealed. The bar fills in `seal_time` seconds while the beam is on it. Once
+the beam has been off it a moment, the seal slips back slowly. Ships in the way block the beam.
+When the bar is full, both ends close for good, `sealed` is said and `on_sealed` happens. A beam
+made for another kind does nothing to the crack, and the computer says why. Any sealing beam is
+also an ordinary beam, so make it a `secondary` and it fights on the secondary trigger.
+
+While it's open, a fissure can `spill` ships: a population's ship or a fleet, out of the crack
+every `every` seconds while the player is within about 2,600 of it, never more than `most` of
+them at once. Once the player starts sealing it, they come twice as often, and its
+`defenders` drop out of hyperspace round the player: a population's ships or fleets, `count` of
+them, to fight off what comes through. Make the spill raiders (`role = "pirate"`) or a government
+at war with the defenders' government, and the defenders fight them.
+
+```toml
+[fissure.wren_rift]
+name = "the Red Rift"
+system = "wren_one"
+position = [-2400.0, 2600.0]
+to = "wren_rift_far"
+kind = "crimson"
+seal_time = 14.0             # seconds with the beam on it
+color = [1.0, 0.24, 0.18]
+charted = true
+spill = { population = "wren_raiders", every = 21.0, most = 5, said = "Raiders come through the rift!" }
+defenders = { fleet = "wren_squadron", count = 1, said = "A squadron drops in to cover you." }
+sealed = "The rift is sealed!"
+on_sealed = { set = ["wren_rift_sealed"] }
+
+[weapon.wren_lance]
+name = "Sealing Lance"
+kind = "beam"
+secondary = true
+seals = ["crimson"]
+shield_damage = 9.0
+hull_damage = 5.0
+reload = 0.12
+range = 640.0
+energy = 1.2
+color = [2.4, 0.5, 0.4]
+
+[outfit.wren_lance]
+name = "Sealing Lance"
+price = 60000
+space = 0          # it always fits, so a job can give it
+mass = 1.0
+tech = 4
+weapon = "wren_lance"
+
+[mission.wren_seal]
+name = "Seal the Red Rift"
+kind = "task"
+goal = "flag.wren_rift_sealed"
+on_accept = { outfits = { wren_lance = 1 } }   # fitted as the job's taken, and kept
+# ...offer, accept, done, pay as for any mission
+```
 
 ## Models from a 3D program
 
@@ -2681,6 +2901,45 @@ In the game:
   reach; under an ultraviolet star, everywhere.
 - **The landing view's ground is the wrong colour**: set `port` to where the port stands on the
   map, or the world's `landscape.ground`.
+
+## Pictures in the sky and behind the map
+
+A system's sky can hang a picture far behind everything: a nebula, a galaxy, a field of stars.
+It stays put as you fly, as the stars do, and fades out toward its edges into the game's own
+sky. A galaxy's map can show a picture behind its systems in place of its drawn shape.
+
+```toml
+[system.cinderwell]
+# ...
+sky = { seed = 4410, density = 0.4, picture = { file = "pictures/veil.jpg", size = 80.0, at = [10.0, 5.0], glow = 0.35 } }
+
+[galaxy.reach]
+# ...
+picture = { file = "pictures/reach.jpg", glow = 0.45 }
+```
+
+- **`sky.picture`**: `file` (a PNG or a JPEG from your plug-in's folder), `size` (degrees across
+  the sky; the view as you fly is about 42 degrees tall and 75 wide), `at` (degrees right and up
+  from the middle of the view), `turn` (degrees clockwise), `glow` (how bright: 0.2 to 0.5 keeps
+  ships easy to see against it), `fade` (how much of each edge fades out) and `cover` (how much
+  it hides the game's own stars behind it). Every field is in the [reference](reference.md#skypicture).
+- **A galaxy's `picture`**: `file`, `glow` (0 to 1), `zoom` (1 just covers the map) and `at` (the
+  point of the picture at the map's middle, from 0 to 1 across and down). See the
+  [reference](reference.md#mappicture). The faint stars sprinkled on the map take their colours
+  from it, as do the galaxy's stars on the map of all the galaxies.
+- **`soft`**, on either, smooths the picture's own detail away, from 0 (as it is) to 1 (only its
+  colours and glow, its bright clouds and dark lanes). A photograph full of sharp stars can be
+  busy behind ships or a map's systems: the base game's maps are fully soft and its skies 0.7.
+
+Crop away any black edges first (a telescope's mosaics have ragged ones): the fade softens a
+picture's edges, not black notches in it. About 2,000 pixels across is plenty; the game keeps at
+most 4,096. The base game hangs pictures from NASA's Roman Space Telescope in a few of its skies
+and behind each galaxy's map; NASA's pictures can generally be used with a credit (each picture's
+page gives its line), but never NASA's logo, and nothing may suggest NASA endorses your plug-in.
+As with maps, use only pictures you have the right to share.
+
+`--check-data` says when a picture can't be found or read, is bigger than 8192 pixels on a side,
+or is placed or softened out of range.
 
 ## Sharing a plug-in
 
